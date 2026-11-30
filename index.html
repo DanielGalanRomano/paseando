@@ -16,9 +16,22 @@
 html,body,#root{margin:0;height:100%}
 body{font-family:'Open Sans',system-ui,sans-serif;color:var(--ink);background:#E4EBDB;font-optical-sizing:auto}
 .app{position:relative;max-width:480px;height:100%;margin:0 auto;background:linear-gradient(180deg,#F3F9EA,#fff 45%);overflow:hidden;display:flex;flex-direction:column}
-header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px}
-.logo{display:flex;align-items:center;gap:8px;flex:1;font-size:22px;font-weight:800;font-stretch:90%;letter-spacing:-.03em}.logo span{color:var(--c2)}
-.logo i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#A4E36A,#6DB233);display:block;box-shadow:0 4px 12px rgba(111,178,51,.45)}
+header{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px}header .pts{justify-self:start}header .ib{justify-self:end}
+.logo{grid-column:2;display:inline-flex;align-items:flex-start;font-weight:800;font-size:28px;line-height:1;letter-spacing:-.05em;color:#10260A}
+.logo .sp{width:.62em;height:.62em;margin:-.12em 0 0 .06em;flex:none}
+.logo.big{font-size:62px;grid-column:auto;animation:up .7s var(--ease) both}
+.lg{height:100%;overflow-y:auto;background:#FCFCFC;display:flex;flex-direction:column}
+.lg .hero{flex:none;height:min(337px,40vh);overflow:hidden;animation:fade .8s ease both}
+.lg .hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 85%}
+.lb{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:6px 22px calc(env(safe-area-inset-bottom,0px) + 26px);background:radial-gradient(120% 40% at 100% 100%,#E3F0D6 0,transparent 60%),radial-gradient(90% 30% at 0 100%,#E6F2DA 0,transparent 60%)}
+.lb>*{animation:up .65s var(--ease) both}.lb>:nth-child(2){animation-delay:.1s}.lb>:nth-child(3){animation-delay:.18s}.lb>:nth-child(4){animation-delay:.26s}.lb>:nth-child(5){animation-delay:.34s}
+.lb h1{margin:0;font-size:23px;font-weight:600;letter-spacing:-.02em;line-height:1.2}.lb h1 em{font-style:normal;font-weight:700;color:#6DB233}
+.lb p{font-size:15.5px;line-height:1.5;color:#2A2F25;max-width:330px}.lb p b{font-weight:800;background:linear-gradient(transparent 88%,#9BD36B 88%,#9BD36B 94%,transparent 94%)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.chip{display:flex;align-items:center;gap:6px;border-radius:18px;padding:11px 8px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:left;transition:transform .3s var(--ease)}.chip:hover{transform:translateY(-3px)}
+.chip svg{flex:none}
+.gb{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:380px;height:58px;margin-top:auto;border:2px solid #D9DDE3;border-radius:999px;background:#fff;font:600 17px 'Open Sans';color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(30,50,10,.08);transition:transform .2s var(--ease),box-shadow .2s}
+.gb:hover{box-shadow:0 10px 26px rgba(30,50,10,.16)}.gb:active{transform:scale(.97)}
 .pts{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(30,50,10,.08)}
 .pts b{font-size:17px;font-weight:800;display:inline-block;animation:bump .5s var(--ease)}
 .ib{width:42px;height:42px;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(30,50,10,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s var(--ease)}.ib:active{transform:scale(.9)}
@@ -64,6 +77,7 @@ input:focus,select:focus{outline:0;border-color:var(--c);box-shadow:0 0 0 4px rg
 @keyframes out{to{opacity:0;transform:translateX(70px) scale(.92)}}
 @keyframes pop{from{transform:scale(.4) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.5);color:var(--c2)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes sh{to{transform:translateX(100%)}}@keyframes shim{to{background-position:-200% 0}}
 @keyframes glow{50%{box-shadow:0 10px 30px rgba(230,90,40,.35),0 0 0 3px rgba(230,120,60,.35)}}
 @keyframes float{50%{transform:translateY(-8px)}}
@@ -92,6 +106,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?lo
 const CAN_NOTIF='Notification' in window&&/Chrome|CriOS/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let TOKEN=new URLSearchParams(location.search).get('m');
+let AUTHERR=(()=>{const u=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1)),e=u.get('error_description');if(e||u.get('error'))history.replaceState(null,'',location.pathname+(TOKEN?'?m='+TOKEN:''));return e||u.get('error')||null})();
 const left=m=>{const v=Date.parse(m.vence_at),i=Date.parse(m.inicio_at),r=v-Date.now();return{r,f:Math.max(0,Math.min(1,r/Math.max(1,v-i)))}};
 const fmt=ms=>{if(ms<=0)return'Vencida';const t=Math.floor(ms/60000),d=Math.floor(t/1440),hh=Math.floor(t%1440/60);return(d?d+'d ':'')+hh+'h '+t%60+'m'};
 const col=f=>`hsl(${Math.round(f*115)},72%,46%)`;
@@ -100,6 +115,17 @@ const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
 const base=()=>location.origin+location.pathname;
 const notify=(t,b,tag)=>{if(CAN_NOTIF&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(t,{body:b,icon:'icon.png',tag})).catch(()=>{})};
 const svg=(p,s=22,c='currentColor')=>h`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke=${c} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d=${p}/></svg>`;
+
+const Spark=h`<svg className="sp" viewBox="0 0 40 40" fill="none" stroke="#6DB233" strokeWidth="5" strokeLinecap="round"><path d="M5 30 3 17M13 24 19 11M22 30 35 25"/></svg>`;
+const Logo=({big})=>h`<div className=${'logo'+(big?' big':'')}><span>Liveline</span>${Spark}</div>`;
+const GIc=h`<svg width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+const ico=(d,c)=>h`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke=${c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d=${d}/></svg>`;
+const CHIPS=[['#DDF3E4','#1E7A45','M10.5 20.5 3.5 13.5a4.9 4.9 0 0 1 7-7l7 7a4.9 4.9 0 0 1-7 7zM8 8l8 8',['Tomá','remedios']],['#E9E4F7','#4B3A8A','M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',['Superá','tus miedos']],['#FBEFC9','#7A5A0C','M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6',['Mudate']],['#D8F1F2','#14727A','M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5',['Mejorá','una habilidad']]];
+const Login=({onGoogle})=>h`<div className="lg"><div className="hero"><img src="login-hero.jpg" alt="Dos personas celebrando una meta cumplida" width="1024" height="720"/></div>
+ <div className="lb"><${Logo} big=${true}/><h1>Supera tus metas con un <em>mentor.</em></h1>
+ <p>Agrega metas desde tomar remedios, superar miedos, mudarte, mejorar una habilidad, <b>pero no vas a estar solo.</b></p>
+ <div className="chips">${CHIPS.map(c=>h`<div key=${c[3][0]} className="chip" style=${{background:c[0],color:'#1D2218'}}>${ico(c[2],c[1])}<span>${c[3].map((x,i)=>h`<span key=${i} style=${{display:'block'}}>${x}</span>`)}</span></div>`)}</div>
+ <button className="gb" onClick=${onGoogle}>${GIc}Ingresar con Google</button></div></div>`;
 
 function useNow(ms){const[n,s]=useState(Date.now());useEffect(()=>{const t=setInterval(()=>s(Date.now()),ms);return()=>clearInterval(t)},[]);return n}
 const Av=({n})=>h`<div className="av">${ini(n)}</div>`;
@@ -152,8 +178,9 @@ function App(){
  useEffect(()=>{const f=()=>setDp(window.__dp);window.addEventListener('dp',f);return()=>window.removeEventListener('dp',f)},[]);
  useEffect(()=>{(async()=>{try{
   let{data:{session}}=await sb.auth.getSession();
+  if(session&&session.user.is_anonymous){await sb.auth.signOut({scope:'local'});session=null}
   if(!session&&TOKEN){setInv(await q(sb.rpc('ll_invitacion',{p_token:TOKEN}))||{});setReady(true);return}
-  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  if(!session){setReady(true);return}
   const an=!!session.user.is_anonymous;setAnon(an);
   let p=await q(sb.rpc('ll_init'));if(!an&&/^liveliner\d+$/.test(p.nombre))p=await q(sb.rpc('ll_sync_nombre'));setP(p);
   if(TOKEN)setInv(await q(sb.rpc('ll_invitacion',{p_token:TOKEN}))||{});
@@ -164,27 +191,28 @@ function App(){
  useEffect(()=>{if(!ready||!(P||inv)||!CAN_NOTIF||Notification.permission!=='default')return;if(Date.now()-(+ls('nd')||0)<864e5)return;
   const t=setTimeout(()=>setSh(s=>s||{k:'notif'}),1600);return()=>clearTimeout(t)},[ready]);
  const logged=!anon,mentorRole=!!tk||PU.length>0;
- const google=async(link)=>{try{if(link&&!anon){}const r=link&&anon?await sb.auth.linkIdentity({provider:'google',options:{redirectTo:location.href}}):await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});if(r.error)throw r.error}catch(e){toast(errMsg(e))}};
+ const google=async(link)=>{try{const o={provider:'google',options:{redirectTo:location.href}};const r=link&&anon?await sb.auth.linkIdentity(o):await sb.auth.signInWithOAuth(o);if(r.error)throw r.error}catch(e){toast(errMsg(e))}};
+ useEffect(()=>{if(ready&&AUTHERR){toast(/already|exist/i.test(AUTHERR)?'Ese Gmail ya tiene cuenta. Tocá ☰ → "Ya tengo cuenta" para entrar con ella':'No se pudo entrar con Google. Probá de nuevo');AUTHERR=null}},[ready]);
  const accept=async()=>{try{await q(sb.rpc('ll_aceptar',{p_token:tk}));history.replaceState(null,'',location.pathname);const n=inv.pupilo;TOKEN=null;setTk(null);setInv(undefined);setTab('mentor');await refresh();toast('¡Listo! Sos mentor de '+n)}catch(e){toast(errMsg(e))}};
  const skip=()=>{history.replaceState(null,'',location.pathname);TOKEN=null;setTk(null);setInv(undefined);setTab('mine')};
  const ok=async id=>{try{const pts=await q(sb.rpc('ll_cumplir',{p_id:id}));setGone(g=>({...g,[id]:1}));setP(p=>({...p,puntos:pts}));toast('¡Bien! +10 puntos 🎉');setTimeout(async()=>{await refresh();setGone({})},450)}catch(e){toast(errMsg(e))}};
  const del=async id=>{if(!confirm('¿Borrar esta meta?'))return;try{await q(sb.from('ll_metas').delete().eq('id',id));await refresh()}catch(e){toast(errMsg(e))}};
  const install=async()=>{dp.prompt();await dp.userChoice;window.__dp=null;setDp(null)};
 
- if(err)return h`<div className="app"><div className="empty"><span className="big">📡</span><b>No pudimos conectarnos</b><p className="mut">${err}</p></div></div>`;
+ if(err)return h`<div className="app"><div className="empty"><span className="big">📡</span><b>No pudimos conectarnos</b><p className="mut">${err}</p><button className="btn" onClick=${async()=>{await sb.auth.signOut({scope:'local'});location.href=location.pathname}}>Reintentar</button></div></div>`;
  if(!ready)return h`<div className="app"><main><div className="sk"></div><div className="sk"></div></main></div>`;
- if(!P)return h`<div className="app"><header><div className="logo"><i></i>Live<span>Line</span></div></header><main><${Invite} inv=${inv} logged=${false} onGoogle=${google} onSkip=${skip}/></main></div>`;
+ if(!P)return TOKEN?h`<div className="app"><header><${Logo}/></header><main><${Invite} inv=${inv} logged=${false} onGoogle=${()=>google(false)} onSkip=${skip}/></main></div>`:h`<div className="app"><${Login} onGoogle=${()=>google(false)}/></div>`;
  const showInstall=dp&&!STANDALONE&&bn&&(P.visitas-1)%EVERY===0;
  return h`<div className="app">
-  <header><div className="logo"><i></i>Live<span>Line</span></div>
-   <div className="pts">⭐ <b key=${P.puntos}>${P.puntos}</b> pts</div>
+  <header><div className="pts">⭐ <b key=${P.puntos}>${P.puntos}</b> pts</div>
+   <${Logo}/>
    <button className="ib" aria-label="Menú" onClick=${()=>setSh({k:'menu'})}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
   <div className="seg"><i style=${{transform:tab==='mine'?'none':'translateX(100%)'}}></i>
    <button className=${tab==='mine'?'on':''} onClick=${()=>setTab('mine')}>Mis metas</button>
    <button className=${tab==='mentor'?'on':''} onClick=${()=>setTab('mentor')}>Mentoreo${PU.length?h`<em>${PU.length}</em>`:null}</button></div>
   <main key=${tab}>
    ${showInstall?h`<div className="bn"><span style=${{fontSize:28}}>📲</span><p>Instalá Live Line en tu celular para usarla como app y recibir avisos.</p><button className="btn" onClick=${install}>Instalar</button></div>`:null}
-   ${anon&&P.visitas>FREE?h`<div className="bn"><span style=${{fontSize:28}}>🔐</span><p>Guardá tu cuenta con Gmail para no perder tus metas ni tus puntos.</p><button className="btn" onClick=${()=>google(true)}>Gmail</button></div>`:null}
+   
    ${tab==='mentor'?(tk&&inv!==undefined?h`<${Invite} inv=${inv} logged=${logged} onAccept=${accept} onGoogle=${()=>google(false)} onSkip=${skip}/>`:null):null}
    ${tab==='mine'?(M.length?M.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} gone=${gone[m.id]} onOk=${()=>ok(m.id)} onDel=${()=>del(m.id)}/>`):h`<div className="empty"><span className="big">⏳</span><b>Todavía no hay metas</b><p className="mut">Tocá + y creá tu primera Live Line: una pastilla, sacar al perro, llamar a mamá…</p></div>`)
     :(PU.length?PU.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} pu=${true}/>`):(tk?null:h`<div className="empty"><span className="big">🤝</span><b>Todavía no sos mentor de nadie</b><p className="mut">Cuando alguien te elija por WhatsApp y aceptes, sus metas aparecen acá.</p></div>`))}
@@ -192,7 +220,7 @@ function App(){
   ${tab==='mine'?h`<button className="fab" aria-label="Nueva meta" onClick=${()=>setSh({k:'new'})}>${svg('M12 5v14M5 12h14',30,'#fff')}</button>`:null}
   ${sh?h`<${Sheet} onClose=${()=>setSh(null)}>${close=>sh.k==='new'?h`<${NewGoal} done=${async()=>{close();toast('Meta creada');setTab('mine');await refresh()}}/>`
    :sh.k==='menu'?h`<h2>${P.nombre}</h2>
-     ${anon?h`<button className="mi" onClick=${()=>google(true)}>Guardar con Gmail (actualiza mi nombre)</button>`:null}
+     
      ${CAN_NOTIF&&Notification.permission!=='granted'?h`<button className="mi" onClick=${()=>{close();setTimeout(()=>setSh({k:'notif'}),350)}}>Activar notificaciones</button>`:null}
      ${anon?null:h`<button className="mi" onClick=${async()=>{await sb.auth.signOut();location.href=location.pathname}}>Cerrar sesión</button>`}
      <button className="mi d" onClick=${async()=>{if(!confirm('Se borran tu cuenta y tus metas. No se puede deshacer. ¿Seguro?'))return;try{await q(sb.rpc('ll_borrar_cuenta'));await sb.auth.signOut();location.href=location.pathname}catch(e){toast(errMsg(e))}}}>Borrar cuenta</button>`
