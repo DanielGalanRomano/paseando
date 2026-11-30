@@ -7,143 +7,203 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://brlhcorgjnaipmokhmhj.supabase.co" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wdth,wght@0,75..100,300..800;1,75..100,300..800&display=swap" rel="stylesheet">
 <title>Live Line</title>
 <style>
-:root{--c:#8FCE58;--c2:#3F7A14;--on:#10260A;--ink:#222;--mut:#6A6A6A;--line:#DDD;--soft:#F2F2F2}
+:root{--c:#8FCE58;--c2:#3F7A14;--on:#10260A;--ink:#1D2218;--mut:#6B7266;--line:#E6E9E2;--soft:#F1F4EC;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#F7F7F7;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink)}
-#app{position:relative;max-width:480px;height:100%;margin:0 auto;background:#fff;overflow:hidden;display:flex;flex-direction:column}
-header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.06);z-index:2}
-header h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.03em;flex:1}header h1 span{color:var(--c2)}
-.pts{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}.pts b{font-size:17px;font-weight:800}
-.ib{width:42px;height:42px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:20px;cursor:pointer}
-#list{flex:1;overflow-y:auto;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 110px);display:flex;flex-direction:column;gap:12px}
-.mut{color:var(--mut);font-size:14px}p{margin:0;line-height:1.45}
-.ban{background:#FFF6D6;border-radius:16px;padding:12px 14px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center}
-.ban button{flex:none}
-.g{background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:10px}
-.g .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.g b{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
-.g .tm{font-size:22px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;transition:width .6s}
-.g .r{display:flex;gap:8px}.sm{font-size:12px;color:var(--mut)}
-.btn{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(90deg,#9BDB63,#85C94C);color:var(--on);font:800 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer;flex:1}
-.btn:active{transform:scale(.97)}.btn.s{background:var(--soft);color:var(--ink);flex:none}.btn.w{background:#25D366;color:#fff}
-.btn:disabled{opacity:.5}
-.fab{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:64px;height:64px;border:0;border-radius:50%;background:var(--c);color:var(--on);font-size:34px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;z-index:5}
-#sheet{position:absolute;inset:0;z-index:9;visibility:hidden}#sheet.on{visibility:visible}
-#sheet .bk{position:absolute;inset:0;background:rgba(0,0,0,.5)}
-#sheet .pn{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;gap:12px;max-height:90%;overflow-y:auto}
-.pn h2{margin:0;font-size:20px}
-input,select{width:100%;height:50px;border:1px solid #888;border-radius:14px;padding:0 14px;font:500 16px 'Plus Jakarta Sans',sans-serif;background:#fff;color:var(--ink)}
-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;display:flex;flex-direction:column;gap:6px}
-.mi{display:flex;align-items:center;min-height:52px;border:0;border-bottom:1px solid #EBEBEB;background:none;font:600 16px 'Plus Jakarta Sans',sans-serif;color:var(--ink);text-align:left;cursor:pointer;width:100%}.mi.d{color:#C13515}
-#toast{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:12}#toast.on{opacity:1}
-.empty{text-align:center;margin-top:12vh;display:flex;flex-direction:column;gap:8px;align-items:center}.empty b{font-size:20px}
+html,body,#root{margin:0;height:100%}
+body{font-family:'Open Sans',system-ui,sans-serif;color:var(--ink);background:#E4EBDB;font-optical-sizing:auto}
+.app{position:relative;max-width:480px;height:100%;margin:0 auto;background:linear-gradient(180deg,#F3F9EA,#fff 45%);overflow:hidden;display:flex;flex-direction:column}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px}
+.logo{display:flex;align-items:center;gap:8px;flex:1;font-size:22px;font-weight:800;font-stretch:90%;letter-spacing:-.03em}.logo span{color:var(--c2)}
+.logo i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#A4E36A,#6DB233);display:block;box-shadow:0 4px 12px rgba(111,178,51,.45)}
+.pts{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(30,50,10,.08)}
+.pts b{font-size:17px;font-weight:800;display:inline-block;animation:bump .5s var(--ease)}
+.ib{width:42px;height:42px;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(30,50,10,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s var(--ease)}.ib:active{transform:scale(.9)}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:4px 16px 8px;padding:4px;border-radius:18px;background:var(--soft);flex:none}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(30,50,10,.12);transition:transform .4s var(--ease)}
+.seg button{position:relative;border:0;background:none;height:40px;font:600 14px 'Open Sans';font-stretch:92%;color:var(--mut);cursor:pointer;transition:color .3s}.seg button.on{color:var(--ink);font-weight:700}
+.seg em{font-style:normal;background:var(--c);color:var(--on);border-radius:9px;padding:1px 7px;margin-left:6px;font-size:12px;font-weight:800}
+main{flex:1;overflow-y:auto;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 120px);display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+p{margin:0;line-height:1.5}.mut{color:var(--mut);font-size:14px;font-style:italic;font-weight:300}
+.g{background:#fff;border-radius:28px;padding:18px;box-shadow:0 10px 30px rgba(30,50,10,.09);display:flex;flex-direction:column;gap:12px;animation:up .55s var(--ease) both;transition:transform .25s var(--ease)}
+.g:active{transform:scale(.99)}
+.g.warn{animation:up .55s var(--ease) both,glow 2.2s 1s ease-in-out infinite}.g.gone{animation:out .45s var(--ease) forwards}
+.t{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.t b{font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.tm{font-size:21px;font-weight:800;font-stretch:88%;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;transition:color .6s}
+.bar{height:14px;border-radius:9px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;position:relative;overflow:hidden;transition:width 1s var(--ease),background .6s}
+.bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55),transparent 70%);transform:translateX(-100%);animation:sh 2.6s infinite}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.sm{font-size:12.5px;color:var(--mut);font-weight:500}
+.bdg{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:4px 12px 4px 4px;font-size:12.5px;font-weight:700;max-width:60%}
+.bdg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:24px;height:24px;border-radius:50%;background:var(--c);color:var(--on);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.act{display:flex;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border:0;border-radius:18px;background:linear-gradient(135deg,#A4E36A,#7CC244);color:var(--on);font:700 15px 'Open Sans';text-decoration:none;cursor:pointer;flex:1;box-shadow:0 6px 16px rgba(111,178,51,.35);transition:transform .2s var(--ease),box-shadow .2s}
+.btn:hover{box-shadow:0 8px 22px rgba(111,178,51,.5)}.btn:active{transform:scale(.95)}.btn:disabled{opacity:.5}
+.btn.s{background:var(--soft);box-shadow:none;color:var(--ink);flex:none}.btn.o{background:#fff;box-shadow:inset 0 0 0 2px var(--c);color:var(--c2)}.btn.w{background:#25D366;color:#fff;box-shadow:0 6px 16px rgba(37,211,102,.35)}
+.fab{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:66px;height:66px;border:0;border-radius:24px;background:linear-gradient(135deg,#A4E36A,#6DB233);color:#fff;box-shadow:0 12px 28px rgba(80,140,30,.5);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;animation:pop .6s var(--ease);transition:transform .25s var(--ease)}
+.fab:hover{transform:rotate(90deg) scale(1.06)}.fab:active{transform:scale(.9)}
+.bn{display:flex;gap:12px;align-items:center;border-radius:22px;padding:14px;background:linear-gradient(135deg,#E8F7D6,#F7FBEF);font-size:13.5px;font-weight:600;animation:up .5s var(--ease) both}
+.bn p{flex:1}.bn .btn{flex:none;min-height:38px;font-size:13px;padding:0 14px}
+.sh{position:absolute;inset:0;z-index:9;pointer-events:none}.sh.on{pointer-events:auto}
+.sh .bk{position:absolute;inset:0;background:rgba(15,25,8,.45);backdrop-filter:blur(3px);opacity:0;transition:opacity .3s}.sh.on .bk{opacity:1}
+.sh .pn{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:32px 32px 0 0;padding:12px 22px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;gap:14px;max-height:92%;overflow-y:auto;transform:translateY(105%);transition:transform .45s var(--ease)}
+.sh.on .pn{transform:none}.pn:before{content:"";width:44px;height:5px;border-radius:3px;background:#D8DDD0;align-self:center}
+.pn h2{margin:0;font-size:22px;font-weight:800;font-stretch:92%;letter-spacing:-.02em}
+label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);display:flex;flex-direction:column;gap:6px}
+input,select{width:100%;height:52px;border:2px solid var(--line);border-radius:18px;padding:0 16px;font:500 16px 'Open Sans';background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--c);box-shadow:0 0 0 4px rgba(143,206,88,.25)}
+.mi{display:flex;align-items:center;min-height:54px;border:0;border-radius:16px;background:none;padding:0 12px;font:600 16px 'Open Sans';color:var(--ink);text-align:left;cursor:pointer;width:100%;transition:background .2s}.mi:hover{background:var(--soft)}.mi.d{color:#C13515}
+.tt{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);background:var(--ink);color:#fff;border-radius:18px;padding:14px 18px;font-size:14px;font-weight:600;z-index:12;animation:up .4s var(--ease) both;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.empty{text-align:center;margin-top:9vh;display:flex;flex-direction:column;gap:8px;align-items:center;animation:up .6s var(--ease) both}.empty b{font-size:20px;font-weight:800}.empty .big{font-size:54px;animation:float 3s ease-in-out infinite}
+.sk{height:120px;border-radius:28px;background:linear-gradient(90deg,#F1F4EC,#FAFCF7,#F1F4EC);background-size:200% 100%;animation:shim 1.3s infinite}
+@keyframes up{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateX(70px) scale(.92)}}
+@keyframes pop{from{transform:scale(.4) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.5);color:var(--c2)}100%{transform:scale(1)}}
+@keyframes sh{to{transform:translateX(100%)}}@keyframes shim{to{background-position:-200% 0}}
+@keyframes glow{50%{box-shadow:0 10px 30px rgba(230,90,40,.35),0 0 0 3px rgba(230,120,60,.35)}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div id="app">
-<header><h1>Live<span>Line</span></h1><div class="pts" id="pts"></div><button class="ib" id="mb" aria-label="Menú">☰</button></header>
-<main id="list"></main>
-<button class="fab" id="fab" aria-label="Nueva meta">+</button>
-<div id="sheet"></div><div id="toast" role="status"></div>
-</div>
+<div id="root"></div>
+<script>window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__dp=e;window.dispatchEvent(new Event('dp'))})</script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const SB_URL='https://brlhcorgjnaipmokhmhj.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhjb3Jnam5haXBtb2tobWhqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2MzAyMzgsImV4cCI6MjExMDIwNjIzOH0.49WI6fH9wxiYNgXo5jjaa4VwfvPOjx5Y_NLlIgx06v8';
-const FREE_VISITS=3, WARN=0.2;
+const WARN=.2,FREE=3,EVERY=5;
 const sb=supabase.createClient(SB_URL,SB_KEY);
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const {useState,useEffect,useRef,useCallback}=React;
+const h=htm.bind(React.createElement);
 const q=async p=>{const r=await p;if(r.error)throw r.error;return r.data};
-const ERR={muy_pronto:'Todavía falta mucho: marcala cuando se acerque el próximo ciclo',expirado:'Esta meta ya venció',no_existe:'No se encontró la meta'};
+const ERR={muy_pronto:'Todavía falta mucho: marcala cuando se acerque el próximo ciclo',expirado:'Esta meta ya venció',no_existe:'No se encontró la meta',requiere_google:'Entrá con Google para ser mentor',propia:'No podés ser mentor de tu propia meta',tomada:'Esta meta ya tiene mentor'};
 const errMsg=e=>{const m=(e&&e.message)||'',k=Object.keys(ERR).find(x=>m.includes(x));return k?ERR[k]:'Ocurrió un error. Probá de nuevo'};
 const REP={none:'No se repite',hora:'Cada X horas',dia:'Todos los días',semana:'Todas las semanas',mes:'Todos los meses',anio:'Todos los años'};
-let P=null,M=[],anon=true,warned=new Set(),notified=new Set();
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const CAN_NOTIF='Notification' in window&&/Chrome|CriOS/.test(navigator.userAgent);
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let TOKEN=new URLSearchParams(location.search).get('m');
+const left=m=>{const v=Date.parse(m.vence_at),i=Date.parse(m.inicio_at),r=v-Date.now();return{r,f:Math.max(0,Math.min(1,r/Math.max(1,v-i)))}};
+const fmt=ms=>{if(ms<=0)return'Vencida';const t=Math.floor(ms/60000),d=Math.floor(t/1440),hh=Math.floor(t%1440/60);return(d?d+'d ':'')+hh+'h '+t%60+'m'};
+const col=f=>`hsl(${Math.round(f*115)},72%,46%)`;
+const ini=n=>(n||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+const base=()=>location.origin+location.pathname;
+const notify=(t,b,tag)=>{if(CAN_NOTIF&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(t,{body:b,icon:'icon.png',tag})).catch(()=>{})};
+const svg=(p,s=22,c='currentColor')=>h`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke=${c} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d=${p}/></svg>`;
 
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200)}
-function sheet(h){const s=$('#sheet');s.innerHTML=`<div class="bk" data-x="1"></div><div class="pn" role="dialog">${h}</div>`;s.classList.add('on')}
-const closeSheet=()=>$('#sheet').classList.remove('on');
+function useNow(ms){const[n,s]=useState(Date.now());useEffect(()=>{const t=setInterval(()=>s(Date.now()),ms);return()=>clearInterval(t)},[]);return n}
+const Av=({n})=>h`<div className="av">${ini(n)}</div>`;
 
-function left(m){const v=Date.parse(m.vence_at),i=Date.parse(m.inicio_at),r=v-Date.now();return{r,f:Math.max(0,Math.min(1,r/Math.max(1,v-i)))}}
-function fmt(ms){if(ms<=0)return'Vencida';const t=Math.floor(ms/60000),d=Math.floor(t/1440),h=Math.floor(t%1440/60),mi=t%60;return(d?d+'d ':'')+h+'h '+mi+'m'}
-const col=f=>`hsl(${Math.round(f*115)},72%,48%)`; /* verde → amarillo → rojo */
+function Sheet({onClose,children}){const[on,s]=useState(false);
+ useEffect(()=>{const t=requestAnimationFrame(()=>requestAnimationFrame(()=>s(true)));return()=>cancelAnimationFrame(t)},[]);
+ const close=()=>{s(false);setTimeout(onClose,320)};
+ return h`<div className=${'sh'+(on?' on':'')}><div className="bk" onClick=${close}></div><div className="pn" role="dialog" aria-modal="true">${children(close)}</div></div>`}
 
-function waLink(m){const txt=`Hola ${P.mentor_nombre||''}! Soy ${P.nombre}. Tu pupilo/a no está llegando a su meta "${m.titulo}": vence en ${fmt(left(m).r)}. ¿Me ayudás a lograrlo? 💪`;
- return'https://wa.me/'+P.mentor_tel+'?text='+encodeURIComponent(txt)}
+function Goal({m,i,pu,gone,onOk,onDel,toast}){
+ const{r,f}=left(m),warn=f<=WARN&&r>0,pct=Math.max(4,f*100);
+ const link=m.mentor_token?base()+'?m='+m.mentor_token:'';
+ return h`<article className=${'g'+(gone?' gone':'')+(warn?' warn':'')} style=${{animationDelay:Math.min(i,8)*70+'ms'}}>
+  <div className="t"><b>${m.titulo}</b><span className="tm" style=${{color:col(f)}}>${fmt(r)}</span></div>
+  <div className="bar"><i style=${{width:pct+'%',background:'linear-gradient(90deg,'+col(f)+','+col(Math.min(1,f+.18))+')'}}></i></div>
+  <div className="row"><span className="sm">${REP[m.repite]}${m.repite==='hora'?' ('+m.cada_horas+' h)':''} · ${new Date(m.vence_at).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}</span>
+   ${pu?h`<div className="bdg"><${Av} n=${m.pupilo}/><span>Pupilo: ${m.pupilo}</span></div>`:m.mentor_id?h`<div className="bdg" title="Tu mentor"><${Av} n=${m.mentor_nombre}/><span>${m.mentor_nombre}</span></div>`:null}</div>
+  <div className="act">
+   ${pu?h`<a className="btn w" target="_blank" rel="noopener" href=${wa('¡Vamos '+m.pupilo+'! Te falta poco para "'+m.titulo+'" 💪')}>Alentar por WhatsApp</a>`:h`
+    <button className="btn" onClick=${onOk}>✓ Cumplí</button>
+    ${!m.mentor_id?h`<a className="btn o" style=${{flex:'none'}} target="_blank" rel="noopener" href=${wa('¡Te elegí como mentor para cumplir esta meta! "'+m.titulo+'" 🎯\nEntrá con Gmail para verla: '+link)}>Elegir mentor</a>`
+     :warn?h`<a className="btn w" style=${{flex:'none'}} target="_blank" rel="noopener" href=${wa('Tu pupilo/a '+'no está llegando a la meta "'+m.titulo+'": vence en '+fmt(r)+'. ¡Ayudalo! '+link)}>Avisar</a>`:null}
+    <button className="btn s" onClick=${onDel} aria-label="Borrar">${svg('M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',20)}</button>`}
+  </div></article>`}
 
-function draw(){
- $('#pts').innerHTML=P?`⭐ <b>${P.puntos}</b> pts`:'';
- let h='';
- if(P&&anon&&P.visitas>FREE_VISITS)h+=`<div class="ban"><span style="flex:1">Guardá tu cuenta con Gmail para no perder tus metas y puntos.</span><button class="btn" style="min-height:38px;font-size:13px" data-a="google">Gmail</button></div>`;
- if(P&&!P.mentor_tel)h+=`<div class="ban" style="background:#E8F5DA"><span style="flex:1">Elegí un mentor que te supervise: le avisamos por WhatsApp si no llegás.</span><button class="btn" style="min-height:38px;font-size:13px" data-a="mentor">Elegir</button></div>`;
- if(!M.length)h+=`<div class="empty"><span style="font-size:48px">⏳</span><b>Todavía no hay metas</b><p class="mut">Tocá + y poné tu primera Live Line: una pastilla, sacar al perro, llamar a mamá…</p></div>`;
- h+=M.map(m=>{const{r,f}=left(m),warn=f<=WARN&&r>0;
-  return`<div class="g"><div class="t"><b>${esc(m.titulo)}</b><span class="tm" style="color:${col(f)}">${fmt(r)}</span></div>
-  <div class="bar"><i style="width:${Math.max(3,f*100)}%;background:${col(f)}"></i></div>
-  <div class="sm">${esc(REP[m.repite])}${m.repite==='hora'?' ('+m.cada_horas+' h)':''} · vence ${new Date(m.vence_at).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}</div>
-  <div class="r"><button class="btn" data-a="ok" data-id="${m.id}">✓ Cumplí</button>${warn&&P.mentor_tel?`<a class="btn w" style="flex:none;text-decoration:none" target="_blank" rel="noopener" href="${esc(waLink(m))}" data-a="aviso" data-id="${m.id}">Avisar</a>`:''}<button class="btn s" data-a="del" data-id="${m.id}" aria-label="Borrar">🗑</button></div></div>`}).join('');
- $('#list').innerHTML=h;
-}
-function alerts(){M.forEach(m=>{const{r,f}=left(m);
- if(f<=WARN&&r>0&&!notified.has(m.id)){notified.add(m.id);
-  if('Notification' in window&&Notification.permission==='granted')navigator.serviceWorker.ready.then(g=>g.showNotification('Live Line',{body:`"${m.titulo}" vence en ${fmt(r)}`,icon:'icon.png',tag:m.id})).catch(()=>{});
-  if(P.mentor_tel&&!m.aviso_at&&!warned.has(m.id)&&!$('#sheet').classList.contains('on')){warned.add(m.id);
-   sheet(`<h2>⚠️ "${esc(m.titulo)}" está por vencer</h2><p class="mut">Quedan ${fmt(r)}. Podés avisarle a ${esc(P.mentor_nombre||'tu mentor')} por WhatsApp para que te ayude.</p><a class="btn w" target="_blank" rel="noopener" style="text-decoration:none" href="${esc(waLink(m))}" data-a="aviso" data-id="${m.id}">Avisar a mi mentor</a><button class="btn s" data-x="1">Ahora no</button>`)}}})}
+function NewGoal({done}){const[t,sT]=useState(''),[v,sV]=useState(()=>new Date(Date.now()+864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)),[rp,sR]=useState('none'),[hr,sH]=useState(7),[b,sB]=useState(false);
+ const go=async()=>{if(!t.trim())return alert('Escribí qué querés lograr');if(!v||Date.parse(v)<=Date.now())return alert('Elegí una fecha futura');
+  sB(true);try{const row={titulo:t.trim(),vence_at:new Date(v).toISOString(),repite:rp};if(rp==='hora')row.cada_horas=Math.max(1,+hr||7);await q(sb.from('ll_metas').insert(row));done()}catch(e){alert(errMsg(e));sB(false)}};
+ return h`<h2>Nueva Live Line</h2>
+  <label>¿Qué tenés que lograr?<input value=${t} onInput=${e=>sT(e.target.value)} maxLength="120" placeholder="Ej: Tomar la pastilla" autoComplete="off"/></label>
+  <label>Vence el<input type="datetime-local" value=${v} onChange=${e=>sV(e.target.value)}/></label>
+  <label>Repetir<select value=${rp} onChange=${e=>sR(e.target.value)}>${Object.entries(REP).map(([k,x])=>h`<option key=${k} value=${k}>${x}</option>`)}</select></label>
+  ${rp==='hora'?h`<label>Cada cuántas horas<input type="number" min="1" max="720" value=${hr} onChange=${e=>sH(e.target.value)}/></label>`:null}
+  <p className="mut">Después podés elegir un mentor distinto para esta meta.</p>
+  <button className="btn" disabled=${b} onClick=${go}>Crear meta</button>`}
 
-async function refresh(){try{await q(sb.rpc('ll_vencer'));M=await q(sb.from('ll_metas').select('*').eq('estado','activa').order('vence_at'));draw();alerts()}catch(e){console.warn(e)}}
+function Invite({inv,logged,onAccept,onGoogle,onSkip}){
+ if(!inv||!inv.titulo)return h`<div className="empty"><span className="big">🔗</span><b>Invitación no válida</b><p className="mut">El link venció o no existe.</p><button className="btn s" onClick=${onSkip}>Ir al inicio</button></div>`;
+ const{r,f}=left(inv),ok=inv.estado==='activa'&&!inv.tomada;
+ return h`<article className="g"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.pupilo}/><b>${inv.pupilo} te eligió como mentor</b></div>
+  <p className="mut">Para cumplir esta meta:</p><div className="t"><b style=${{fontSize:20}}>${inv.titulo}</b><span className="tm" style=${{color:col(f)}}>${fmt(r)}</span></div>
+  <div className="bar"><i style=${{width:Math.max(4,f*100)+'%',background:col(f)}}></i></div>
+  ${!ok?h`<p className="mut">${inv.tomada?'Esta meta ya tiene mentor.':'Esta meta ya terminó.'}</p>`:logged?h`<button className="btn" onClick=${onAccept}>Aceptar ser su mentor</button>`:h`<button className="btn" onClick=${onGoogle}>Continuar con Google</button><p className="mut" style=${{textAlign:'center'}}>Tu nombre y apellido de Gmail serán tu badge de mentor.</p>`}</article>`}
 
-function formNueva(){const d=new Date(Date.now()+864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
- sheet(`<h2>Nueva Live Line</h2><label>¿Qué tenés que lograr?<input id="nt" maxlength="120" placeholder="Ej: Tomar la pastilla" autocomplete="off"></label>
- <label>Vence el<input id="nd" type="datetime-local" value="${d}"></label>
- <label>Repetir<select id="nr">${Object.entries(REP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
- <label id="nhw" style="display:none">Cada cuántas horas<input id="nh" type="number" min="1" max="720" value="7"></label>
- <button class="btn" data-a="crear">Crear</button>`)}
-document.addEventListener('change',e=>{if(e.target.id==='nr')$('#nhw').style.display=e.target.value==='hora'?'flex':'none'});
-
-document.addEventListener('click',async e=>{
- if(e.target.dataset.x)return closeSheet();
- const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,id=t.dataset.id;
- try{
- if(a==='ok'){t.disabled=true;const pts=await q(sb.rpc('ll_cumplir',{p_id:id}));P.puntos=pts;toast('¡Bien! +10 puntos 🎉');await refresh()}
- if(a==='del'&&confirm('¿Borrar esta meta?')){await q(sb.from('ll_metas').delete().eq('id',id));await refresh()}
- if(a==='aviso')q(sb.rpc('ll_aviso',{p_id:id})).then(()=>{const m=M.find(x=>x.id===id);if(m)m.aviso_at=new Date().toISOString()}).catch(()=>{});
- if(a==='crear'){const titulo=$('#nt').value.trim(),v=$('#nd').value,rep=$('#nr').value;
-  if(!titulo)return toast('Escribí qué querés lograr');if(!v||Date.parse(v)<=Date.now())return toast('Elegí una fecha futura');
-  const row={titulo,vence_at:new Date(v).toISOString(),repite:rep};if(rep==='hora')row.cada_horas=Math.max(1,+$('#nh').value||7);
-  await q(sb.from('ll_metas').insert(row));closeSheet();toast('Meta creada');await refresh()}
- if(a==='mentor'){closeSheet();sheet(`<h2>Tu mentor</h2><p class="mut">Es quien recibe el WhatsApp cuando una meta está por vencer.</p><label>Nombre<input id="mn" maxlength="40" value="${esc(P.mentor_nombre||'')}"></label><label>WhatsApp (con código de país)<input id="mt" type="tel" placeholder="5491122334455" value="${esc(P.mentor_tel||'')}"></label><button class="btn" data-a="mguardar">Guardar</button>`)}
- if(a==='mguardar'){const n=$('#mn').value.trim(),tl=$('#mt').value.replace(/\D/g,'');if(tl.length<8)return toast('Revisá el número');await q(sb.rpc('ll_mentor',{p_nombre:n,p_tel:tl}));P.mentor_nombre=n;P.mentor_tel=tl;closeSheet();draw();toast('Mentor guardado')}
- if(a==='google'){closeSheet();const r=await sb.auth.linkIdentity({provider:'google',options:{redirectTo:location.href.split('#')[0]}});if(r.error)throw r.error}
- if(a==='notif'){const p=await Notification.requestPermission();closeSheet();toast(p==='granted'?'Avisos activados':'Avisos bloqueados en el navegador')}
- if(a==='out'){await sb.auth.signOut();location.reload()}
- if(a==='borrar'&&confirm('Se borran tu cuenta y tus metas. No se puede deshacer. ¿Seguro?')){await q(sb.rpc('ll_borrar_cuenta'));await sb.auth.signOut();location.reload()}
- }catch(err){console.error(err);toast(errMsg(err));if(t.disabled)t.disabled=false}
-});
-$('#fab').onclick=formNueva;
-$('#mb').onclick=()=>sheet(`<h2>${esc(P?P.nombre:'')}</h2>
- ${anon?'<button class="mi" data-a="google">Guardar con Gmail (actualiza mi nombre)</button>':''}
- <button class="mi" data-a="mentor">Mi mentor</button>
- ${'Notification' in window?'<button class="mi" data-a="notif">Activar avisos del navegador</button>':''}
- ${anon?'':'<button class="mi" data-a="out">Cerrar sesión</button>'}<button class="mi d" data-a="borrar">Borrar cuenta</button>`);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-
-async function boot(){
- try{
+function App(){
+ const[P,setP]=useState(null),[M,setM]=useState([]),[PU,setPU]=useState([]),[tab,setTab]=useState(TOKEN?'mentor':'mine'),[sh,setSh]=useState(null),[tt,setTt]=useState(''),[gone,setGone]=useState({}),[anon,setAnon]=useState(true),[inv,setInv]=useState(undefined),[ready,setReady]=useState(false),[dp,setDp]=useState(window.__dp||null),[bn,setBn]=useState(true),[err,setErr]=useState(''),[tk,setTk]=useState(TOKEN);
+ const now=useNow(15000),sent=useRef(new Set());
+ const toast=useCallback(m=>{setTt(m);clearTimeout(toast.t);toast.t=setTimeout(()=>setTt(''),3200)},[]);
+ const refresh=useCallback(async()=>{try{await q(sb.rpc('ll_vencer'));const[m,pu,p]=await Promise.all([q(sb.from('ll_metas').select('*').eq('estado','activa').order('vence_at')),q(sb.rpc('ll_mis_pupilos')),q(sb.from('ll_profiles').select('*').single())]);setM(m);setPU(pu||[]);setP(p)}catch(e){console.warn(e)}},[]);
+ useEffect(()=>{const f=()=>setDp(window.__dp);window.addEventListener('dp',f);return()=>window.removeEventListener('dp',f)},[]);
+ useEffect(()=>{(async()=>{try{
   let{data:{session}}=await sb.auth.getSession();
+  if(!session&&TOKEN){setInv(await q(sb.rpc('ll_invitacion',{p_token:TOKEN}))||{});setReady(true);return}
   if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
-  anon=!!session.user.is_anonymous;
-  P=await q(sb.rpc('ll_init'));
-  if(!anon&&/^liveliner\d+$/.test(P.nombre))P=await q(sb.rpc('ll_sync_nombre'));
-  await refresh();
- }catch(e){console.error(e);$('#list').innerHTML='<div class="empty"><b>No pudimos conectarnos</b><p class="mut">'+esc(e.message||'')+'</p></div>'}
-}
-setInterval(()=>{if(!document.hidden&&P)refresh()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P)refresh()});
+  const an=!!session.user.is_anonymous;setAnon(an);
+  let p=await q(sb.rpc('ll_init'));if(!an&&/^liveliner\d+$/.test(p.nombre))p=await q(sb.rpc('ll_sync_nombre'));setP(p);
+  if(TOKEN)setInv(await q(sb.rpc('ll_invitacion',{p_token:TOKEN}))||{});
+  await refresh();setReady(true)}catch(e){console.error(e);setErr(e.message||'error')}})()},[]);
+ useEffect(()=>{if(!P)return;const t=setInterval(()=>{if(!document.hidden)refresh()},30000);const v=()=>{if(!document.hidden)refresh()};document.addEventListener('visibilitychange',v);return()=>{clearInterval(t);document.removeEventListener('visibilitychange',v)}},[!!P]);
+ useEffect(()=>{if(!P)return;[...M.map(m=>({...m,k:'m'})),...PU.map(m=>({...m,k:'p'}))].forEach(m=>{const{r,f}=left(m);const id=m.k+m.id;
+  if(f<=WARN&&r>0&&!sent.current.has(id)){sent.current.add(id);const msg=m.k==='p'?m.pupilo+' no está llegando a "'+m.titulo+'" ('+fmt(r)+')':'"'+m.titulo+'" vence en '+fmt(r);notify('Live Line',msg,id);toast('⏰ '+msg)}})},[now,M,PU]);
+ useEffect(()=>{if(!ready||!(P||inv)||!CAN_NOTIF||Notification.permission!=='default')return;if(Date.now()-(+ls('nd')||0)<864e5)return;
+  const t=setTimeout(()=>setSh(s=>s||{k:'notif'}),1600);return()=>clearTimeout(t)},[ready]);
+ const logged=!anon,mentorRole=!!tk||PU.length>0;
+ const google=async(link)=>{try{if(link&&!anon){}const r=link&&anon?await sb.auth.linkIdentity({provider:'google',options:{redirectTo:location.href}}):await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});if(r.error)throw r.error}catch(e){toast(errMsg(e))}};
+ const accept=async()=>{try{await q(sb.rpc('ll_aceptar',{p_token:tk}));history.replaceState(null,'',location.pathname);const n=inv.pupilo;TOKEN=null;setTk(null);setInv(undefined);setTab('mentor');await refresh();toast('¡Listo! Sos mentor de '+n)}catch(e){toast(errMsg(e))}};
+ const skip=()=>{history.replaceState(null,'',location.pathname);TOKEN=null;setTk(null);setInv(undefined);setTab('mine')};
+ const ok=async id=>{try{const pts=await q(sb.rpc('ll_cumplir',{p_id:id}));setGone(g=>({...g,[id]:1}));setP(p=>({...p,puntos:pts}));toast('¡Bien! +10 puntos 🎉');setTimeout(async()=>{await refresh();setGone({})},450)}catch(e){toast(errMsg(e))}};
+ const del=async id=>{if(!confirm('¿Borrar esta meta?'))return;try{await q(sb.from('ll_metas').delete().eq('id',id));await refresh()}catch(e){toast(errMsg(e))}};
+ const install=async()=>{dp.prompt();await dp.userChoice;window.__dp=null;setDp(null)};
+
+ if(err)return h`<div className="app"><div className="empty"><span className="big">📡</span><b>No pudimos conectarnos</b><p className="mut">${err}</p></div></div>`;
+ if(!ready)return h`<div className="app"><main><div className="sk"></div><div className="sk"></div></main></div>`;
+ if(!P)return h`<div className="app"><header><div className="logo"><i></i>Live<span>Line</span></div></header><main><${Invite} inv=${inv} logged=${false} onGoogle=${google} onSkip=${skip}/></main></div>`;
+ const showInstall=dp&&!STANDALONE&&bn&&(P.visitas-1)%EVERY===0;
+ return h`<div className="app">
+  <header><div className="logo"><i></i>Live<span>Line</span></div>
+   <div className="pts">⭐ <b key=${P.puntos}>${P.puntos}</b> pts</div>
+   <button className="ib" aria-label="Menú" onClick=${()=>setSh({k:'menu'})}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
+  <div className="seg"><i style=${{transform:tab==='mine'?'none':'translateX(100%)'}}></i>
+   <button className=${tab==='mine'?'on':''} onClick=${()=>setTab('mine')}>Mis metas</button>
+   <button className=${tab==='mentor'?'on':''} onClick=${()=>setTab('mentor')}>Mentoreo${PU.length?h`<em>${PU.length}</em>`:null}</button></div>
+  <main key=${tab}>
+   ${showInstall?h`<div className="bn"><span style=${{fontSize:28}}>📲</span><p>Instalá Live Line en tu celular para usarla como app y recibir avisos.</p><button className="btn" onClick=${install}>Instalar</button></div>`:null}
+   ${anon&&P.visitas>FREE?h`<div className="bn"><span style=${{fontSize:28}}>🔐</span><p>Guardá tu cuenta con Gmail para no perder tus metas ni tus puntos.</p><button className="btn" onClick=${()=>google(true)}>Gmail</button></div>`:null}
+   ${tab==='mentor'?(tk&&inv!==undefined?h`<${Invite} inv=${inv} logged=${logged} onAccept=${accept} onGoogle=${()=>google(false)} onSkip=${skip}/>`:null):null}
+   ${tab==='mine'?(M.length?M.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} gone=${gone[m.id]} onOk=${()=>ok(m.id)} onDel=${()=>del(m.id)}/>`):h`<div className="empty"><span className="big">⏳</span><b>Todavía no hay metas</b><p className="mut">Tocá + y creá tu primera Live Line: una pastilla, sacar al perro, llamar a mamá…</p></div>`)
+    :(PU.length?PU.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} pu=${true}/>`):(tk?null:h`<div className="empty"><span className="big">🤝</span><b>Todavía no sos mentor de nadie</b><p className="mut">Cuando alguien te elija por WhatsApp y aceptes, sus metas aparecen acá.</p></div>`))}
+  </main>
+  ${tab==='mine'?h`<button className="fab" aria-label="Nueva meta" onClick=${()=>setSh({k:'new'})}>${svg('M12 5v14M5 12h14',30,'#fff')}</button>`:null}
+  ${sh?h`<${Sheet} onClose=${()=>setSh(null)}>${close=>sh.k==='new'?h`<${NewGoal} done=${async()=>{close();toast('Meta creada');setTab('mine');await refresh()}}/>`
+   :sh.k==='menu'?h`<h2>${P.nombre}</h2>
+     ${anon?h`<button className="mi" onClick=${()=>google(true)}>Guardar con Gmail (actualiza mi nombre)</button>`:null}
+     ${CAN_NOTIF&&Notification.permission!=='granted'?h`<button className="mi" onClick=${()=>{close();setTimeout(()=>setSh({k:'notif'}),350)}}>Activar notificaciones</button>`:null}
+     ${anon?null:h`<button className="mi" onClick=${async()=>{await sb.auth.signOut();location.href=location.pathname}}>Cerrar sesión</button>`}
+     <button className="mi d" onClick=${async()=>{if(!confirm('Se borran tu cuenta y tus metas. No se puede deshacer. ¿Seguro?'))return;try{await q(sb.rpc('ll_borrar_cuenta'));await sb.auth.signOut();location.href=location.pathname}catch(e){toast(errMsg(e))}}}>Borrar cuenta</button>`
+   :h`<div style=${{fontSize:46,textAlign:'center'}}>🔔</div><h2 style=${{textAlign:'center'}}>Activá las notificaciones</h2>
+     <p className="mut" style=${{textAlign:'center'}}>${mentorRole?'Activá para recibir un aviso cuando tu pupilo se acerque al límite de su meta y poder ayudarlo a tiempo.':'Activá para mantener la notificación con tu mentor y que nada se te venza.'}</p>
+     <button className="btn" onClick=${async()=>{const p=await Notification.requestPermission();close();toast(p==='granted'?'Notificaciones activadas 🔔':'Quedaron bloqueadas en el navegador')}}>Activar</button>
+     <button className="btn s" style=${{flex:'none'}} onClick=${()=>{ls('nd',String(Date.now()));close()}}>Ahora no</button>`}<//>`:null}
+  ${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-boot();
+ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
 </script>
 </body>
 </html>
