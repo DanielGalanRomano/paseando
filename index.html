@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://brlhcorgjnaipmokhmhj.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wdth,wght@0,75..100,300..800;1,75..100,300..800&display=swap" rel="stylesheet">
-<title>Live Line</title>
+<title>Mentorias</title>
 <style>
 :root{--c:#8FCE58;--c2:#3F7A14;--cd:#7CC244;--on:#10260A;--ink:#222;--mut:#717171;--line:#DDDDDD;--line2:#EBEBEB;--soft:#F7F7F7;--r:16px;--sh:0 6px 16px rgba(0,0,0,.12);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -191,7 +191,7 @@ const svg=(p,s=22,c='currentColor')=>h`<svg width=${s} height=${s} viewBox="0 0 
 const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('foto')),'image/jpeg',.72)};im.onerror=()=>no(new Error('foto'));im.src=u});
 
 const Spark=h`<svg className="sp" viewBox="0 0 40 40" fill="none" stroke="#6DB233" strokeWidth="5" strokeLinecap="round"><path d="M5 30 3 17M13 24 19 11M22 30 35 25"/></svg>`;
-const Logo=({big})=>h`<div className=${'logo'+(big?' big':'')}><span>Liveline</span>${Spark}</div>`;
+const Logo=({big})=>h`<div className=${'logo'+(big?' big':'')}><span>Mentorias</span>${Spark}</div>`;
 const GIc=h`<svg width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
 const CHIPS=[
  ['#DDF3E4','Tomar remedios','M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7zM8.5 8.5l7 7'],
@@ -309,15 +309,15 @@ function App(){
  useEffect(()=>{if(!P)return;const last=+ls('al')||0,mx=Math.max(0,...ALS.map(a=>Date.parse(a.created_at)));
   if(ls('al')===null){ls('al',String(mx));return}ALS.filter(a=>Date.parse(a.created_at)>last).forEach(a=>{notify('Tu mentor te alienta',a.texto,'al'+a.id);toast('💬 '+a.nombre+': '+a.texto)});if(mx>last)ls('al',String(mx))},[ALS]);
  useEffect(()=>{ls('vis',String(vis.current));const f=()=>setDp(window.__dp);window.addEventListener('dp',f);return()=>window.removeEventListener('dp',f)},[]);
- useEffect(()=>{if(!P)return;M.filter(m=>m.estado==='activa').forEach(m=>{const{r,f}=left(m),id='m'+m.id;if(f<=WARN&&r>0&&!sent.current.has(id)){sent.current.add(id);const msg='"'+m.titulo+'" vence en '+fmt(r);notify('Live Line',msg,id);toast('⏰ '+msg)}})},[now,M]);
- useEffect(()=>{PE.forEach(c=>{const id='c'+c.id;if(!sent.current.has(id)){sent.current.add(id);notify('Live Line',c.pupilo+' dice que cumplió "'+c.titulo+'"',id)}})},[PE]);
+ useEffect(()=>{if(!P)return;M.filter(m=>m.estado==='activa').forEach(m=>{const{r,f}=left(m),id='m'+m.id;if(f<=WARN&&r>0&&!sent.current.has(id)){sent.current.add(id);const msg='"'+m.titulo+'" vence en '+fmt(r);notify('Mentorias',msg,id);toast('⏰ '+msg)}})},[now,M]);
+ useEffect(()=>{PE.forEach(c=>{const id='c'+c.id;if(!sent.current.has(id)){sent.current.add(id);notify('Mentorias',c.pupilo+' dice que cumplió "'+c.titulo+'"',id)}})},[PE]);
  useEffect(()=>{if(!ready||!P||!CAN_NOTIF||Notification.permission!=='default')return;if(Date.now()-(+ls('nd')||0)<864e5)return;const t=setTimeout(()=>setSh(s=>s||{k:'notif'}),1600);return()=>clearTimeout(t)},[ready]);
  useEffect(()=>{if(!P)return;const u=BADGES.filter(b=>b.ok(P)),seen=JSON.parse(ls('bd')||'null'),ids=u.map(b=>b.id);
   if(seen===null){ls('bd',JSON.stringify(ids));return}const nw=u.filter(b=>!seen.includes(b.id));if(nw.length){ls('bd',JSON.stringify(ids));setBoom(k=>k+1);toast('🏅 Nueva insignia: '+nw.map(b=>b.n).join(', '))}},[P&&P.cumplidas,P&&P.mejor_racha,P&&P.confirmadas_dadas]);
  const install=async()=>{dp.prompt();await dp.userChoice;window.__dp=null;setDp(null)};
  const google=async()=>{try{const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});if(r.error)throw r.error}catch(e){toast(errMsg(e))}};
  useEffect(()=>{if(ready&&AUTHERR){toast('No se pudo entrar con Google. Probá de nuevo');AUTHERR=null}},[ready]);
- const share=async tk=>{const tx='Hola! Te elegí como mi mentor en Live Line 🎯 Me vas a ayudar a cumplir mis metas. Entrá con Gmail y aceptá: '+base()+'?i='+tk;
+ const share=async tk=>{const tx='Hola! Te elegí como mi mentor en Mentorias 🎯 Me vas a ayudar a cumplir mis metas. Entrá con Gmail y aceptá: '+base()+'?i='+tk;
   if(navigator.share){try{await navigator.share({text:tx});return}catch(e){if(e.name==='AbortError')return}}location.href=wa(tx)};
  const invitar=async()=>{try{const tk=await q(sb.rpc('lm_invitar'));await refresh();await share(tk)}catch(e){toast(errMsg(e))}};
  const quitar=async id=>{if(!confirm('¿Quitar a este mentor o invitación?'))return;try{await q(sb.rpc('lm_quitar',{p_id:id}));await refresh()}catch(e){toast(errMsg(e))}};
@@ -342,7 +342,7 @@ function App(){
    <button className=${tab==='mine'?'on':''} onClick=${()=>setTab('mine')}>Mis metas</button>
    <button className=${tab==='mentor'?'on':''} onClick=${()=>setTab('mentor')}>Mentoreo${PE.length?h`<em>${PE.length}</em>`:null}</button></div>
   <main key=${tab}>
-   ${dp&&!STANDALONE&&(vis.current-1)%5===0?h`<div className="bn"><span style=${{fontSize:28}}>📲</span><p>Instalá Live Line en tu celular para usarla como app y recibir avisos.</p><button className="btn" onClick=${install}>Instalar</button></div>`:null}
+   ${dp&&!STANDALONE&&(vis.current-1)%5===0?h`<div className="bn"><span style=${{fontSize:28}}>📲</span><p>Instalá Mentorias en tu celular para usarla como app y recibir avisos.</p><button className="btn" onClick=${install}>Instalar</button></div>`:null}
    ${tab==='mine'?(hasM?h`
     <${Comunidad} C=${CO} onOpen=${open}/>
     <section className="g"><div className="row"><b>Tu círculo</b><button className="btn s" style=${{minHeight:38,padding:'0 14px'}} onClick=${invitar}>+ Mentor</button></div>
