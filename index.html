@@ -65,6 +65,14 @@ p{margin:0;line-height:1.5}.mut{color:var(--mut);font-size:14px;font-weight:400}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.sm{font-size:13px;color:var(--mut);font-weight:400}
 .bdg{display:flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:3px 12px 3px 3px;font-size:12.5px;font-weight:600;max-width:60%}
 .bdg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stp{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--ink)}
+.stp i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--c);color:var(--on);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.qc.on{background:var(--c);border-color:var(--c);color:var(--on)}.qc:disabled{opacity:.5}
+.ckl{display:flex;flex-direction:column;gap:8px}
+.ck{flex-direction:row;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s}
+.ck.on{border-color:var(--c);background:#F3F9EA}.ck.dis{opacity:.5;cursor:default}
+.ck input{width:20px;height:20px;min-width:20px;padding:0;border:0;border-radius:6px;accent-color:#6DB233;flex:none}
+.mt{display:flex;flex-direction:column;gap:8px}
 .stk{display:flex}.stk .av{margin-left:-8px;border:2px solid #fff;width:26px;height:26px}.stk .av:first-child{margin-left:0}
 .av{width:24px;height:24px;border-radius:50%;background:var(--c);color:var(--on);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
 .al{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.4;animation:up .5s var(--ease) both}
@@ -136,14 +144,15 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const {useState,useEffect,useRef,useCallback}=React;
 const h=htm.bind(React.createElement);
 const q=async p=>{const r=await p;if(r.error)throw r.error;return r.data};
-const ERR={muy_pronto:'Todavía es muy pronto: se habilita cuando pase la mitad del tiempo',expirado:'Esta meta ya venció',no_existe:'No se encontró la meta',requiere_google:'Entrá con Google para ser mentor',propia:'No podés ser mentor de tu propia meta',tomada:'Esta meta ya tiene mentor'};
+const ERR={muy_pronto:'Todavía es muy pronto: se habilita cuando pase la mitad del tiempo',expirado:'Esta meta ya venció',no_existe:'No se encontró la meta',requiere_google:'Entrá con Google para ser mentor',propia:'No podés ser mentor de tu propia meta',tomada:'El círculo ya está completo (5 mentores)',usada:'Esta invitación ya fue usada por otra persona',sin_metas:'Elegí al menos una meta',no_autorizado:'Esa persona todavía no es tu mentor'};
 const errMsg=e=>{const m=(e&&e.message)||'',k=Object.keys(ERR).find(x=>m.includes(x));return k?ERR[k]:'Ocurrió un error. Probá de nuevo'};
 const REP={none:'No se repite',hora:'Cada X horas',dia:'Todos los días',semana:'Todas las semanas',mes:'Todos los meses',anio:'Todos los años'};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 const CAN_NOTIF='Notification' in window&&/Chrome|CriOS/.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let TOKEN=new URLSearchParams(location.search).get('m');
-let AUTHERR=(()=>{const u=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1)),e=u.get('error_description');if(e||u.get('error'))history.replaceState(null,'',location.pathname+(TOKEN?'?m='+TOKEN:''));return e||u.get('error')||null})();
+let ITOK=new URLSearchParams(location.search).get('i');
+let AUTHERR=(()=>{const u=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1)),e=u.get('error_description');if(e||u.get('error'))history.replaceState(null,'',location.pathname+(TOKEN?'?m='+TOKEN:ITOK?'?i='+ITOK:''));return e||u.get('error')||null})();
 const left=m=>{const v=Date.parse(m.vence_at),i=Date.parse(m.inicio_at),r=v-Date.now();return{r,f:Math.max(0,Math.min(1,r/Math.max(1,v-i)))}};
 const fmt=ms=>{if(ms<=0)return'Vencida';const t=Math.floor(ms/60000),d=Math.floor(t/1440),hh=Math.floor(t%1440/60);return(d?d+'d ':'')+hh+'h '+t%60+'m'};
 const col=f=>`hsl(${Math.round(f*115)},72%,46%)`;
@@ -229,21 +238,54 @@ function Alentar({m,close,sent}){const[t,sT]=useState(''),[b,sB]=useState(false)
   <label>O escribile un mensaje<input value=${t} onInput=${e=>sT(e.target.value)} maxLength="140" placeholder="Ej: Vos podés, yo confío" autoComplete="off"/></label>
   <button className="btn" disabled=${b||!t.trim()} onClick=${()=>send(t)}>Enviar aliento</button>`}
 
+const mkWa=(n,tk)=>'Hola'+(n?' '+n:'')+'! Te elegí como mentor en Live Line 🎯 Quiero que me ayudes con algunas metas. Entrá con Gmail para verlas: '+base()+'?i='+tk;
+function InviteC({inv,logged,onAccept,onGoogle,onSkip}){
+ if(!inv||!inv.pupilo)return h`<div className="empty"><span className="big">🔗</span><b>Invitación no válida</b><p className="mut">El link venció o no existe.</p><button className="btn s" onClick=${onSkip}>Ir al inicio</button></div>`;
+ const L=inv.metas||[],used=inv.usada&&!inv.mia;
+ return h`<article className="g"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.pupilo}/><b>${inv.pupilo} te eligió como mentor</b></div>
+  <p className="mut">${L.length===1?'Quiere que lo ayudes con esta meta:':'Quiere que lo ayudes con estas '+L.length+' metas:'}</p>
+  ${L.map(m=>{const{r,f}=left(m);return h`<div key=${m.id} className="mt"><div className="t"><b>${m.titulo}</b><span className="tm" style=${{color:col(f),fontSize:15}}>${fmt(r)}</span></div><div className="bar"><i style=${{width:Math.max(4,f*100)+'%',background:col(f)}}></i></div></div>`})}
+  ${inv.mia?h`<p className="mut">Ya sos su mentor ✅</p>`:used?h`<p className="mut">Esta invitación ya fue usada.</p>`:!L.length?h`<p className="mut">Estas metas ya terminaron.</p>`:logged?h`<button className="btn" onClick=${onAccept}>Aceptar ser su mentor</button>`:h`<button className="btn" onClick=${onGoogle}>Continuar con Google</button><p className="mut" style=${{textAlign:'center'}}>Tu nombre de Gmail será tu badge de mentor.</p>`}</article>`}
+function Circulo({close,M,MTR,toast,refresh}){
+ const ment=[...new Map(MTR.map(x=>[x.mentor_id,x.nombre])).entries()].map(([id,nombre])=>({id,nombre}));
+ const[mid,sM]=useState(ment.length?ment[0].id:'new'),[nm,sN]=useState(''),[sel,sS]=useState({}),[b,sB]=useState(false);
+ const have=new Set(MTR.filter(x=>x.mentor_id===mid).map(x=>String(x.meta_id)));
+ const ids=M.filter(m=>sel[m.id]&&!have.has(String(m.id))).map(m=>String(m.id));
+ const tog=id=>sS(s=>({...s,[id]:!s[id]}));
+ const add=async x=>{if(b)return;sB(true);try{const hr=x[3]||7,row={titulo:x[1],vence_at:new Date(Date.now()+(x[2]==='hora'?hr*36e5:864e5)).toISOString(),repite:x[2]};if(x[2]==='hora')row.cada_horas=hr;const r=await q(sb.from('ll_metas').insert(row).select('id').single());sS(s=>({...s,[r.id]:true}));await refresh()}catch(e){toast(errMsg(e))}sB(false)};
+ const go=async()=>{if(!ids.length)return toast('Elegí al menos una meta');sB(true);try{
+  if(mid==='new'){const tk=await q(sb.rpc('ll_crear_invitacion',{p_metas:ids})),tx=mkWa(nm.trim(),tk);close();
+   if(navigator.share){try{await navigator.share({text:tx})}catch(e){if(e.name!=='AbortError')location.href=wa(tx)}}else location.href=wa(tx);
+   toast('Invitación lista 📨')}
+  else{const r=await q(sb.rpc('ll_asignar_mentor',{p_mentor:mid,p_metas:ids}));close();toast('Asignaste '+r.agregadas+' meta'+(r.agregadas===1?'':'s')+' ✅');await refresh()}
+ }catch(e){toast(errMsg(e));sB(false)}};
+ return h`<h2>Armá tu círculo</h2>
+  <div className="stp"><i>1</i>Elegí a tu mentor</div>
+  <div className="qk">${ment.map(x=>h`<button key=${x.id} className=${'qc'+(mid===x.id?' on':'')} onClick=${()=>sM(x.id)}>${x.nombre||'Mentor'}</button>`)}<button className=${'qc'+(mid==='new'?' on':'')} onClick=${()=>sM('new')}>➕ Nuevo mentor</button></div>
+  ${mid==='new'?h`<label>¿Cómo se llama? (opcional)<input value=${nm} onInput=${e=>sN(e.target.value)} maxLength="40" placeholder="Ej: Mamá" autoComplete="off"/></label>`:null}
+  <div className="stp"><i>2</i>¿En qué te va a ayudar?</div>
+  ${M.length?null:h`<p className="mut">Todavía no tenés metas. Sumá una con los atajos:</p>`}
+  <div className="ckl">${M.map(m=>{const d=have.has(String(m.id));return h`<label key=${m.id} className=${'ck'+(sel[m.id]&&!d?' on':'')+(d?' dis':'')}><input type="checkbox" checked=${d||!!sel[m.id]} disabled=${d} onChange=${()=>tog(m.id)}/><span>${m.titulo}${d?' · ya te ayuda':''}</span></label>`})}</div>
+  <div className="qk">${QUICK.map(x=>h`<button key=${x[0]} className="qc" disabled=${b} onClick=${()=>add(x)}>+ ${x[0]}</button>`)}</div>
+  <button className="btn" disabled=${b||!ids.length} onClick=${go}>${mid==='new'?'Enviar invitación por WhatsApp':'Asignar '+ids.length+' meta'+(ids.length===1?'':'s')}</button>`}
+
 function App(){
- const[P,setP]=useState(null),[M,setM]=useState([]),[PU,setPU]=useState([]),[tab,setTab]=useState(TOKEN?'mentor':'mine'),[sh,setSh]=useState(null),[tt,setTt]=useState(''),[gone,setGone]=useState({}),[anon,setAnon]=useState(true),[inv,setInv]=useState(undefined),[ready,setReady]=useState(false),[dp,setDp]=useState(window.__dp||null),[bn,setBn]=useState(true),[err,setErr]=useState(''),[tk,setTk]=useState(TOKEN),[PE,setPE]=useState([]),[AL,setAL]=useState({}),[MT,setMT]=useState({}),[boom,setBoom]=useState(0);
+ const[P,setP]=useState(null),[M,setM]=useState([]),[PU,setPU]=useState([]),[tab,setTab]=useState(TOKEN||ITOK?'mentor':'mine'),[sh,setSh]=useState(null),[tt,setTt]=useState(''),[gone,setGone]=useState({}),[anon,setAnon]=useState(true),[inv,setInv]=useState(undefined),[ready,setReady]=useState(false),[dp,setDp]=useState(window.__dp||null),[bn,setBn]=useState(true),[err,setErr]=useState(''),[tk,setTk]=useState(TOKEN),[PE,setPE]=useState([]),[AL,setAL]=useState({}),[MT,setMT]=useState({}),[MTR,setMTR]=useState([]),[ik,setIk]=useState(ITOK),[ic,setIc]=useState(undefined),[boom,setBoom]=useState(0);
  const now=useNow(15000),sent=useRef(new Set());
  const toast=useCallback(m=>{setTt(m);clearTimeout(toast.t);toast.t=setTimeout(()=>setTt(''),3200)},[]);
  const refresh=useCallback(async()=>{try{await q(sb.rpc('ll_vencer'));const[m,pu,p,pe,al,mt]=await Promise.all([q(sb.from('ll_metas').select('*').eq('estado','activa').order('vence_at')),q(sb.rpc('ll_mis_pupilos')),q(sb.from('ll_profiles').select('*').single()),q(sb.rpc('ll_pendientes')),q(sb.rpc('ll_mis_alientos')),q(sb.rpc('ll_mis_mentores'))]);
-  const G={};(mt||[]).forEach(x=>{(G[x.meta_id]=G[x.meta_id]||[]).push(x.nombre)});setMT(G);setM(m);setPU(pu||[]);setP(p);setPE(pe||[]);setAL(Object.fromEntries((al||[]).map(a=>[a.meta_id,a])))}catch(e){console.warn(e)}},[]);
+  const G={};(mt||[]).forEach(x=>{(G[x.meta_id]=G[x.meta_id]||[]).push(x.nombre)});setMT(G);setMTR(mt||[]);setM(m);setPU(pu||[]);setP(p);setPE(pe||[]);setAL(Object.fromEntries((al||[]).map(a=>[a.meta_id,a])))}catch(e){console.warn(e)}},[]);
  useEffect(()=>{const f=()=>setDp(window.__dp);window.addEventListener('dp',f);return()=>window.removeEventListener('dp',f)},[]);
  useEffect(()=>{(async()=>{try{
   let{data:{session}}=await sb.auth.getSession();
   if(session&&session.user.is_anonymous){await sb.auth.signOut({scope:'local'});session=null}
   if(!session&&TOKEN){setInv(await q(sb.rpc('ll_invitacion',{p_token:TOKEN}))||{});setReady(true);return}
+  if(!session&&ITOK){setIc(await q(sb.rpc('ll_invitacion_circulo',{p_token:ITOK}))||{});setReady(true);return}
   if(!session){setReady(true);return}
   const an=!!session.user.is_anonymous;setAnon(an);
   let p=await q(sb.rpc('ll_init'));if(!an&&/^liveliner\d+$/.test(p.nombre))p=await q(sb.rpc('ll_sync_nombre'));setP(p);
   if(TOKEN)setInv(await q(sb.rpc('ll_invitacion',{p_token:TOKEN}))||{});
+  if(ITOK)setIc(await q(sb.rpc('ll_invitacion_circulo',{p_token:ITOK}))||{});
   await refresh();setReady(true)}catch(e){console.error(e);setErr(e.message||'error')}})()},[]);
  useEffect(()=>{if(!P)return;const t=setInterval(()=>{if(!document.hidden)refresh()},30000);const v=()=>{if(!document.hidden)refresh()};document.addEventListener('visibilitychange',v);return()=>{clearInterval(t);document.removeEventListener('visibilitychange',v)}},[!!P]);
  useEffect(()=>{if(!P)return;[...M.map(m=>({...m,k:'m'})),...PU.map(m=>({...m,k:'p'}))].forEach(m=>{const{r,f}=left(m);const id=m.k+m.id;
@@ -260,14 +302,15 @@ function App(){
  const google=async(link)=>{try{const o={provider:'google',options:{redirectTo:location.href}};const r=link&&anon?await sb.auth.linkIdentity(o):await sb.auth.signInWithOAuth(o);if(r.error)throw r.error}catch(e){toast(errMsg(e))}};
  useEffect(()=>{if(ready&&AUTHERR){toast(/already|exist/i.test(AUTHERR)?'Ese Gmail ya tiene cuenta. Tocá ☰ → "Ya tengo cuenta" para entrar con ella':'No se pudo entrar con Google. Probá de nuevo');AUTHERR=null}},[ready]);
  const accept=async()=>{try{await q(sb.rpc('ll_aceptar',{p_token:tk}));history.replaceState(null,'',location.pathname);const n=inv.pupilo;TOKEN=null;setTk(null);setInv(undefined);setTab('mentor');await refresh();toast('¡Listo! Ya sos parte del círculo de '+n)}catch(e){toast(errMsg(e))}};
- const skip=()=>{history.replaceState(null,'',location.pathname);TOKEN=null;setTk(null);setInv(undefined);setTab('mine')};
+ const skip=()=>{history.replaceState(null,'',location.pathname);TOKEN=null;ITOK=null;setTk(null);setIk(null);setInv(undefined);setIc(undefined);setTab('mine')};
+ const acceptC=async()=>{try{const r=await q(sb.rpc('ll_aceptar_circulo',{p_token:ik}));history.replaceState(null,'',location.pathname);const n=ic.pupilo;ITOK=null;setIk(null);setIc(undefined);setTab('mentor');await refresh();toast('¡Listo! Ya sos mentor de '+n+(r&&r.agregadas?' · '+r.agregadas+(r.agregadas>1?' metas':' meta'):''))}catch(e){toast(errMsg(e))}};
  const ok=async id=>{try{const r=await q(sb.rpc('ll_cumplir',{p_id:id}));try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}setGone(g=>({...g,[id]:1}));setBoom(k=>k+1);toast(r&&r.pendiente?'¡Listo! Tu mentor la confirma y ahí sumás puntos ✅':'¡Bien! +10 puntos 🎉');setTimeout(async()=>{await refresh();setGone({})},450)}catch(e){toast(errMsg(e))}};
  const del=async id=>{if(!confirm('¿Borrar esta meta?'))return;try{await q(sb.from('ll_metas').delete().eq('id',id));await refresh()}catch(e){toast(errMsg(e))}};
  const install=async()=>{dp.prompt();await dp.userChoice;window.__dp=null;setDp(null)};
 
  if(err)return h`<div className="app"><div className="empty"><span className="big">📡</span><b>No pudimos conectarnos</b><p className="mut">${err}</p><button className="btn" onClick=${async()=>{await sb.auth.signOut({scope:'local'});location.href=location.pathname}}>Reintentar</button></div></div>`;
  if(!ready)return h`<div className="app"><main><div className="sk"></div><div className="sk"></div></main></div>`;
- if(!P)return TOKEN?h`<div className="app"><header><${Logo}/></header><main><${Invite} inv=${inv} logged=${false} onGoogle=${()=>google(false)} onSkip=${skip}/></main></div>`:h`<div className="app"><${Login} onGoogle=${()=>google(false)}/></div>`;
+ if(!P)return ITOK?h`<div className="app"><header><${Logo}/></header><main><${InviteC} inv=${ic} logged=${false} onGoogle=${()=>google(false)} onSkip=${skip}/></main></div>`:TOKEN?h`<div className="app"><header><${Logo}/></header><main><${Invite} inv=${inv} logged=${false} onGoogle=${()=>google(false)} onSkip=${skip}/></main></div>`:h`<div className="app"><${Login} onGoogle=${()=>google(false)}/></div>`;
  const showInstall=dp&&!STANDALONE&&bn&&(P.visitas-1)%EVERY===0;
  return h`<div className="app">
   <header><button className="pts" aria-label="Ver mis logros" onClick=${()=>setSh({k:'logros'})}>🔥 <b>${P.racha}</b> · ⭐ <b key=${P.puntos}>${P.puntos}</b></button>
@@ -279,13 +322,16 @@ function App(){
   <main key=${tab}>
    ${showInstall?h`<div className="bn"><span style=${{fontSize:28}}>📲</span><p>Instalá Live Line en tu celular para usarla como app y recibir avisos.</p><button className="btn" onClick=${install}>Instalar</button></div>`:null}
    
+   ${tab==='mine'?h`<div className="bn"><span style=${{fontSize:28}}>🤝</span><p>Elegí a tu mentor y asignale las metas en las que te va a ayudar.</p><button className="btn" onClick=${()=>setSh({k:'circ'})}>Armar</button></div>`:null}
    ${tab==='mentor'?(tk&&inv!==undefined?h`<${Invite} inv=${inv} logged=${logged} onAccept=${accept} onGoogle=${()=>google(false)} onSkip=${skip}/>`:null):null}
+   ${tab==='mentor'&&ik&&ic!==undefined?h`<${InviteC} inv=${ic} logged=${logged} onAccept=${acceptC} onGoogle=${()=>google(false)} onSkip=${skip}/>`:null}
    ${tab==='mentor'?PE.map(c=>h`<${Pend} key=${c.id} c=${c} onRes=${resolve}/>`):null}
    ${tab==='mine'?(M.length?M.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} gone=${gone[m.id]} al=${AL[m.id]} mt=${MT[m.id]} onOk=${()=>ok(m.id)} onDel=${()=>del(m.id)}/>`):h`<div className="empty"><span className="big">⏳</span><b>Todavía no hay metas</b><p className="mut">Tocá + y creá tu primera Live Line: una pastilla, sacar al perro, llamar a mamá…</p></div>`)
-    :(PU.length?PU.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} pu=${true} onAl=${()=>setSh({k:'al',m})}/>`):(tk||PE.length?null:h`<div className="empty"><span className="big">🤝</span><b>Todavía no sos mentor de nadie</b><p className="mut">Cuando alguien te sume a su círculo por WhatsApp y aceptes, sus metas aparecen acá.</p></div>`))}
+    :(PU.length?PU.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} pu=${true} onAl=${()=>setSh({k:'al',m})}/>`):(tk||ik||PE.length?null:h`<div className="empty"><span className="big">🤝</span><b>Todavía no sos mentor de nadie</b><p className="mut">Cuando alguien te sume a su círculo por WhatsApp y aceptes, sus metas aparecen acá.</p></div>`))}
   </main>
   ${tab==='mine'?h`<button className="fab" aria-label="Nueva meta" onClick=${()=>setSh({k:'new'})}>${svg('M12 5v14M5 12h14',30,'#fff')}</button>`:null}
   ${sh?h`<${Sheet} onClose=${()=>setSh(null)}>${close=>sh.k==='new'?h`<${NewGoal} done=${async()=>{close();toast('Meta creada');setTab('mine');await refresh()}}/>`
+   :sh.k==='circ'?h`<${Circulo} close=${close} M=${M} MTR=${MTR} toast=${toast} refresh=${refresh}/>`
    :sh.k==='logros'?h`<${Logros} P=${P}/>`
    :sh.k==='al'?h`<${Alentar} m=${sh.m} close=${close} sent=${()=>toast('Aliento enviado 💪')}/>`
    :sh.k==='menu'?h`<h2>${P.nombre}</h2>
