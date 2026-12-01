@@ -31,17 +31,20 @@ header .pts{justify-self:start}header .ib{justify-self:end}
 
 /* Login */
 .lg{height:100%;overflow:hidden;background:#fff;display:flex;flex-direction:column;touch-action:none}
-.lg .hero{flex:1 1 0;min-height:0;overflow:hidden;animation:fade .8s ease both;border-radius:0 0 24px 24px}
-.lg .hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:center bottom}
-.lb{flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(8px,1.7vh,14px);padding:clamp(12px,2vh,20px) 24px calc(env(safe-area-inset-bottom,0px) + clamp(14px,3vh,26px));background:#fff}
-.lb>*{animation:up .65s var(--ease) both}.lb>:nth-child(2){animation-delay:.1s}.lb>:nth-child(3){animation-delay:.18s}.lb>:nth-child(4){animation-delay:.26s}.lb>:nth-child(5){animation-delay:.34s}
-.lb h1{margin:0;font-size:clamp(20px,3.1vh,26px);font-weight:700;letter-spacing:-.02em;line-height:1.2}.lb h1 em{font-style:normal;color:var(--c2)}
-.lb p{font-size:clamp(13px,1.95vh,15px);line-height:1.45;color:var(--mut);max-width:330px}.lb p b{font-weight:700;color:var(--ink)}
-@media(max-height:620px){.lb p{display:none}}
+.lg .hero{position:relative;flex:1 1 0;min-height:0;overflow:hidden;animation:fade .8s ease both}
+.lg .hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.lg .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(34px,6vh,56px);display:block}
+.lb{flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(8px,1.5vh,13px);padding:0 20px calc(env(safe-area-inset-bottom,0px) + clamp(14px,3vh,26px));background:#fff}
+.lb>*{animation:up .65s var(--ease) both}.lb>:nth-child(2){animation-delay:.1s}.lb>:nth-child(3){animation-delay:.18s}.lb>:nth-child(4){animation-delay:.26s}.lb>:nth-child(5){animation-delay:.34s}.lb>:nth-child(6){animation-delay:.42s}
+.lb .logo.big{margin-top:calc(clamp(34px,6vh,56px) * -.35)}
+.lb h1{margin:0;font-size:clamp(20px,3.2vh,27px);font-weight:800;letter-spacing:-.03em;line-height:1.2;color:var(--on)}
+.lb h1 .hl{background:var(--c);border-radius:10px;padding:0 9px;margin:0 1px}
+.lb p{font-size:clamp(13px,1.9vh,15px);line-height:1.45;color:#333;max-width:330px}.lb p b{display:block;margin-top:4px;font-weight:800;color:var(--on)}
+@media(max-height:640px){.lb p{display:none}}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
-.chip{display:flex;align-items:center;gap:6px;border-radius:12px;padding:clamp(8px,1.4vh,11px) 8px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:left}
+.chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:14px;padding:clamp(8px,1.4vh,12px) 4px;font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;color:var(--on)}
 .chip svg{flex:none}
-.gb{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:380px;height:clamp(50px,7vh,56px);margin-top:2px;border:1px solid var(--ink);border-radius:12px;background:#fff;font:600 16px 'Open Sans';color:var(--ink);cursor:pointer;transition:background .2s,transform .2s var(--ease)}
+.gb{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:380px;height:clamp(50px,7vh,56px);margin-top:2px;border:1.5px solid var(--on);border-radius:999px;background:#fff;font:700 16px 'Open Sans';color:var(--on);cursor:pointer;transition:background .2s,transform .2s var(--ease)}
 .gb:hover{background:var(--soft)}.gb:active{transform:scale(.98)}
 
 /* Tabs subrayadas */
@@ -190,12 +193,20 @@ const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL
 const Spark=h`<svg className="sp" viewBox="0 0 40 40" fill="none" stroke="#6DB233" strokeWidth="5" strokeLinecap="round"><path d="M5 30 3 17M13 24 19 11M22 30 35 25"/></svg>`;
 const Logo=({big})=>h`<div className=${'logo'+(big?' big':'')}><span>Liveline</span>${Spark}</div>`;
 const GIc=h`<svg width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
-const STEPS=[['#DDF3E4','1','Elegí',' a tu mentor'],['#E9E4F7','2','Él acepta',' por WhatsApp'],['#FBEFC9','3','Cargá',' tus metas']];
-const Login=({onGoogle})=>h`<div className="lg"><div className="hero"><img src="login-hero.jpg" alt="Dos personas celebrando una meta cumplida" width="1024" height="720"/></div>
- <div className="lb"><${Logo} big=${true}/><h1>Tu mentor es lo <em>más importante.</em></h1>
- <p>Seguro ya tenés tus tareas y metas en otras apps. Acá empezamos por lo que falta: <b>alguien que te acompañe y te confirme que lo lograste.</b></p>
- <div className="chips" style=${{gridTemplateColumns:'repeat(3,1fr)'}}>${STEPS.map(c=>h`<div key=${c[1]} className="chip" style=${{background:c[0],color:'#1D2218'}}><b style=${{fontSize:18}}>${c[1]}</b><span><b style=${{display:'block'}}>${c[2]}</b>${c[3]}</span></div>`)}</div>
- <button className="gb" onClick=${onGoogle}>${GIc}Ingresar con Google</button></div></div>`;
+const CHIPS=[
+ ['#DDF3E4','Tomar remedios','M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7zM8.5 8.5l7 7'],
+ ['#E9E4F7','Superar miedos','M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1'],
+ ['#FBEFC9','Mudarte','M3 10.5 12 3l9 7.5V21H3zM9.5 21v-6h5v6'],
+ ['#E3F2CC','Mejorar una habilidad','M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3']
+];
+const Login=({onGoogle})=>h`<div className="lg">
+ <div className="hero"><img src="login-hero.jpg" alt="Dos personas celebrando una meta cumplida" width="1052" height="598"/>
+  <svg className="wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C90 4 200 6 400 22V60H0Z" fill="#C5EA7B"/><path d="M0 40C110 18 240 34 400 34V60H0Z" fill="#fff"/></svg></div>
+ <div className="lb"><${Logo} big=${true}/>
+  <h1>Superá tus <span className="hl">metas</span> con un mentor.</h1>
+  <p>Agregá metas desde tomar remedios, superar miedos, mudarte o mejorar una habilidad.<b>Pero no vas a estar solo.</b></p>
+  <div className="chips">${CHIPS.map(c=>h`<div key=${c[1]} className="chip" style=${{background:c[0]}}>${svg(c[2],24,'#10260A')}<span>${c[1]}</span></div>`)}</div>
+  <button className="gb" onClick=${onGoogle}>${GIc}Ingresar con Google</button></div></div>`;
 
 function useNow(ms){const[n,s]=useState(Date.now());useEffect(()=>{const t=setInterval(()=>s(Date.now()),ms);return()=>clearInterval(t)},[]);return n}
 const Av=({n})=>h`<div className="av">${ini(n)}</div>`;
