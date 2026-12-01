@@ -241,12 +241,12 @@ function Onboard({pend,onInvite,onShare,onQuit,onComm}){
   <div className="al">🔒 Cargar metas se habilita cuando tu mentor acepte.</div></div>`}
 
 const Comunidad=({C,onOpen})=>h`<section className="sec"><h3>Comunidad <small>${C.length?C.length+(C.length===1?' persona':' personas'):''}</small></h3>
- ${C.length?h`<div className="cm">${C.map(u=>{const mt=u.meta,{r,f}=mt?left(mt):{r:0,f:0};return h`<button key=${u.id} className="uc" onClick=${()=>onOpen(u)}>
+ ${C.length?h`<div className="cm">${C.map(u=>{const mt=u.meta,{r,f}=mt?left(mt):{r:0,f:0};return h`<button key=${u.id} className="uc" style=${u.yo?{borderColor:'var(--c)',boxShadow:'0 0 0 1px var(--c)'}:null} onClick=${()=>onOpen(u)}>
   <div className="n"><${Av} n=${u.nombre}/><span>${u.nombre}</span></div>
   <div className="m">${u.bio||'Sin descripción'}</div>
   ${mt?h`<div className="g1">🎯 ${mt.titulo||'Meta privada 🔒'}</div><div className="bar"><i style=${{width:Math.max(4,f*100)+'%',background:col(f)}}></i></div>`:h`<div className="g1" style=${{color:'var(--mut)'}}>Sin metas por ahora</div>`}
   <div className="s"><span>🔥 ${u.racha}</span><span>✅ ${u.cumplidas}</span><span>🎯 ${u.activas}</span></div>
-  ${u.soy_mentor?h`<span className="tag">Sos su mentor</span>`:u.busca&&u.mentores<5?h`<span className="tag">Busca mentor</span>`:null}</button>`})}</div>`
+  ${u.yo?h`<span className="tag">Vos${u.busca?' · buscás mentor':''}</span>`:u.soy_mentor?h`<span className="tag">Sos su mentor</span>`:u.busca&&u.mentores<5?h`<span className="tag">Busca mentor</span>`:null}</button>`})}</div>`
  :h`<p className="mut">Todavía no hay perfiles públicos. Activá el tuyo desde el menú y mostrá cómo venís.</p>`}</section>`;
 
 function Perfil({u,close,toast,refresh}){
@@ -259,7 +259,7 @@ function Perfil({u,close,toast,refresh}){
   <div className="stats"><div><b>🔥 ${u.racha}</b><span>Racha</span></div><div><b>⭐ ${u.puntos}</b><span>Puntos</span></div><div><b>✅ ${u.cumplidas}</b><span>Cumplidas</span></div></div>
   ${L===null?h`<div className="sk"></div>`:L.length?L.map(m=>{const{r,f}=left(m),V=VAL[m.validacion];return h`<div key=${m.id} className="lv"><div className="t"><b>${m.titulo||'🔒 Meta privada'}</b><span className="tm" style=${{color:col(f),fontSize:15}}>${m.estado==='pendiente'?'⏳':fmt(r)}</span></div><div className="bar"><i style=${{width:Math.max(4,f*100)+'%',background:col(f)}}></i></div><span className="sm">${V[0]} ${V[1]}</span></div>`}):h`<p className="mut">Todavía no cargó metas.</p>`}
   ${u.soy_mentor?h`<div className="stp">Alentalo</div><div className="rx">${AL_Q.map(x=>h`<button key=${x} className="qc" onClick=${()=>alentar(x)}>${x}</button>`)}</div>`
-   :u.busca&&u.mentores<5?h`<button className="btn" disabled=${b} onClick=${ser}>Ser su mentor</button><p className="mut">Vas a poder confirmar sus metas y alentarlo. Él puede quitarte cuando quiera.</p>`:null}`}
+   :u.busca&&!u.yo&&u.mentores<5?h`<button className="btn" disabled=${b} onClick=${ser}>Ser su mentor</button><p className="mut">Vas a poder confirmar sus metas y alentarlo. Él puede quitarte cuando quiera.</p>`:null}`}
 
 function Cfg({P,init,close,toast,refresh}){
  const[pu,sU]=useState(P.publico),[bu,sB]=useState(P.busca_mentor||!!init),[bio,sBio]=useState(P.bio||''),[b,sY]=useState(false);
