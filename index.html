@@ -145,6 +145,7 @@ input:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px 
 .cir .bdg button{border:0;background:none;color:var(--mut);cursor:pointer;font:600 13px 'Open Sans';padding:0 2px}
 .wl{display:flex;flex-direction:column;gap:10px;animation:up .5s var(--ease) both}
 .wl .g{gap:10px}
+.rw{background:#FFF8E1;border:1px solid #F2E3A6;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;line-height:1.4;color:#5C4A00}
 </style>
 </head>
 <body>
@@ -189,10 +190,11 @@ document.addEventListener('focusout',()=>setTimeout(()=>{window.scrollTo(0,0);do
 const LV=[[0,'Novato'],[100,'Constante'],[300,'Imparable'],[700,'Leyenda']];
 const lvl=p=>{let i=0;LV.forEach((l,k)=>{if(p>=l[0])i=k});const n=LV[i+1];return{name:LV[i][1],next:n,pct:n?(p-LV[i][0])/(n[0]-LV[i][0])*100:100}};
 const BADGES=[{id:'p1',ic:'🌱',n:'Primer paso',d:'1 meta cumplida',ok:P=>P.cumplidas>=1},{id:'r3',ic:'🔥',n:'Constante',d:'Racha de 3 días',ok:P=>P.mejor_racha>=3},{id:'r7',ic:'⚡',n:'Imparable',d:'Racha de 7 días',ok:P=>P.mejor_racha>=7},{id:'r30',ic:'👑',n:'Leyenda',d:'Racha de 30 días',ok:P=>P.mejor_racha>=30},{id:'c10',ic:'🎯',n:'Puntería',d:'10 metas cumplidas',ok:P=>P.cumplidas>=10},{id:'mt',ic:'🤝',n:'Mentor activo',d:'Confirmaste una meta',ok:P=>P.confirmadas_dadas>=1}];
-const Logros=({P})=>{const l=lvl(P.puntos);return h`<h2>Tus logros</h2>
+const Logros=({P,onShare})=>{const l=lvl(P.puntos);return h`<h2>Tus logros</h2>
  <div className="lv"><div className="row"><b style=${{fontSize:20}}>Nivel ${l.name}</b><span className="sm">${P.puntos} pts${l.next?' · próximo: '+l.next[1]+' ('+l.next[0]+')':''}</span></div><div className="bar"><i style=${{width:Math.max(4,l.pct)+'%',background:'linear-gradient(90deg,#A4E36A,#6DB233)'}}></i></div></div>
  <div className="stats"><div><b>🔥 ${P.racha}</b><span>Racha actual</span></div><div><b>🏆 ${P.mejor_racha}</b><span>Mejor racha</span></div><div><b>✅ ${P.cumplidas}</b><span>Cumplidas</span></div></div>
- <div className="bd">${BADGES.map(b=>h`<div key=${b.id} className=${'bx'+(b.ok(P)?' on':'')}><span>${b.ic}</span><b>${b.n}</b><small>${b.d}</small></div>`)}</div>`};
+ <div className="bd">${BADGES.map(b=>h`<div key=${b.id} className=${'bx'+(b.ok(P)?' on':'')}><span>${b.ic}</span><b>${b.n}</b><small>${b.d}</small></div>`)}</div>
+ <button className="btn w" onClick=${onShare}>📤 Compartir mi progreso</button>`};
 function Confetti(){const[on,s]=useState(true);useEffect(()=>{const t=setTimeout(()=>s(false),2000);return()=>clearTimeout(t)},[]);
  if(!on)return null;const cs=['#8FCE58','#F7C948','#FF7A59','#5BC0EB','#B38BFA'];
  return h`<div className="conf">${Array.from({length:36},(_,i)=>{const a=Math.random()*Math.PI*2,d=110+Math.random()*210;return h`<i key=${i} style=${{'--x':Math.cos(a)*d+'px','--y':(Math.sin(a)*d-90)+'px','--r':Math.random()*720+'deg',background:cs[i%5],animationDelay:Math.random()*.15+'s'}}></i>`})}</div>`}
@@ -203,6 +205,8 @@ const fmt=ms=>{if(ms<=0)return'Vencida';const t=Math.floor(ms/60000),d=Math.floo
 const col=f=>`hsl(${Math.round(f*115)},72%,46%)`;
 const ini=n=>(n||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+const shareTxt=async tx=>{if(navigator.share){try{await navigator.share({text:tx});return}catch(e){if(e.name==='AbortError')return}}location.href=wa(tx)};
+const PREMIOS=[['☕ Un café','Un café'],['🍕 Una pizza','Una pizza'],['🍖 Un asado','Un asado'],['🎬 Una salida','Una salida']];
 const base=()=>location.origin+location.pathname;
 const svg=(p,s=22,c='currentColor')=>h`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke=${c} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d=${p}/></svg>`;
 const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('foto')),'image/jpeg',.72)};im.onerror=()=>no(new Error('foto'));im.src=u});
@@ -240,15 +244,16 @@ function Goal({m,i,onOk,onFile,onDel}){
   <div className="t"><b>${m.titulo}</b><span className="tm" style=${{color:pend?'var(--mut)':col(f)}}>${pend?'⏳':fmt(r)}</span></div>
   <div className="bar"><i style=${{width:(pend?100:Math.max(4,f*100))+'%',background:pend?'#F2C94C':'linear-gradient(90deg,'+col(f)+','+col(Math.min(1,f+.18))+')'}}></i></div>
   <div className="row"><span className="sm">${REP[m.repite]}${m.repite==='hora'?' ('+m.cada_horas+' h)':''} · ${new Date(m.vence_at).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}</span><span className="tag">${V[0]} ${V[1]}</span></div>
+  ${m.recompensa?h`<div className="rw">🎁 ${m.recompensa}</div>`:null}
   ${pend?h`<div className="al">Esperando que tu mentor lo confirme…</div>`:null}
   <div className="act">
    ${pend?null:m.validacion==='foto'?h`<label className="btn">📷 Cumplí<input type="file" accept="image/*" capture="environment" hidden onChange=${e=>onFile(m,e)}/></label>`:h`<button className="btn" onClick=${onOk}>✓ Cumplí</button>`}
    <button className="btn s" onClick=${onDel} aria-label="Borrar">${svg('M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',20)}</button>
   </div></article>`}
 
-function NewGoal({done}){const[t,sT]=useState(''),[v,sV]=useState(()=>new Date(Date.now()+864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)),[rp,sR]=useState('none'),[hr,sH]=useState(7),[va,sVa]=useState('mentor'),[pv,sP]=useState(false),[b,sB]=useState(false);
+function NewGoal({done}){const[t,sT]=useState(''),[v,sV]=useState(()=>new Date(Date.now()+864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)),[rp,sR]=useState('none'),[hr,sH]=useState(7),[va,sVa]=useState('mentor'),[pv,sP]=useState(false),[b,sB]=useState(false),[rw,sRw]=useState('');
  const go=async()=>{if(!t.trim())return alert('Escribí qué querés lograr');if(!v||Date.parse(v)<=Date.now())return alert('Elegí una fecha futura');
-  sB(true);try{const row={titulo:t.trim(),vence_at:new Date(v).toISOString(),repite:rp,validacion:va,privada:pv};if(rp==='hora')row.cada_horas=Math.max(1,+hr||7);await q(sb.from('lm_metas').insert(row));done()}catch(e){alert(errMsg(e));sB(false)}};
+  sB(true);try{const row={titulo:t.trim(),vence_at:new Date(v).toISOString(),repite:rp,validacion:va,privada:pv};if(rw.trim())row.recompensa=rw.trim();if(rp==='hora')row.cada_horas=Math.max(1,+hr||7);await q(sb.from('lm_metas').insert(row));done()}catch(e){alert(errMsg(e));sB(false)}};
  return h`<h2>Nueva meta</h2>
   <div className="qk">${QUICK.map(x=>h`<button key=${x[0]} className="qc" onClick=${()=>{sT(x[1]);sR(x[2]);if(x[3])sH(x[3])}}>${x[0]}</button>`)}</div>
   <label>¿Qué tenés que lograr?<input value=${t} onInput=${e=>sT(e.target.value)} maxLength="120" placeholder="Ej: Tomar la pastilla" autoComplete="off"/></label>
@@ -258,6 +263,8 @@ function NewGoal({done}){const[t,sT]=useState(''),[v,sV]=useState(()=>new Date(D
   <div className="stp">¿Cómo se valida?</div>
   ${Object.entries(VAL).map(([k,x])=>h`<label key=${k} className=${'ck'+(va===k?' on':'')}><input type="radio" name="va" checked=${va===k} onChange=${()=>sVa(k)}/><span>${x[0]} ${x[1]}</span></label>`)}
   <label className=${'ck'+(pv?' on':'')}><input type="checkbox" checked=${pv} onChange=${e=>sP(e.target.checked)}/><span>🔒 Privada: en la comunidad se ve como “Meta privada”</span></label>
+  <label>🎁 Premio si lo cumplís (opcional)<input value=${rw} onInput=${e=>sRw(e.target.value)} maxLength="80" placeholder="Ej: Mi mentor me invita un café" autoComplete="off"/></label>
+  <div className="qk">${PREMIOS.map(x=>h`<button key=${x[0]} className="qc" onClick=${()=>sRw(x[1])}>${x[0]}</button>`)}</div>
   <button className="btn" disabled=${b} onClick=${go}>Crear meta</button>`}
 
 function Onboard({pend,onInvite,onShare,onQuit,onComm}){
@@ -307,13 +314,13 @@ function InviteC({inv,logged,onAccept,onGoogle,onSkip}){
   <p>Un mentor confirma que su pupilo cumplió lo que se propuso y lo alienta cuando lo necesita. Es lo más importante para que lo logre.</p>
   ${inv.mia?h`<p className="mut">Ya sos su mentor ✅</p>`:used?h`<p className="mut">Esta invitación ya fue usada.</p>`:logged?h`<button className="btn" onClick=${onAccept}>Aceptar ser su mentor</button>`:h`<button className="btn" onClick=${onGoogle}>Continuar con Google</button><p className="mut" style=${{textAlign:'center'}}>Tu nombre de Gmail será tu nombre de mentor.</p>`}</article>`}
 
-const Pend=({c,onRes})=>h`<article className="g pend"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${c.pupilo}/><b>${c.pupilo} dice que cumplió</b></div><b style=${{fontSize:18}}>${c.titulo}</b>${c.foto_path?h`<${Foto} path=${c.foto_path}/>`:null}<div className="act"><button className="btn" onClick=${()=>onRes(c.id,true)}>✓ Confirmar</button><button className="btn s" onClick=${()=>onRes(c.id,false)}>✕ No</button></div></article>`;
+const Pend=({c,onRes})=>h`<article className="g pend"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${c.pupilo}/><b>${c.pupilo} dice que cumplió</b></div><b style=${{fontSize:18}}>${c.titulo}</b>${c.recompensa?h`<div className="rw">🎁 Si lo confirmás, te toca: ${c.recompensa}</div>`:null}${c.foto_path?h`<${Foto} path=${c.foto_path}/>`:null}<div className="act"><button className="btn" onClick=${()=>onRes(c.id,true)}>✓ Confirmar</button><button className="btn s" onClick=${()=>onRes(c.id,false)}>✕ No</button></div></article>`;
 
 function App(){
- const[P,setP]=useState(null),[M,setM]=useState([]),[MEN,setMEN]=useState([]),[PU,setPU]=useState([]),[PE,setPE]=useState([]),[CO,setCO]=useState([]),[ALS,setALS]=useState([]),[tab,setTab]=useState(ITOK?'mentor':'mine'),[sh,setSh]=useState(null),[tt,setTt]=useState(''),[gone,setGone]=useState({}),[ready,setReady]=useState(false),[err,setErr]=useState(''),[ik,setIk]=useState(ITOK),[ic,setIc]=useState(undefined),[dp,setDp]=useState(window.__dp||null),[boom,setBoom]=useState(0);
+ const[P,setP]=useState(null),[M,setM]=useState([]),[MEN,setMEN]=useState([]),[PU,setPU]=useState([]),[PE,setPE]=useState([]),[CO,setCO]=useState([]),[ALS,setALS]=useState([]),[PD,setPD]=useState([]),[PM,setPM]=useState([]),[tab,setTab]=useState(ITOK?'mentor':'mine'),[sh,setSh]=useState(null),[tt,setTt]=useState(''),[gone,setGone]=useState({}),[ready,setReady]=useState(false),[err,setErr]=useState(''),[ik,setIk]=useState(ITOK),[ic,setIc]=useState(undefined),[dp,setDp]=useState(window.__dp||null),[boom,setBoom]=useState(0);
  const now=useNow(15000),sent=useRef(new Set()),vis=useRef((+ls('vis')||0)+1);
  const toast=useCallback(m=>{setTt(m);clearTimeout(toast.t);toast.t=setTimeout(()=>setTt(''),3200)},[]);
- const refresh=useCallback(async()=>{try{await q(sb.rpc('lm_vencer'));const[p,m,men,pu,pe,co,al]=await Promise.all([q(sb.rpc('lm_init')),q(sb.from('lm_metas').select('*').in('estado',['activa','pendiente']).order('vence_at')),q(sb.rpc('lm_mis_mentores')),q(sb.rpc('lm_mis_pupilos')),q(sb.rpc('lm_pendientes')),q(sb.rpc('lm_comunidad')),q(sb.rpc('lm_mis_alientos'))]);setP(p);setM(m||[]);setMEN(men||[]);setPU(pu||[]);setPE(pe||[]);setCO(co||[]);setALS(al||[])}catch(e){console.warn(e)}},[]);
+ const refresh=useCallback(async()=>{try{await q(sb.rpc('lm_vencer'));const[p,m,men,pu,pe,co,al,pd,pm]=await Promise.all([q(sb.rpc('lm_init')),q(sb.from('lm_metas').select('*').in('estado',['activa','pendiente']).order('vence_at')),q(sb.rpc('lm_mis_mentores')),q(sb.rpc('lm_mis_pupilos')),q(sb.rpc('lm_pendientes')),q(sb.rpc('lm_comunidad')),q(sb.rpc('lm_mis_alientos')),q(sb.rpc('lm_premios_debidos')).catch(()=>[]),q(sb.rpc('lm_premios_mios')).catch(()=>[])]);setP(p);setM(m||[]);setMEN(men||[]);setPU(pu||[]);setPE(pe||[]);setCO(co||[]);setALS(al||[]);setPD(pd||[]);setPM(pm||[])}catch(e){console.warn(e)}},[]);
  useEffect(()=>{(async()=>{try{
   let{data:{session}}=await sb.auth.getSession();
   if(session&&session.user.is_anonymous){await sb.auth.signOut({scope:'local'});session=null}
@@ -330,7 +337,7 @@ function App(){
  useEffect(()=>{PE.forEach(c=>{const id='c'+c.id;if(!sent.current.has(id)){sent.current.add(id);notify('Mentorias',c.pupilo+' dice que cumplió "'+c.titulo+'"',id)}})},[PE]);
  useEffect(()=>{if(!ready||!P||!CAN_NOTIF||Notification.permission!=='default')return;if(Date.now()-(+ls('nd')||0)<864e5)return;const t=setTimeout(()=>setSh(s=>s||{k:'notif'}),1600);return()=>clearTimeout(t)},[ready]);
  useEffect(()=>{if(!P)return;const u=BADGES.filter(b=>b.ok(P)),seen=JSON.parse(ls('bd')||'null'),ids=u.map(b=>b.id);
-  if(seen===null){ls('bd',JSON.stringify(ids));return}const nw=u.filter(b=>!seen.includes(b.id));if(nw.length){ls('bd',JSON.stringify(ids));setBoom(k=>k+1);toast('🏅 Nueva insignia: '+nw.map(b=>b.n).join(', '))}},[P&&P.cumplidas,P&&P.mejor_racha,P&&P.confirmadas_dadas]);
+  if(seen===null){ls('bd',JSON.stringify(ids));return}const nw=u.filter(b=>!seen.includes(b.id));if(nw.length){ls('bd',JSON.stringify(ids));setBoom(k=>k+1);hito(nw)}},[P&&P.cumplidas,P&&P.mejor_racha,P&&P.confirmadas_dadas]);
  const install=async()=>{dp.prompt();await dp.userChoice;window.__dp=null;setDp(null)};
  const google=async()=>{try{const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});if(r.error)throw r.error}catch(e){toast(errMsg(e))}};
  useEffect(()=>{if(ready&&AUTHERR){toast('No se pudo entrar con Google. Probá de nuevo');AUTHERR=null}},[ready]);
@@ -344,6 +351,10 @@ function App(){
  const ok=async id=>{try{await cumplir(id)}catch(e){toast(errMsg(e))}};
  const onFile=async(m,e)=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{toast('Subiendo foto…');const b=await shrink(f),path=P.id+'/'+m.id+'-'+Date.now()+'.jpg',r=await sb.storage.from('pruebas').upload(path,b,{contentType:'image/jpeg'});if(r.error)throw r.error;await cumplir(m.id,path)}catch(x){toast(errMsg(x))}};
  const del=async id=>{if(!confirm('¿Borrar esta meta?'))return;try{await q(sb.from('lm_metas').delete().eq('id',id));await refresh()}catch(e){toast(errMsg(e))}};
+ const shareProgress=()=>{const l=lvl(P.puntos);shareTxt((P.racha>0?'🔥 Llevo '+P.racha+' días de racha':'⭐ Estoy cumpliendo mis metas')+' en Mentorias, nivel '+l.name+' con '+P.puntos+' puntos. Con un mentor es mucho más fácil. Sumate: '+base())};
+ const shareHito=nw=>shareTxt('🏅 Conseguí '+nw.map(b=>b.ic+' '+b.n).join(' y ')+' en Mentorias ('+nw.map(b=>b.d.toLowerCase()).join(', ')+'). Con un mentor es más fácil cumplir metas: '+base());
+ const hito=nw=>{if(sh)toast('🏅 Nueva insignia: '+nw.map(b=>b.n).join(', '));else setSh({k:'hito',nw})};
+ const entregar=async id=>{try{await q(sb.rpc('lm_entregar_premio',{p_id:id}));toast('¡Premio entregado! 🎁');await refresh()}catch(e){toast(errMsg(e))}};
  const resolve=async(id,okk)=>{let n=null;if(!okk)n=prompt('Motivo (opcional)');if(!okk&&n===null)return;try{await q(sb.rpc('lm_resolver',{p_id:id,p_ok:okk,p_nota:n}));toast(okk?'¡Confirmada! Le sumaste puntos 🎉':'Meta no confirmada');if(okk)setBoom(k=>k+1);await refresh()}catch(e){toast(errMsg(e))}};
 
  if(err)return h`<div className="app"><div className="empty"><span className="big">📡</span><b>No pudimos conectarnos</b><p className="mut">${err}</p><button className="btn" onClick=${salir}>Reintentar</button></div></div>`;
@@ -357,19 +368,21 @@ function App(){
    <button className="ib" aria-label="Menú" onClick=${()=>setSh({k:'menu'})}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
   <div className="seg"><i style=${{transform:tab==='mine'?'none':'translateX(100%)'}}></i>
    <button className=${tab==='mine'?'on':''} onClick=${()=>setTab('mine')}>Mis metas</button>
-   <button className=${tab==='mentor'?'on':''} onClick=${()=>setTab('mentor')}>Mentoreo${PE.length?h`<em>${PE.length}</em>`:null}</button></div>
+   <button className=${tab==='mentor'?'on':''} onClick=${()=>setTab('mentor')}>Mentoreo${PE.length+PD.length?h`<em>${PE.length+PD.length}</em>`:null}</button></div>
   <main key=${tab}>
    ${dp&&!STANDALONE&&(vis.current-1)%5===0?h`<div className="bn"><span style=${{fontSize:28}}>📲</span><p>Instalá Mentorias en tu celular para usarla como app y recibir avisos.</p><button className="btn" onClick=${install}>Instalar</button></div>`:null}
    ${tab==='mine'?(hasM?h`
     <${Comunidad} C=${CO} onOpen=${open}/>
     <section className="g"><div className="row"><b>Tu círculo</b><button className="btn s" style=${{minHeight:38,padding:'0 14px'}} onClick=${invitar}>+ Mentor</button></div>
      <div className="cir">${MEN.map(x=>h`<div key=${x.id} className="bdg"><${Av} n=${x.nombre||'?'}/><span>${x.estado==='pendiente'?'Esperando…':x.nombre}</span>${x.estado==='pendiente'?h`<button onClick=${()=>share(x.token)}>Reenviar</button>`:null}<button aria-label="Quitar" onClick=${()=>quitar(x.id)}>✕</button></div>`)}</div></section>
+    ${PM.map(x=>h`<div key=${'pm'+x.id} className="g"><div className="rw">🎁 Cumpliste “${x.titulo}”: tu mentor te debe ${x.recompensa}</div><button className="btn o" onClick=${()=>shareTxt('Cumplí “'+x.titulo+'” en Mentorias 😎 ¿Y mi premio? 🎁 '+x.recompensa)}>Recordárselo por WhatsApp</button></div>`)}
     ${ALS.slice(0,3).map(a=>h`<div key=${a.id} className="al">💬 <b>${a.nombre}:</b> ${a.texto}</div>`)}
     ${M.length?M.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} onOk=${()=>ok(m.id)} onFile=${onFile} onDel=${()=>del(m.id)}/>`):h`<div className="empty"><span className="big">🎯</span><b>Tu mentor ya aceptó</b><p className="mut">Tocá + y cargá tu primera meta. Elegí cómo se valida: solo vos, tu mentor o con foto.</p></div>`}`
    :h`<${Onboard} pend=${pend} onInvite=${invitar} onShare=${share} onQuit=${quitar} onComm=${()=>setSh({k:'cfg',init:true})}/><${Comunidad} C=${CO} onOpen=${open}/>`)
    :h`
     ${ik&&ic!==undefined?h`<${InviteC} inv=${ic} logged=${true} onAccept=${acceptC} onGoogle=${google} onSkip=${skip}/>`:null}
     ${PE.map(c=>h`<${Pend} key=${c.id} c=${c} onRes=${resolve}/>`)}
+    ${PD.map(x=>h`<article key=${'pd'+x.id} className="g"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${x.pupilo}/><b>${x.pupilo} cumplió “${x.titulo}”</b></div><div className="rw">🎁 Te toca: ${x.recompensa}</div><div className="act"><button className="btn" onClick=${()=>entregar(x.id)}>✓ Ya lo entregué</button></div></article>`)}
     <${Comunidad} C=${CO} onOpen=${open}/>
     <section className="sec"><h3>Mis pupilos <small>${PU.length||''}</small></h3>
      ${PU.length?PU.map(p=>h`<div key=${p.id} className="g" style=${{cursor:'pointer'}} onClick=${()=>open(p)}><div className="row"><div className="bdg" style=${{maxWidth:'70%'}}><${Av} n=${p.nombre}/><span>${p.nombre}</span></div><span className="sm">🎯 ${p.activas} activas</span></div><div className="row"><span className="sm">🔥 racha ${p.racha} · ✅ ${p.cumplidas} cumplidas</span><span className="tag">Ver y alentar</span></div></div>`)
@@ -378,7 +391,8 @@ function App(){
   ${tab==='mine'&&hasM?h`<button className="fab" aria-label="Nueva meta" onClick=${()=>setSh({k:'new'})}>${svg('M12 5v14M5 12h14',30,'#10260A')}</button>`:null}
   ${sh?h`<${Sheet} onClose=${()=>setSh(null)}>${close=>sh.k==='new'?h`<${NewGoal} done=${async()=>{close();toast('Meta creada');setTab('mine');await refresh()}}/>`
    :sh.k==='perfil'?h`<${Perfil} u=${sh.u} close=${close} toast=${toast} refresh=${refresh}/>`
- :sh.k==='logros'?h`<${Logros} P=${P}/>`
+ :sh.k==='logros'?h`<${Logros} P=${P} onShare=${shareProgress}/>`
+   :sh.k==='hito'?h`<div style=${{fontSize:56,textAlign:'center'}}>${sh.nw[0].ic}</div><h2 style=${{textAlign:'center'}}>¡Nueva insignia: ${sh.nw.map(b=>b.n).join(', ')}!</h2><p className="mut" style=${{textAlign:'center'}}>${sh.nw.map(b=>b.d).join(' · ')}. ¡Contáselo a alguien!</p><button className="btn w" onClick=${()=>shareHito(sh.nw)}>📤 Compartir</button><button className="btn s" style=${{flex:'none'}} onClick=${close}>Seguir</button>`
    :sh.k==='notif'?h`<div style=${{fontSize:46,textAlign:'center'}}>🔔</div><h2 style=${{textAlign:'center'}}>Activá las notificaciones</h2>
      <p className="mut" style=${{textAlign:'center'}}>${PU.length>0?'Activá para enterarte cuando tu pupilo diga que cumplió y confirmarlo a tiempo.':'Activá para que tu mentor y tus metas te avisen antes de que se te venza algo.'}</p>
      <button className="btn" onClick=${async()=>{const p=await Notification.requestPermission();close();toast(p==='granted'?'Notificaciones activadas 🔔':'Quedaron bloqueadas en el navegador')}}>Activar</button>
