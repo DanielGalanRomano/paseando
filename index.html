@@ -146,6 +146,20 @@ input:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px 
 .wl{display:flex;flex-direction:column;gap:10px;animation:up .5s var(--ease) both}
 .wl .g{gap:10px}
 .rw{background:#FFF8E1;border:1px solid #F2E3A6;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;line-height:1.4;color:#5C4A00}
+/* Portada con vista previa */
+.intro{position:absolute;inset:0;z-index:15;background:linear-gradient(180deg,rgba(16,38,10,.5),rgba(16,38,10,.15));backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);transition:opacity .6s var(--ease);animation:fade .4s both}
+.intro.out{opacity:0;pointer-events:none}
+.ip{position:absolute;top:0;left:0;right:0;height:30%;min-height:200px;background:#fff;border-radius:0 0 24px 24px;box-shadow:var(--sh);padding:calc(env(safe-area-inset-top,0px) + 14px) 20px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;overflow:hidden;animation:drop .6s var(--ease) both}
+.ip h1{margin:0;font-size:clamp(19px,3vh,25px);font-weight:800;letter-spacing:-.03em;line-height:1.2;color:var(--on)}
+.ip h1 .hl{background:var(--c);border-radius:10px;padding:0 9px}
+.ip p{font-size:13.5px;color:#333}
+.ipb{display:flex;gap:8px;width:100%;max-width:380px}
+.ipb .btn{flex:1;min-height:42px;font-size:14px}
+.tl{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c);transform-origin:left;animation:burn 5s linear forwards}
+.app>main{transition:padding-top .6s var(--ease)}
+@keyframes burn{to{transform:scaleX(0)}}
+@keyframes drop{from{transform:translateY(-100%)}to{transform:none}}
+@media(max-height:620px){.ip p{display:none}}
 </style>
 </head>
 <body>
@@ -327,6 +341,47 @@ function InviteC({inv,logged,onAccept,onGoogle,onSkip}){
 
 const Pend=({c,onRes})=>h`<article className="g pend"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${c.pupilo}/><b>${c.pupilo} dice que cumplió</b></div><b style=${{fontSize:18}}>${c.titulo}</b>${c.recompensa?h`<div className="rw">🎁 Si lo confirmás, te toca: ${c.recompensa}</div>`:null}${c.foto_path?h`<${Foto} path=${c.foto_path}/>`:null}<div className="act"><button className="btn" onClick=${()=>onRes(c.id,true)}>✓ Confirmar</button><button className="btn s" onClick=${()=>onRes(c.id,false)}>✕ No</button></div></article>`;
 
+const demo=()=>{const n=Date.now(),H=36e5,m=(t,a,b)=>({titulo:t,inicio_at:new Date(n-a*H).toISOString(),vence_at:new Date(n+b*H).toISOString()});
+ return[
+ {id:'d1',nombre:'Lucía',bio:'Quiero retomar el gimnasio',racha:12,cumplidas:34,activas:2,busca:true,mentores:1,meta:m('Entrenar hoy',10,14)},
+ {id:'d2',nombre:'Martín',bio:'Aprendiendo inglés para viajar',racha:5,cumplidas:18,activas:1,busca:true,mentores:0,meta:m('20 minutos de inglés',20,4)},
+ {id:'d3',nombre:'Sofi',bio:'Me mudo en marzo y quiero ordenar todo',racha:21,cumplidas:60,activas:3,busca:false,mentores:2,meta:m(null,30,60)},
+ {id:'d4',nombre:'Tomás',bio:'Perderle el miedo a hablar en público',racha:3,cumplidas:7,activas:1,busca:true,mentores:0,meta:m('Grabar un video presentándome',5,40)}]};
+
+function Gate({onGoogle,onStart}){const[n,sN]=useState(''),[b,sB]=useState(false),[e,sE]=useState('');
+ const go=async()=>{if(n.trim().length<2){sE('Escribí tu nombre');return}sB(true);sE('');try{await onStart(n.trim())}catch(x){sE('No pudimos entrar. Probá de nuevo');sB(false)}};
+ return h`<h2>¿Cómo te llamás?</h2>
+  <p className="mut">Para seguir solo necesitamos un nombre. Sin mail ni contraseña.</p>
+  <input value=${n} onInput=${ev=>sN(ev.target.value)} onKeyDown=${ev=>{if(ev.key==='Enter')go()}} maxLength="40" placeholder="Tu nombre" autoComplete="given-name" aria-label="Tu nombre"/>
+  ${e?h`<div className="sm" style=${{color:'#C13515'}}>${e}</div>`:null}
+  <button className="btn" disabled=${b} onClick=${go}>Empezar</button>
+  <button className="gb" style=${{height:48,fontSize:15,maxWidth:'none'}} onClick=${onGoogle}>${GIc}Ya tengo cuenta: ingresar con Google</button>`}
+
+function Preview({onGoogle,onStart}){
+ const[C,sC]=useState(demo),[ej,sEj]=useState(true),[intro,sI]=useState(true),[gate,sG]=useState(false);
+ useEffect(()=>{q(sb.rpc('lm_comunidad')).then(r=>{if(Array.isArray(r)&&r.length){sC(r);sEj(false)}}).catch(()=>{})},[]);
+ useEffect(()=>{const t=setTimeout(()=>sI(false),5000);return()=>clearTimeout(t)},[]);
+ const ask=()=>sG(true);
+ return h`<div className="app">
+  <header><button className="pts" onClick=${ask}>🔥 <b>0</b> · ⭐ <b>0</b></button><${Logo}/><button className="ib" aria-label="Menú" onClick=${ask}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
+  <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button></div>
+  <main style=${intro?{paddingTop:'max(16px,calc(30dvh - 98px))'}:null}>
+   <${Comunidad} C=${C} onOpen=${ask}/>
+   ${ej?h`<p className="mut">Ejemplos de cómo se ve la comunidad.</p>`:null}
+   <${Onboard} pend=${[]} onInvite=${ask} onShare=${ask} onQuit=${ask} onComm=${ask}/>
+  </main>
+  <button className="fab" aria-label="Nueva meta" onClick=${ask}>${svg('M12 5v14M5 12h14',30,'#10260A')}</button>
+  <div className=${'intro'+(intro?'':' out')} onClick=${()=>sI(false)}>
+   <div className="ip" onClick=${e=>e.stopPropagation()}>
+    <${Logo}/>
+    <h1>Superá tus <span className="hl">metas</span> con un mentor.</h1>
+    <p>Alguien de confianza confirma que cumpliste y te alienta.</p>
+    <div className="ipb"><button className="btn" onClick=${()=>{sI(false);ask()}}>Empezar</button><button className="btn s" onClick=${()=>sI(false)}>Mirar primero</button></div>
+    <i className="tl"></i>
+   </div></div>
+  ${gate?h`<${Sheet} onClose=${()=>sG(false)}>${()=>h`<${Gate} onGoogle=${onGoogle} onStart=${onStart}/>`}<//>`:null}
+ </div>`}
+
 function App(){
  const[P,setP]=useState(null),[M,setM]=useState([]),[MEN,setMEN]=useState([]),[PU,setPU]=useState([]),[PE,setPE]=useState([]),[CO,setCO]=useState([]),[ALS,setALS]=useState([]),[PD,setPD]=useState([]),[PM,setPM]=useState([]),[ME,setME]=useState(null),[anon,setAnon]=useState(false),[tab,setTab]=useState(ITOK?'mentor':'mine'),[sh,setSh]=useState(null),[tt,setTt]=useState(''),[gone,setGone]=useState({}),[ready,setReady]=useState(false),[err,setErr]=useState(''),[ik,setIk]=useState(ITOK),[ic,setIc]=useState(undefined),[dp,setDp]=useState(window.__dp||null),[boom,setBoom]=useState(0);
  const now=useNow(15000),sent=useRef(new Set()),vis=useRef((+ls('vis')||0)+1);
@@ -372,7 +427,7 @@ function App(){
 
  if(err)return h`<div className="app"><div className="empty"><span className="big">📡</span><b>No pudimos conectarnos</b><p className="mut">${err}</p><button className="btn" onClick=${salir}>Reintentar</button></div></div>`;
  if(!ready)return h`<div className="app"><main><div className="sk"></div><div className="sk"></div></main></div>`;
- if(!P)return ITOK?h`<div className="app"><header><${Logo}/></header><main><${InviteC} inv=${ic} logged=${false} onGoogle=${google} onSkip=${skip}/></main></div>`:h`<div className="app"><${Login} onGoogle=${google} onStart=${start}/></div>`;
+ if(!P)return ITOK?h`<div className="app"><header><${Logo}/></header><main><${InviteC} inv=${ic} logged=${false} onGoogle=${google} onSkip=${skip}/></main></div>`:h`<${Preview} onGoogle=${google} onStart=${start}/>`;
  const act=MEN.filter(x=>x.estado==='activa'),pend=MEN.filter(x=>x.estado==='pendiente'),hasM=act.length>0;
  const open=u=>setSh({k:'perfil',u});
  return h`<div className="app">
