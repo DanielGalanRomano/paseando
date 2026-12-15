@@ -86,7 +86,7 @@ p{margin:0;line-height:1.5}.mut{color:var(--mut);font-size:14px;font-weight:400}
 .bn p{flex:1}.bn .btn{flex:none;min-height:38px;font-size:13px;padding:0 14px}
 
 /* Bottom sheet */
-.sh{position:absolute;inset:0;z-index:9;pointer-events:none}.sh.on{pointer-events:auto}
+.sh{position:absolute;inset:0;z-index:9;pointer-events:none;z-index:30}.sh.on{pointer-events:auto}
 .sh .bk{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .3s}.sh.on .bk{opacity:1}
 .sh .pn{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:10px 24px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;gap:16px;max-height:92%;overflow-y:auto;overscroll-behavior:contain;transform:translateY(105%);transition:transform .4s var(--ease)}
 .sh.on .pn{transform:none}.pn:before{content:"";width:40px;height:4px;border-radius:2px;background:var(--line);align-self:center}
@@ -99,7 +99,7 @@ input:hover,select:hover{border-color:var(--ink)}
 input:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .mi{display:flex;align-items:center;min-height:54px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;padding:0 4px;font:500 16px 'Open Sans';color:var(--ink);text-align:left;cursor:pointer;width:100%;transition:background .2s}
 .mi:hover{background:var(--soft)}.mi.d{color:#C13515}
-.tt{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);background:var(--ink);color:#fff;border-radius:12px;padding:14px 18px;font-size:14px;font-weight:600;z-index:12;animation:up .35s var(--ease) both;box-shadow:var(--sh)}
+.tt{z-index:31; position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);background:var(--ink);color:#fff;border-radius:12px;padding:14px 18px;font-size:14px;font-weight:600;z-index:12;animation:up .35s var(--ease) both;box-shadow:var(--sh)}
 
 /* Vacío, skeleton, extras */
 .empty{text-align:center;margin-top:9vh;display:flex;flex-direction:column;gap:8px;align-items:center;padding:0 24px;animation:up .5s var(--ease) both}.empty b{font-size:20px;font-weight:700}.empty .big{font-size:54px;animation:float 3s ease-in-out infinite}
