@@ -157,10 +157,67 @@ input:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px 
 .ipb .btn{flex:1;min-height:42px;font-size:14px}
 .tl{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c);transform-origin:left;animation:burn 5s linear forwards}
 .app>main{transition:padding-top .6s var(--ease)}
+.sh{z-index:30}
+.tt{z-index:31}
+/* Tema juego */
+body{background:#DDEFC2}
+.app{background:linear-gradient(180deg,#E3F5C6 0,#F8FDF1 260px,#fff 100%)}
+h2,.sec h3,.tm,.stats b,.empty b,.t b,.ip h1,.pts b,.uc .n,.bx b,.lv b{font-family:'Fredoka','Open Sans',sans-serif}
+.t b{font-weight:600;font-size:18px}
+.pts{background:#FFF4D6;border:2px solid #FFCF5C;box-shadow:0 3px 0 #F0B429;border-radius:16px;padding:7px 13px;font-weight:700}
+.pts:active{transform:translateY(3px);box-shadow:0 0 0 #F0B429}
+.pts b{font-size:17px}
+.ib{border:2px solid #CFE3B4;box-shadow:0 3px 0 #CFE3B4;background:#fff}
+.ib:active{transform:translateY(3px);box-shadow:none}
+.seg{background:#DCEDC0;border:0;border-radius:18px;padding:4px;margin:4px 16px 0}
+.seg i{top:4px;bottom:4px;left:4px;width:calc(50% - 4px);height:auto;border-radius:14px;background:#fff;box-shadow:0 3px 0 #BBD79A}
+.seg button{height:42px;font-family:'Fredoka','Open Sans',sans-serif;font-size:16px;font-weight:600;z-index:1}
+.seg em{background:#FF6B4A;color:#fff}
+.g,.uc,.stats div,.bx,.bn{border:2px solid #D8E8C2;box-shadow:0 5px 0 #D8E8C2;border-radius:20px}
+.g:hover,.uc:hover{box-shadow:0 5px 0 #C9DDB0}
+.g:active,.uc:active{transform:translateY(3px);box-shadow:0 2px 0 #D8E8C2}
+.g.pend{border-color:#F2C94C;box-shadow:0 5px 0 #F2C94C}
+.al{background:#FFFBEA;border:2px solid #F5E3A0;border-radius:16px}
+.uc{width:184px;padding:14px;gap:9px}
+.av{background:linear-gradient(135deg,#B6E87C,#6DB233);color:#fff;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.tag{background:#E3F5C6;color:#2E6B0F;border-radius:10px;padding:3px 10px}
+.bar{height:14px;background:#E8EFDC;box-shadow:inset 0 2px 0 rgba(0,0,0,.07);border-radius:999px}
+.bar i{border-radius:999px;position:relative}
+.bar i:after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:4px;background:rgba(255,255,255,.45)}
+.btn{min-height:50px;border-radius:16px;background:#8FDB45;color:#10260A;font-family:'Fredoka','Open Sans',sans-serif;font-size:17px;font-weight:600;box-shadow:0 5px 0 #4E9A1C;transition:transform .1s,box-shadow .1s}
+.btn:hover{background:#9AE456}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #4E9A1C}
+.btn.s{background:#fff;color:#444;border:2px solid #D8E8C2;box-shadow:0 5px 0 #D8E8C2}
+.btn.s:hover{background:#F7FBF0}
+.btn.s:active{box-shadow:0 1px 0 #D8E8C2}
+.btn.o{background:#fff;color:#2E6B0F;border:2px solid #7CD13A;box-shadow:0 5px 0 #B9E394}
+.btn.w{background:#25D366;color:#fff;box-shadow:0 5px 0 #168A44}
+.fab{width:64px;height:64px;border-radius:22px;background:#8FDB45;box-shadow:0 6px 0 #4E9A1C;animation:pop .5s var(--ease),bob 2.4s 1s ease-in-out infinite}
+.fab:hover{background:#9AE456}
+.fab:active{transform:translateY(5px);box-shadow:0 1px 0 #4E9A1C}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.sh .pn{border-radius:28px 28px 0 0;background:#FBFEF6;border-top:3px solid #D8E8C2}
+.pn:before{width:48px;height:5px;background:#CFE3B4}
+input,select,textarea{border:2px solid #D3E4BB;border-radius:16px;font-weight:600}
+input:hover,select:hover{border-color:#9CCB6A}
+input:focus,select:focus{border-color:#6DB233;box-shadow:0 3px 0 #BFE09B}
+.ck{border:2px solid #D8E8C2;border-radius:16px;box-shadow:0 3px 0 #D8E8C2}
+.ck.on{border-color:#7CD13A;background:#F1FBE3;box-shadow:0 3px 0 #B9E394}
+.gb{border:2px solid #D8E8C2;border-radius:16px;box-shadow:0 4px 0 #D8E8C2}
+.gb:active{transform:translateY(3px);box-shadow:none}
+.qc{border:2px solid #D8E8C2;border-radius:14px;box-shadow:0 3px 0 #D8E8C2}
+.rw{background:#FFF4D6;border:2px solid #FFCF5C;border-radius:14px;color:#6B4A00}
+.bx.on{background:#FFF4D6;border-color:#FFCF5C;box-shadow:0 5px 0 #F0B429}
+.tt{background:#10260A;border-radius:16px;box-shadow:0 5px 0 #000}
+.ip{background:linear-gradient(180deg,#CFF0A0,#F6FDEA);border-bottom:4px solid #8FDB45}
+.ip h1 .hl{background:#8FDB45}
+.ip .hint{font-size:13px;font-weight:700;color:#2E6B0F}
+.tl{height:8px;background:linear-gradient(90deg,#FFB020,#FF6B4A);border-radius:0 8px 8px 0}
 @keyframes burn{to{transform:scaleX(0)}}
 @keyframes drop{from{transform:translateY(-100%)}to{transform:none}}
 @media(max-height:620px){.ip p{display:none}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="root"></div>
@@ -358,11 +415,12 @@ function Gate({onGoogle,onStart}){const[n,sN]=useState(''),[b,sB]=useState(false
   <button className="gb" style=${{height:48,fontSize:15,maxWidth:'none'}} onClick=${onGoogle}>${GIc}Ya tengo cuenta: ingresar con Google</button>`}
 
 function Preview({onGoogle,onStart}){
- const[C,sC]=useState(demo),[ej,sEj]=useState(true),[intro,sI]=useState(true),[gate,sG]=useState(false);
+ const[C,sC]=useState(demo),[ej,sEj]=useState(true),[intro,sI]=useState(true),[gate,sG]=useState(false),[show,sS]=useState(true);
+ useEffect(()=>{if(intro)return;const t=setTimeout(()=>sS(false),700);return()=>clearTimeout(t)},[intro]);
  useEffect(()=>{q(sb.rpc('lm_comunidad')).then(r=>{if(Array.isArray(r)&&r.length){sC(r);sEj(false)}}).catch(()=>{})},[]);
  useEffect(()=>{const t=setTimeout(()=>sI(false),5000);return()=>clearTimeout(t)},[]);
- const ask=()=>sG(true);
- return h`<div className="app">
+ const ask=()=>sG(true),cap=e=>{if(e.target.closest('.sh'))return;e.preventDefault();e.stopPropagation();sI(false);sG(true)};
+ return h`<div className="app" onClickCapture=${cap}>
   <header><button className="pts" onClick=${ask}>🔥 <b>0</b> · ⭐ <b>0</b></button><${Logo}/><button className="ib" aria-label="Menú" onClick=${ask}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
   <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button></div>
   <main style=${intro?{paddingTop:'max(16px,calc(30dvh - 98px))'}:null}>
@@ -371,14 +429,14 @@ function Preview({onGoogle,onStart}){
    <${Onboard} pend=${[]} onInvite=${ask} onShare=${ask} onQuit=${ask} onComm=${ask}/>
   </main>
   <button className="fab" aria-label="Nueva meta" onClick=${ask}>${svg('M12 5v14M5 12h14',30,'#10260A')}</button>
-  <div className=${'intro'+(intro?'':' out')} onClick=${()=>sI(false)}>
+  ${show?h`<div className=${'intro'+(intro?'':' out')} onClick=${()=>sI(false)}>
    <div className="ip" onClick=${e=>e.stopPropagation()}>
     <${Logo}/>
     <h1>Superá tus <span className="hl">metas</span> con un mentor.</h1>
     <p>Alguien de confianza confirma que cumpliste y te alienta.</p>
-    <div className="ipb"><button className="btn" onClick=${()=>{sI(false);ask()}}>Empezar</button><button className="btn s" onClick=${()=>sI(false)}>Mirar primero</button></div>
+    <span className="hint">Tocá en cualquier lado para empezar</span>
     <i className="tl"></i>
-   </div></div>
+   </div></div>`:null}
   ${gate?h`<${Sheet} onClose=${()=>sG(false)}>${()=>h`<${Gate} onGoogle=${onGoogle} onStart=${onStart}/>`}<//>`:null}
  </div>`}
 
