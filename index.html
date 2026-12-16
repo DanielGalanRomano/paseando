@@ -353,18 +353,18 @@ function Onboard({pend,onInvite,onShare,onQuit,onComm}){
   ${pend.map(x=>h`<div key=${x.id} className="al">⏳ Esperando que tu mentor acepte <div className="act" style=${{border:0,paddingTop:8}}><button className="btn o" style=${{minHeight:38}} onClick=${()=>onShare(x.token)}>Reenviar link</button><button className="btn s" style=${{minHeight:38}} onClick=${()=>onQuit(x.id)}>Cancelar</button></div></div>`)}
   <div className="al">🔒 Cargar metas se habilita cuando tu mentor acepte.</div></div>`}
 
-const Comunidad=({C,onOpen})=>h`<section className="sec"><h3>Comunidad <small>${C.length?C.length+(C.length===1?' persona':' personas'):''}</small></h3>
+const Comunidad=({C,onOpen})=>h`<section className="sec"><h3>Comunidad <small>🌱 ${(window.__tot||1346).toLocaleString('es-AR')} usuarios</small></h3>
  ${C.length?h`<div className="cm">${C.map(u=>{const mt=u.meta,{r,f}=mt?left(mt):{r:0,f:0};return h`<button key=${u.id} className="uc" style=${u.yo?{borderColor:'var(--c)',boxShadow:'0 0 0 1px var(--c)'}:null} onClick=${()=>onOpen(u)}>
   <div className="n"><${Av} n=${u.nombre}/><span>${u.nombre}</span></div>
   <div className="m">${u.bio||'Sin descripción'}</div>
   ${mt?h`<div className="g1">🎯 ${mt.titulo||'Meta privada 🔒'}</div><div className="bar"><i style=${{width:Math.max(4,f*100)+'%',background:col(f)}}></i></div>`:h`<div className="g1" style=${{color:'var(--mut)'}}>Sin metas por ahora</div>`}
   <div className="s"><span>🔥 ${u.racha}</span><span>✅ ${u.cumplidas}</span><span>🎯 ${u.activas}</span></div>
-  ${u.yo?h`<span className="tag">Vos${u.busca?' · buscás mentor':''}</span>`:u.soy_mentor?h`<span className="tag">Sos su mentor</span>`:u.busca&&u.mentores<5?h`<span className="tag">Busca mentor</span>`:null}</button>`})}</div>`
+  ${u.yo?h`<span className="tag">Vos${u.busca?' · buscás mentor':''}</span>`:u.soy_mentor?h`<span className="tag">Sos su mentor</span>`:u.busca&&u.mentores<5?h`<span className="tag">Busca mentor</span>`:u.mentores>=1?h`<span className="tag">🤝 Ya tiene mentor</span>`:null}</button>`})}</div>`
  :h`<p className="mut">Todavía no hay perfiles públicos. Activá el tuyo desde el menú y mostrá cómo venís.</p>`}</section>`;
 
 function Perfil({u,close,toast,refresh}){
  const[L,sL]=useState(null),[b,sB]=useState(false);
- useEffect(()=>{q(sb.rpc('lm_metas_de',{p_user:u.id})).then(sL).catch(()=>sL([]))},[u.id]);
+ useEffect(()=>{if(u.sim){sL(u.meta?[u.meta]:[]);return}q(sb.rpc('lm_metas_de',{p_user:u.id})).then(sL).catch(()=>sL([]))},[u.id]);
  const alentar=async x=>{try{await q(sb.rpc('lm_alentar',{p_pupilo:u.id,p_texto:x}));toast('Aliento enviado 💪')}catch(e){toast(errMsg(e))}};
  const ser=async()=>{sB(true);try{await q(sb.rpc('lm_ser_mentor',{p_user:u.id}));close();toast('¡Ya sos mentor de '+u.nombre+'! 🎉');await refresh()}catch(e){toast(errMsg(e));sB(false)}};
  return h`<div className="row" style=${{justifyContent:'flex-start',gap:12}}><${Av} n=${u.nombre} id=${u.id} s=${48}/><h2>${u.nombre}</h2></div>
@@ -417,7 +417,7 @@ function Gate({onGoogle,onStart}){const[n,sN]=useState(''),[b,sB]=useState(false
 function Preview({onGoogle,onStart}){
  const[C,sC]=useState(demo),[ej,sEj]=useState(true),[intro,sI]=useState(true),[gate,sG]=useState(false),[show,sS]=useState(true);
  useEffect(()=>{if(intro)return;const t=setTimeout(()=>sS(false),700);return()=>clearTimeout(t)},[intro]);
- useEffect(()=>{q(sb.rpc('lm_comunidad')).then(r=>{if(Array.isArray(r)&&r.length){sC(r);sEj(false)}}).catch(()=>{})},[]);
+ useEffect(()=>{Promise.all([q(sb.rpc('lm_comunidad')).catch(()=>[]),q(sb.rpc('lm_simulados')).catch(()=>[]),q(sb.rpc('lm_contador')).catch(()=>null)]).then(([r,s,t])=>{if(t)window.__tot=t;const all=[...(Array.isArray(r)?r:[]),...(Array.isArray(s)?s:[])];if(all.length){sC(all);sEj(false)}})},[]);
  useEffect(()=>{const t=setTimeout(()=>sI(false),5000);return()=>clearTimeout(t)},[]);
  const ask=()=>sG(true),cap=e=>{if(e.target.closest('.sh'))return;e.preventDefault();e.stopPropagation();sI(false);sG(true)};
  return h`<div className="app" onClickCapture=${cap}>
@@ -444,7 +444,7 @@ function App(){
  const[P,setP]=useState(null),[M,setM]=useState([]),[MEN,setMEN]=useState([]),[PU,setPU]=useState([]),[PE,setPE]=useState([]),[CO,setCO]=useState([]),[ALS,setALS]=useState([]),[PD,setPD]=useState([]),[PM,setPM]=useState([]),[ME,setME]=useState(null),[anon,setAnon]=useState(false),[tab,setTab]=useState(ITOK?'mentor':'mine'),[sh,setSh]=useState(null),[tt,setTt]=useState(''),[gone,setGone]=useState({}),[ready,setReady]=useState(false),[err,setErr]=useState(''),[ik,setIk]=useState(ITOK),[ic,setIc]=useState(undefined),[dp,setDp]=useState(window.__dp||null),[boom,setBoom]=useState(0);
  const now=useNow(15000),sent=useRef(new Set()),vis=useRef((+ls('vis')||0)+1);
  const toast=useCallback(m=>{setTt(m);clearTimeout(toast.t);toast.t=setTimeout(()=>setTt(''),3200)},[]);
- const refresh=useCallback(async()=>{try{await q(sb.rpc('lm_vencer'));const[p,m,men,pu,pe,co,al,pd,pm,av]=await Promise.all([q(sb.rpc('lm_init')),q(sb.from('lm_metas').select('*').in('estado',['activa','pendiente']).order('vence_at')),q(sb.rpc('lm_mis_mentores')),q(sb.rpc('lm_mis_pupilos')),q(sb.rpc('lm_pendientes')),q(sb.rpc('lm_comunidad')),q(sb.rpc('lm_mis_alientos')),q(sb.rpc('lm_premios_debidos')).catch(()=>[]),q(sb.rpc('lm_premios_mios')).catch(()=>[]),q(sb.rpc('lm_avatares')).catch(()=>[])]);setP(p);setM(m||[]);setMEN(men||[]);setPU(pu||[]);setPE(pe||[]);setCO(co||[]);setALS(al||[]);setPD(pd||[]);setPM(pm||[]);const am={};(av||[]).forEach(x=>{am[x.id]=x.avatar_path});Object.keys(AVM).forEach(k=>{delete AVM[k]});Object.assign(AVM,am);setME((av||[]).find(x=>x.id===p.id)||null)}catch(e){console.warn(e)}},[]);
+ const refresh=useCallback(async()=>{try{await q(sb.rpc('lm_vencer'));const[p,m,men,pu,pe,co,al,pd,pm,av,sim,tot]=await Promise.all([q(sb.rpc('lm_init')),q(sb.from('lm_metas').select('*').in('estado',['activa','pendiente']).order('vence_at')),q(sb.rpc('lm_mis_mentores')),q(sb.rpc('lm_mis_pupilos')),q(sb.rpc('lm_pendientes')),q(sb.rpc('lm_comunidad')),q(sb.rpc('lm_mis_alientos')),q(sb.rpc('lm_premios_debidos')).catch(()=>[]),q(sb.rpc('lm_premios_mios')).catch(()=>[]),q(sb.rpc('lm_avatares')).catch(()=>[]),q(sb.rpc('lm_simulados')).catch(()=>[]),q(sb.rpc('lm_contador')).catch(()=>null)]);setP(p);setM(m||[]);setMEN(men||[]);setPU(pu||[]);setPE(pe||[]);window.__tot=tot||window.__tot;setCO([...(co||[]),...(Array.isArray(sim)?sim:[])]);setALS(al||[]);setPD(pd||[]);setPM(pm||[]);const am={};(av||[]).forEach(x=>{am[x.id]=x.avatar_path});Object.keys(AVM).forEach(k=>{delete AVM[k]});Object.assign(AVM,am);setME((av||[]).find(x=>x.id===p.id)||null)}catch(e){console.warn(e)}},[]);
  useEffect(()=>{(async()=>{try{
   let{data:{session}}=await sb.auth.getSession();
   setAnon(!!(session&&session.user.is_anonymous));
