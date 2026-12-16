@@ -658,7 +658,7 @@ function App(){
      <div className="cir">${MEN.map(x=>h`<div key=${x.id} className="bdg"><${Av} n=${x.nombre||'?'}/><span>${x.estado==='pendiente'?'Esperando…':x.nombre}</span>${x.token?h`<button onClick=${()=>share(x.token)}>Reenviar</button>`:null}<button aria-label="Quitar" onClick=${()=>quitar(x.id)}>✕</button></div>`)}</div></section>`:null}
     ${PM.map(x=>h`<div key=${'pm'+x.id} className="g"><div className="rw">🎁 Cumpliste “${x.titulo}”: tu mentor te debe ${x.recompensa}</div><button className="btn o" onClick=${()=>shareTxt('Cumplí “'+x.titulo+'” en Mentorias 😎 ¿Y mi premio? 🎁 '+x.recompensa)}>Recordárselo por WhatsApp</button></div>`)}
     ${ALS.slice(0,3).map(a=>h`<div key=${a.id} className="al">💬 <b>${a.nombre}:</b> ${a.texto}</div>`)}
-    ${M.length?M.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} onOk=${()=>ok(m.id)} onFile=${onFile} onDel=${()=>del(m.id)}/>`):h`<div className="empty"><span className="big">🎯</span><b>${hasM?'Tu mentor ya aceptó':'Cargá tu primera meta'}</b><p className="mut">Tocá + y cargá tu meta. ${hasM?'Elegí cómo se valida: solo vos, tu mentor o con foto.':'Después elegí al mentor que mejor te conozca.'}</p></div>`}
+    ${M.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} onOk=${()=>ok(m.id)} onFile=${onFile} onDel=${()=>del(m.id)}/>`)}
     ${hasM?null:h`<${Lista} C=${CO} onOpen=${open}/><${Comunidad} C=${CO} onOpen=${open}/>`}`
    :h`
     ${ik&&ic!==undefined?h`<${InviteC} inv=${ic} logged=${true} onAccept=${acceptC} onGoogle=${google} onStart=${start} onSkip=${skip}/>`:null}
