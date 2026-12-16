@@ -155,7 +155,7 @@ input:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 1px 
 .ip p{font-size:13.5px;color:#333}
 .ipb{display:flex;gap:8px;width:100%;max-width:380px}
 .ipb .btn{flex:1;min-height:42px;font-size:14px}
-.tl{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c);transform-origin:left;animation:burn 5s linear forwards}
+.tl{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c);transform-origin:left;animation:burn 3s linear forwards}
 .app>main{transition:padding-top .6s var(--ease)}
 .sh{z-index:30}
 .tt{z-index:31}
@@ -236,6 +236,11 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 3px 0 #BFE09B}
 .jn{background:#FF6B4A;color:#fff;border-radius:999px;padding:3px 11px;font:700 14px 'Fredoka','Open Sans',sans-serif;white-space:nowrap}
 .ip{height:auto;min-height:230px;padding-bottom:22px}
 .ip p b{color:var(--on)}
+/* Juego destacado */
+.g.jm.dest{border:3px solid #FF8A3D;box-shadow:0 5px 0 #E8641C;animation:late 1.2s ease-in-out 3}
+.g.jm.dest .btn{animation:salta 1.2s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.025);box-shadow:0 5px 0 #E8641C,0 0 0 9px rgba(255,138,61,.35)}}
+@keyframes salta{50%{transform:scale(1.04)}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -451,13 +456,13 @@ function Preview({onGoogle,onStart}){
  const[C,sC]=useState(demo),[ej,sEj]=useState(true),[intro,sI]=useState(true),[gate,sG]=useState(false),[show,sS]=useState(true);
  useEffect(()=>{if(intro)return;const t=setTimeout(()=>sS(false),700);return()=>clearTimeout(t)},[intro]);
  useEffect(()=>{Promise.all([q(sb.rpc('lm_comunidad')).catch(()=>[]),q(sb.rpc('lm_simulados')).catch(()=>[]),q(sb.rpc('lm_contador')).catch(()=>null)]).then(([r,s,t])=>{if(t)window.__tot=t;const all=[...(Array.isArray(r)?r:[]),...(Array.isArray(s)?s:[])];if(all.length){sC(all);sEj(false)}})},[]);
- useEffect(()=>{const t=setTimeout(()=>sI(false),5000);return()=>clearTimeout(t)},[]);
- const ask=()=>sG(true),cap=e=>{if(e.target.closest('.sh,.pg'))return;e.preventDefault();e.stopPropagation();sI(false);sG(true)};
+ useEffect(()=>{const t=setTimeout(()=>sI(false),3000);return()=>clearTimeout(t)},[]);
+ const ask=()=>sG(true),cap=e=>{if(e.target.closest('.sh,.pg'))return;e.preventDefault();e.stopPropagation();if(intro){sI(false);return}sG(true)};
  return h`<div className="app" onClickCapture=${cap}>
   <header><button className="pts" onClick=${ask}>🔥 <b>0</b> · ⭐ <b>0</b></button><${Logo}/><button className="ib" aria-label="Menú" onClick=${ask}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
   <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button></div>
   <main style=${intro?{paddingTop:'max(16px,calc(30dvh - 98px))'}:null}>
-   <section className="g jm"><b style=${{fontSize:19}}>🎮 ¿Cuánto me conocés?</b>
+   <section className=${'g jm'+(intro?'':' dest')}><b style=${{fontSize:19}}>🎮 ¿Cuánto me conocés?</b>
     <p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 10 preguntas, compartí el link y mirá cuántos amigos juegan.</p>
     <button className="btn" onClick=${ask}>Crear mi juego</button></section>
    <${Comunidad} C=${C} onOpen=${ask}/>
@@ -468,10 +473,7 @@ function Preview({onGoogle,onStart}){
   <button className="fab" aria-label="Nueva meta" onClick=${ask}>${svg('M12 5v14M5 12h14',30,'#10260A')}</button>
   ${show?h`<div className=${'intro'+(intro?'':' out')} onClick=${()=>sI(false)}>
    <div className="ip" onClick=${e=>e.stopPropagation()}>
-    <${Logo}/>
-    <h1>Superá tus <span className="hl">metas</span> con un mentor.</h1>
-    <p>Sumate al juego y <b>sabé cuánto te conocen tus amigos</b>. Para una buena mentoría hace falta conocerte bien.</p>
-    <span className="hint">Tocá en cualquier lado para empezar</span>
+    <h1>Armá tu juego a ver cuánto te conoce tu futuro mentor</h1>
     <i className="tl"></i>
    </div></div>`:null}
   ${gate?h`<${Sheet} onClose=${()=>sG(false)}>${()=>h`<${Gate} onGoogle=${onGoogle} onStart=${onStart}/>`}<//>`:null}
@@ -541,7 +543,7 @@ function Juego({toast}){
    :inv.ya_jugue?h`<article className="g"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.dueno}/><b>Ya jugaste el juego de ${inv.dueno}: ${inv.puntaje}/10</b></div><div className="act"><button className="btn" onClick=${()=>sS({k:'rank',token:jt})}>🏆 Ranking</button><button className="btn s" onClick=${cerrarInv}>Cerrar</button></div></article>`
    :h`<article className="g pend"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.dueno}/><b>${inv.dueno} te desafía 🎮</b></div><p>¿Cuánto conocés a ${inv.dueno}? Respondé 10 preguntas. Solo se puede jugar una vez.</p><div className="act"><button className="btn" onClick=${()=>sS({k:'play'})}>¡Jugar!</button><button className="btn s" onClick=${cerrarInv}>Ahora no</button></div></article>`):null}
 
-  <section className="g jm">
+  <section className=${'g jm'+(J===null?' dest':'')}>
    <div className="t"><b style=${{fontSize:19}}>🎮 ¿Cuánto me conocés?</b>${J?h`<span className="jn">👥 ${N} ${N===1?'jugó':'jugaron'}</span>`:null}</div>
    ${J===undefined?h`<div className="sk" style=${{height:60}}></div>`
    :J?h`<div className="jc">${top.length?h`<div className="stk">${top.map(x=>h`<${Av} key=${x.id} n=${x.nombre}/>`)}</div>`:null}
