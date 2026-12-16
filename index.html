@@ -323,7 +323,7 @@ const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL
 
 const Spark=h`<svg className="sp" viewBox="0 0 40 40" fill="none" stroke="#6DB233" strokeWidth="5" strokeLinecap="round"><path d="M5 30 3 17M13 24 19 11M22 30 35 25"/></svg>`;
 const Logo=({big})=>h`<div className=${'logo'+(big?' big':'')}><span>Mentorias</span>${Spark}</div>`;
-const STEPS=['Armá tu juego','Cargá tu meta','Elegí el mentor que más te conozca'];
+const STEPS=['Reclutá tu mentor','Cargá tu meta','Elegí el mentor que más te conozca'];
 const Steps=({done,onGo})=>{const cur=done.findIndex(x=>!x);return h`<nav className="stepper" aria-label="Pasos">${STEPS.map((s,i)=>h`<button key=${i} className=${'st'+(done[i]?' ok':i===cur?' now':'')} onClick=${()=>onGo(i)}><span className="n">${done[i]?'✓':i+1}</span><span className="l">${s}</span></button>`)}</nav>`};
 const GIc=h`<svg width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
 const CHIPS=[
@@ -388,7 +388,7 @@ function NewGoal({done,hasM}){const[t,sT]=useState(''),[v,sV]=useState(()=>new D
 
 function Onboard({pend,onInvite,onShare,onQuit,onComm}){
  return h`<div className="g"><div style=${{fontSize:40}}>🤝</div><b style=${{fontSize:20}}>Empecemos por tu mentor</b>
-  <p className="mut">Mirá el ranking de tu juego: quien más aciertos tiene es quien mejor te conoce. Elegilo y avisale por WhatsApp. Cuando entre y acepte, podrá confirmar tus metas.</p>
+  <p className="mut">Mirá el ranking de tu desafío: quien más aciertos tiene es quien mejor sabe acompañarte. Elegilo y avisale por WhatsApp. Cuando entre y acepte, podrá confirmar tus metas.</p>
   <button className="btn" onClick=${onInvite}>Elegir mentor por WhatsApp</button>
   <button className="btn s" style=${{flex:'none'}} onClick=${onComm}>No conozco a nadie: pedir mentor a la comunidad</button>
   ${pend.map(x=>h`<div key=${x.id} className="al">⏳ Esperando que tu mentor acepte <div className="act" style=${{border:0,paddingTop:8}}><button className="btn o" style=${{minHeight:38}} onClick=${()=>onShare(x.token)}>Reenviar link</button><button className="btn s" style=${{minHeight:38}} onClick=${()=>onQuit(x.id)}>Cancelar</button></div></div>`)}
@@ -477,9 +477,9 @@ function Preview({onGoogle,onStart}){
   <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button></div>
   <main>
    <${Steps} done=${[false,false,false]} onGo=${ask}/>
-   <section className="g jm dest"><b style=${{fontSize:19}}>🎮 ¿Cuánto me conocés?</b>
-    <p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 10 preguntas, compartí el link y mirá cuántos amigos juegan.</p>
-    <button className="btn" data-go="1" onClick=${crearJuego}>Crear mi juego</button></section>
+   <section className="g jm dest"><b style=${{fontSize:19}}>🤝 Reclutar al mejor mentor</b>
+    <p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 2 preguntas, compartí el link y mirá quién sabe acompañarte.</p>
+    <button className="btn" data-go="1" onClick=${crearJuego}>Empezar a reclutar</button></section>
    <${Comunidad} C=${C} onOpen=${ask}/>
    ${ej?h`<p className="mut">Ejemplos de cómo se ve la comunidad.</p>`:null}
    <${Onboard} pend=${[]} onInvite=${ask} onShare=${ask} onQuit=${ask} onComm=${ask}/>
@@ -491,28 +491,20 @@ function Preview({onGoogle,onStart}){
 
 /* ===== Juego: ¿Cuánto me conocés? ===== */
 const JQ=[
- {y:'¿Cuál es tu comida favorita?',t:'¿Cuál es la comida favorita de {n}?',o:['🍕 Pizza','🍖 Asado','🍝 Pastas','🍣 Sushi']},
- {y:'¿Qué preferís tomar?',t:'¿Qué prefiere tomar {n}?',o:['🧉 Mate','☕ Café','🍺 Cerveza','🥤 Gaseosa']},
- {y:'¿Plan ideal de fin de semana?',t:'¿Cuál es el plan ideal de fin de semana de {n}?',o:['🎉 Salir con amigos','🎬 Peli en casa','🧳 Escapada','⚽ Deporte']},
- {y:'¿Perro o gato?',t:'¿Qué mascota elegiría {n}?',o:['🐕 Perro','🐈 Gato','🦜 Otro animal','🚫 Ninguna']},
- {y:'¿Qué música escuchás más?',t:'¿Qué música escucha más {n}?',o:['🎸 Rock','💃 Cumbia / Cuarteto','🎤 Pop','🎧 Trap / Rap']},
- {y:'¿Vacaciones soñadas?',t:'¿Cuáles son las vacaciones soñadas de {n}?',o:['🏖️ Playa','⛰️ Montaña','🏙️ Ciudad','🌾 Campo']},
- {y:'¿Madrugador o noctámbulo?',t:'¿{n} es madrugador o noctámbulo?',o:['🌅 Madrugador','🌙 Noctámbulo','🤷 Depende el día','😴 Duermo todo']},
- {y:'¿Qué superpoder elegirías?',t:'¿Qué superpoder elegiría {n}?',o:['🕊️ Volar','🫥 Ser invisible','🧠 Leer mentes','⏳ Viajar en el tiempo']},
- {y:'¿Qué deporte te gusta?',t:'¿Qué deporte le gusta a {n}?',o:['⚽ Fútbol','🎾 Tenis / Pádel','🏋️ Gym / Running','🛋️ Ninguno']},
- {y:'¿Estación favorita?',t:'¿Cuál es la estación favorita de {n}?',o:['☀️ Verano','🍂 Otoño','❄️ Invierno','🌸 Primavera']}];
-const jerr=e=>{const m=(e&&e.message)||'';return m.includes('propio_juego')?'Ese es tu propio juego':m.includes('ya_jugo')?'Ya jugaste este juego':m.includes('no_existe')?'El juego no existe':m.includes('respuestas_invalidas')?'Faltan respuestas':errMsg(e)};
+ {y:'En los momentos malos, ¿qué hacés?',t:'En los momentos malos, ¿qué hace {n}?',o:['🚪 Cuando estoy mal tiendo a aislarme','🗣️ Tengo que socializar con cualquier persona','⚠️ Caigo en vicios','📝 Me anoto a algo para despejar la mente','🏃 Hago deporte']},
+ {y:'¿Qué se te da mejor para aceptar consejos?',t:'¿Qué le ayuda más a {n} a aceptar consejos?',o:['📞 Que me llamen','💬 Que me manden mensajes por WhatsApp sin juzgarme, así me abro','⏳ Necesito tiempo cuando digo que estoy mal o frustrado','🤗 Que me muestren cariño y escucha activa','🔁 Que me insistan hasta que aflojo y hablo de lo que me pasa']}];
+const jerr=e=>{const m=(e&&e.message)||'';return m.includes('propio_juego')?'Ese es tu propio desafío':m.includes('ya_jugo')?'Ya respondiste este desafío':m.includes('no_existe')?'El desafío no existe':m.includes('respuestas_invalidas')?'Faltan respuestas':errMsg(e)};
 
 function Quiz({nombre,init,label,busy,onDone}){
- const[i,sI]=useState(0),[a,sA]=useState(init?init.slice():Array(10).fill(null)),Q=JQ[i];
+ const[i,sI]=useState(0),[a,sA]=useState(init&&init.length===JQ.length?init.slice():Array(JQ.length).fill(null)),Q=JQ[i];
  const pick=k=>{const n=a.slice();n[i]=k;sA(n)};
- return h`<div className="stp">Pregunta ${i+1} de 10</div>
-  <div className="bar"><i style=${{width:(i+1)*10+'%',background:'linear-gradient(90deg,#A4E36A,#6DB233)'}}></i></div>
+ return h`<div className="stp">Pregunta ${i+1} de ${JQ.length}</div>
+  <div className="bar"><i style=${{width:(i+1)/JQ.length*100+'%',background:'linear-gradient(90deg,#A4E36A,#6DB233)'}}></i></div>
   <h2 key=${i}>${nombre?Q.t.replace('{n}',nombre):Q.y}</h2>
   ${Q.o.map((o,k)=>h`<button key=${k} className=${'op'+(a[i]===k?' on':'')} onClick=${()=>pick(k)}>${o}</button>`)}
   <div className="act" style=${{border:0,paddingTop:0}}>
    ${i>0?h`<button className="btn s" onClick=${()=>sI(i-1)}>‹ Atrás</button>`:null}
-   ${i<9?h`<button className="btn" disabled=${a[i]===null} onClick=${()=>sI(i+1)}>Siguiente ›</button>`
+   ${i<JQ.length-1?h`<button className="btn" disabled=${a[i]===null} onClick=${()=>sI(i+1)}>Siguiente ›</button>`
     :h`<button className="btn" disabled=${a[i]===null||busy} onClick=${()=>onDone(a)}>${label}</button>`}
   </div>`}
 
@@ -521,13 +513,13 @@ function Rank({token,toast}){
  useEffect(()=>{q(sb.rpc('lj_ranking',{p_token:token})).then(sL).catch(e=>{sL([]);toast(jerr(e))})},[token]);
  const md=['🥇','🥈','🥉'];
  return h`<h2>🏆 Ranking</h2>
-  ${L===null?h`<div className="sk"></div>`:L.length?L.map((x,k)=>h`<div key=${x.id} className=${'rk'+(x.yo?' yo':'')}><span className="md">${md[k]||k+1}</span><${Av} n=${x.nombre}/><span className="nm">${x.nombre}${x.yo?' (vos)':''}</span><span>${x.puntaje}/10</span></div>`)
+  ${L===null?h`<div className="sk"></div>`:L.length?L.map((x,k)=>h`<div key=${x.id} className=${'rk'+(x.yo?' yo':'')}><span className="md">${md[k]||k+1}</span><${Av} n=${x.nombre}/><span className="nm">${x.nombre}${x.yo?' (vos)':''}</span><span>${x.puntaje}/${JQ.length}</span></div>`)
    :h`<p className="mut">Todavía nadie jugó. ¡Compartí el link!</p>`}`}
 
 function Res({r,a,dueno,onRank,onShare}){
  const p=r.puntaje;
- return h`<div className="sc">${p}/10</div>
-  <p style=${{textAlign:'center'}} className="mut">${p>=9?'¡Lo conocés de memoria! 🤩':p>=6?'¡Bastante bien! 😎':p>=3?'Todavía te falta charlar más 😅':'Casi no se conocen… ¡a ponerse al día! 😂'}</p>
+ return h`<div className="sc">${p}/${JQ.length}</div>
+  <p style=${{textAlign:'center'}} className="mut">${p===2?'¡Sabés cómo acompañarlo! 🤩':p===1?'Vas bien, te falta charlar un poco más 😎':'Es un buen momento para preguntarle cómo está 💬'}</p>
   <div className="lv">${JQ.map((Q,k)=>{const ok=a[k]===r.correctas[k];return h`<div key=${k} className="al">${ok?'✅':'❌'} ${Q.t.replace('{n}',dueno)}<br/><b>${Q.o[r.correctas[k]]}</b>${ok?'':h`<span className="sm"> · vos: ${Q.o[a[k]]}</span>`}</div>`})}</div>
   <button className="btn" onClick=${onRank}>🏆 Ver ranking</button>
   <button className="btn w" onClick=${onShare}>📤 Compartir mi resultado</button>`}
@@ -542,37 +534,37 @@ function Juego({toast,goals,mentor,onStep}){
  useEffect(()=>{if(J===null&&window.__autoj){window.__autoj=false;sS({k:'edit'})}},[J]);
  const cerrarInv=()=>{history.replaceState(null,'',location.pathname);JTOK=null;sJt(null);sInv(undefined)};
  const link=()=>base()+'?j='+J.token;
- const compartir=()=>shareTxt('🎮 ¿Cuánto me conocés? Respondé 10 preguntas sobre mí en Mentorias y fijate en qué puesto quedás: '+link());
- const guardar=async(a,close)=>{sB(true);try{await q(sb.rpc('lj_guardar',{p_respuestas:a}));await load();sB(false);close();toast('Juego guardado 🎮')}catch(e){sB(false);toast(jerr(e))}};
+ const compartir=()=>shareTxt('🤝 Estoy reclutando a mi mejor mentor. Respondé 2 preguntas sobre mí en Mentorias: '+link());
+ const guardar=async(a,close)=>{sB(true);try{await q(sb.rpc('lj_guardar',{p_respuestas:a}));await load();sB(false);close();toast('Respuestas guardadas 🤝')}catch(e){sB(false);toast(jerr(e))}};
  const jugar=async a=>{sB(true);try{const r=await q(sb.rpc('lj_jugar',{p_token:jt,p_respuestas:a}));sB(false);sS({k:'res',r,a});load();refInv()}catch(e){sB(false);toast(jerr(e))}};
  const editar=()=>{if(J&&!confirm('Si cambiás tus respuestas se borra el ranking actual. ¿Seguir?'))return;sS({k:'edit'})};
  const dueno=inv&&inv.dueno;
  return h`<${React.Fragment}>
   <${Steps} done=${[!!J,goals,mentor]} onGo=${k=>k===0?(J?editar():sS({k:'edit'})):onStep(k)}/>
   ${jt?(inv===undefined?h`<div className="sk"></div>`
-   :!inv.dueno?h`<article className="g"><b>Link no válido</b><p className="mut">Este juego no existe.</p><button className="btn s" onClick=${cerrarInv}>Cerrar</button></article>`
-   :inv.es_mio?h`<article className="g"><b>Este es tu propio juego 😄</b><p className="mut">Compartí el link con tus amigos para que lo jueguen.</p><button className="btn s" onClick=${cerrarInv}>Cerrar</button></article>`
-   :inv.ya_jugue?h`<article className="g"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.dueno}/><b>Ya jugaste el juego de ${inv.dueno}: ${inv.puntaje}/10</b></div><div className="act"><button className="btn" onClick=${()=>sS({k:'rank',token:jt})}>🏆 Ranking</button><button className="btn s" onClick=${cerrarInv}>Cerrar</button></div></article>`
-   :h`<article className="g pend"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.dueno}/><b>${inv.dueno} te desafía 🎮</b></div><p>¿Cuánto conocés a ${inv.dueno}? Respondé 10 preguntas. Solo se puede jugar una vez.</p><div className="act"><button className="btn" onClick=${()=>sS({k:'play'})}>¡Jugar!</button><button className="btn s" onClick=${cerrarInv}>Ahora no</button></div></article>`):null}
+   :!inv.dueno?h`<article className="g"><b>Link no válido</b><p className="mut">Este desafío no existe.</p><button className="btn s" onClick=${cerrarInv}>Cerrar</button></article>`
+   :inv.es_mio?h`<article className="g"><b>Este es tu propio desafío 😄</b><p className="mut">Compartí el link con tus amigos para que lo respondan.</p><button className="btn s" onClick=${cerrarInv}>Cerrar</button></article>`
+   :inv.ya_jugue?h`<article className="g"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.dueno}/><b>Ya respondiste el desafío de ${inv.dueno}: ${inv.puntaje}/${JQ.length}</b></div><div className="act"><button className="btn" onClick=${()=>sS({k:'rank',token:jt})}>🏆 Ranking</button><button className="btn s" onClick=${cerrarInv}>Cerrar</button></div></article>`
+   :h`<article className="g pend"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.dueno}/><b>${inv.dueno} te desafía 🎮</b></div><p>¿Cuánto conocés a ${inv.dueno}? Respondé 2 preguntas. Solo se puede responder una vez.</p><div className="act"><button className="btn" onClick=${()=>sS({k:'play'})}>Responder</button><button className="btn s" onClick=${cerrarInv}>Ahora no</button></div></article>`):null}
 
   <section className=${'g jm'+(J===null?' dest':'')}>
-   <div className="t"><b style=${{fontSize:19}}>🎮 ¿Cuánto me conocés?</b>${J?h`<span className="jn">👥 ${N} ${N===1?'jugó':'jugaron'}</span>`:null}</div>
+   <div className="t"><b style=${{fontSize:19}}>🤝 Reclutar al mejor mentor</b>${J?h`<span className="jn">👥 ${N} ${N===1?'respondió':'respondieron'}</span>`:null}</div>
    ${J===undefined?h`<div className="sk" style=${{height:60}}></div>`
    :J?h`<div className="jc">${top.length?h`<div className="stk">${top.map(x=>h`<${Av} key=${x.id} n=${x.nombre}/>`)}</div>`:null}
-      <span>${N===0?'Todavía nadie jugó. ¡Compartí el link!':N===1?'1 amigo ya jugó tu juego':N+' amigos ya jugaron tu juego'}</span></div>
-     <button className="btn w" onClick=${compartir}>📤 Compartir mi juego</button>
+      <span>${N===0?'Todavía nadie jugó. ¡Compartí el link!':N===1?'1 amigo ya respondió':N+' amigos ya respondieron'}</span></div>
+     <button className="btn w" onClick=${compartir}>📤 Compartir mi desafío</button>
      <div className="act" style=${{border:0,paddingTop:0}}><button className="btn o" onClick=${()=>sS({k:'rank',token:J.token})}>🏆 Ranking</button>${R.length?h`<button className="btn o" onClick=${()=>sS({k:'mios'})}>Respondí ${R.length}</button>`:null}<button className="btn s" onClick=${editar}>Editar</button></div>`
-   :h`<p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 10 preguntas, compartí el link y mirá quién te conoce más.</p>
-      <button className="btn" onClick=${()=>sS({k:'edit'})}>Crear mi juego</button>
-      ${R.length?h`<button className="btn o" onClick=${()=>sS({k:'mios'})}>Juegos que respondí (${R.length})</button>`:null}`}
+   :h`<p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 2 preguntas, compartí el link y mirá quién sabe acompañarte.</p>
+      <button className="btn" onClick=${()=>sS({k:'edit'})}>Empezar a reclutar</button>
+      ${R.length?h`<button className="btn o" onClick=${()=>sS({k:'mios'})}>Desafíos que respondí (${R.length})</button>`:null}`}
   </section>
 
   ${sh?h`<${Sheet} onClose=${()=>sS(null)}>${close=>
-   sh.k==='edit'?h`<h2>Tu juego</h2><p className="mut">Respondé como vos. Tus amigos van a tener que adivinar.</p><${Quiz} init=${J&&J.respuestas} label="Guardar juego" busy=${b} onDone=${a=>guardar(a,close)}/>`
-   :sh.k==='play'?h`<h2>Juego de ${dueno}</h2><${Quiz} nombre=${dueno} label="Terminar" busy=${b} onDone=${jugar}/>`
-   :sh.k==='res'?h`<${Res} r=${sh.r} a=${sh.a} dueno=${dueno||'tu amigo'} onRank=${()=>sS({k:'rank',token:jt})} onShare=${()=>shareTxt('Saqué '+sh.r.puntaje+'/10 en el juego de '+(dueno||'mi amigo')+' en Mentorias 🎮 ¿Cuánto te conocen a vos? '+base())}/>`
-   :sh.k==='mios'?h`<h2>Juegos que respondí</h2>${R.map(x=>h`<button key=${x.token} className="g ul" onClick=${()=>sS({k:'rank',token:x.token})}>
-      <div className="row" style=${{justifyContent:'flex-start',gap:10,flexWrap:'nowrap'}}><${Av} n=${x.dueno}/><span className="nm">${x.dueno}</span><span className="tag">${x.puntaje}/10</span></div>
+   sh.k==='edit'?h`<h2>Reclutar al mejor mentor</h2><p className="mut">Respondé con sinceridad. Tus amigos van a tener que adivinar cómo acompañarte.</p><${Quiz} init=${J&&J.respuestas} label="Guardar respuestas" busy=${b} onDone=${a=>guardar(a,close)}/>`
+   :sh.k==='play'?h`<h2>Desafío de ${dueno}</h2><${Quiz} nombre=${dueno} label="Terminar" busy=${b} onDone=${jugar}/>`
+   :sh.k==='res'?h`<${Res} r=${sh.r} a=${sh.a} dueno=${dueno||'tu amigo'} onRank=${()=>sS({k:'rank',token:jt})} onShare=${()=>shareTxt('Saqué '+sh.r.puntaje+'/'+JQ.length+' en el desafío de mentor de '+(dueno||'mi amigo')+' en Mentorias 🎮 ¿Quién sería tu mejor mentor? '+base())}/>`
+   :sh.k==='mios'?h`<h2>Desafíos que respondí</h2>${R.map(x=>h`<button key=${x.token} className="g ul" onClick=${()=>sS({k:'rank',token:x.token})}>
+      <div className="row" style=${{justifyContent:'flex-start',gap:10,flexWrap:'nowrap'}}><${Av} n=${x.dueno}/><span className="nm">${x.dueno}</span><span className="tag">${x.puntaje}/${JQ.length}</span></div>
       <div className="sm">Puesto ${x.puesto} de ${x.total}</div></button>`)}`
    :h`<${Rank} token=${sh.token} toast=${toast}/>`}<//>`:null}
  <//>`}
@@ -582,9 +574,9 @@ function InviteJ({onGoogle,onStart,onSkip}){
  useEffect(()=>{q(sb.rpc('lj_quiz',{p_token:JTOK})).then(r=>sX(r||{})).catch(()=>sX({}))},[]);
  return h`<div className="app"><header><${Logo}/></header><main>
   ${x===undefined?h`<div className="sk"></div>`
-  :!x.dueno?h`<div className="empty"><span className="big">🔗</span><b>Link no válido</b><p className="mut">El juego no existe.</p><button className="btn s" onClick=${onSkip}>Ir al inicio</button></div>`
+  :!x.dueno?h`<div className="empty"><span className="big">🔗</span><b>Link no válido</b><p className="mut">El desafío no existe.</p><button className="btn s" onClick=${onSkip}>Ir al inicio</button></div>`
   :h`<article className="g"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${x.dueno}/><b>${x.dueno} te desafía 🎮</b></div>
-   <p>¿Cuánto conocés a ${x.dueno}? Respondé 10 preguntas y mirá en qué puesto quedás.</p>
+   <p>¿Cuánto conocés a ${x.dueno}? Respondé 2 preguntas y mirá en qué puesto quedás.</p>
    <${Gate} onGoogle=${onGoogle} onStart=${onStart}/></article>`}
  </main></div>`}
 
