@@ -535,6 +535,16 @@ function Res({r,a,dueno,onRank,onShare}){
 
 const Podio=({top=[]})=>h`<div className="podio">${[[1,'2º'],[0,'Tu mentor'],[2,'3º']].map(([k,t])=>{const x=top[k];return h`<div key=${k} className=${(k===0?'uno':'')+(x?' ok':'')}><span>${x?ini(x.nombre):'?'}</span><small>${x?x.nombre:t}</small></div>`})}</div>`;
 
+function SinMentoreo({als}){
+ const now=useNow(60000),u=als.length?Math.max(...als.map(a=>Date.parse(a.created_at))):0;
+ const t=Math.max(0,Math.floor((now-u)/60000)),d=Math.floor(t/1440),hh=Math.floor(t%1440/60);
+ const n=!u?2:d<1?0:d<3?1:2;
+ const [bg,bd,tx]=[['#F1FBE3','#7CD13A','Tu mentor está cerca'],['#FFF8E1','#F2C94C','Contale cómo venís'],['#FFF0E6','#FF8A3D','Pedile una mano a tu mentor']][n];
+ return h`<div className="g" style=${{background:bg,borderColor:bd,boxShadow:'0 5px 0 '+bd}}>
+  <b className="tm">⏱️ ${!u?'Todavía sin mentoreo':(d?d+' d ':'')+(d||hh?hh+' h ':'')+(d?'':t%60+' min ')+'sin mentoreo'}</b>
+  <span className="sm">${tx}</span>
+  ${n===2?h`<button className="btn w" style=${{flex:'none'}} onClick=${()=>shareTxt('¿Tenés un rato? Me vendría bien una mano con mis metas en Mentorias 🤝 '+base())}>Pedir una mano por WhatsApp</button>`:null}</div>`}
+
 function Juego({toast,goals,mentor,onStep,links}){
  const[J,sJ]=useState(undefined),[R,sR]=useState([]),[N,sN]=useState(0),[top,sTop]=useState([]),[sh,sS]=useState(null),[b,sB]=useState(false),[jt,sJt]=useState(JTOK),[inv,sInv]=useState(undefined);
  const load=async()=>{try{const j=(await q(sb.rpc('lj_mi_quiz')))||null;sJ(j);sR((await q(sb.rpc('lj_mis_retos')))||[]);
@@ -658,7 +668,8 @@ function App(){
    ${vis.current>1&&!P.quiere_mentor&&!noSM&&!ik?h`<div className="g"><b>¿Querés ser mentor en Mentorias? 🤝</b><p className="mut">Alguien de la comunidad puede pedirte que lo acompañes. Vos decidís si aceptás.${anon?' Te pedimos entrar con Google.':''}</p><div className="act"><button className="btn" onClick=${serMentor}>Quiero ser mentor</button><button className="btn s" onClick=${()=>{ls('nsm',String(Date.now()));setNoSM(true)}}>Ahora no</button></div></div>`:null}
    ${dp&&!STANDALONE&&(vis.current-1)%5===0?h`<div className="bn"><span style=${{fontSize:28}}>📲</span><p>Instalá Mentorias en tu celular para usarla como app y recibir avisos.</p><button className="btn" onClick=${install}>Instalar</button></div>`:null}
    ${tab==='mine'?h`
-    ${hasM?h`<${Comunidad} C=${CO} onOpen=${open}/>
+    ${hasM?h`<${SinMentoreo} als=${ALS}/>
+    <${Comunidad} C=${CO} onOpen=${open}/>
     <section className="g"><div className="row"><b>Tu círculo</b><button className="btn s" style=${{minHeight:38,padding:'0 14px'}} onClick=${invitar}>+ Mentor</button></div>
      <div className="cir">${MEN.map(x=>h`<div key=${x.id} className="bdg"><${Av} n=${x.nombre||'?'}/><span>${x.estado==='pendiente'?'Esperando…':x.nombre}</span>${x.token?h`<button onClick=${()=>share(x.token)}>Reenviar</button>`:null}<button aria-label="Quitar" onClick=${()=>quitar(x.id)}>✕</button></div>`)}</div></section>`:null}
     ${PM.map(x=>h`<div key=${'pm'+x.id} className="g"><div className="rw">🎁 Cumpliste “${x.titulo}”: tu mentor te debe ${x.recompensa}</div><button className="btn o" onClick=${()=>shareTxt('Cumplí “'+x.titulo+'” en Mentorias 😎 ¿Y mi premio? 🎁 '+x.recompensa)}>Recordárselo por WhatsApp</button></div>`)}
