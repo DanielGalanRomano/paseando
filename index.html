@@ -215,16 +215,12 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 3px 0 #BFE09B}
 .tl{height:8px;background:linear-gradient(90deg,#FFB020,#FF6B4A);border-radius:0 8px 8px 0}
 @keyframes burn{to{transform:scaleX(0)}}
 @keyframes drop{from{transform:translateY(-100%)}to{transform:none}}
-@media(max-height:620px){.ip p{display:none}}
 .ul{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;gap:8px}
 .ul .nm{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
 .pg{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pg .btn{flex:none;min-height:42px;padding:0 14px;font-size:15px}
 .pg span{font-size:13px;font-weight:700;color:var(--mut);text-align:center}
-/* Tab Juego */
-.seg{grid-template-columns:repeat(3,1fr)}
-.seg i{width:calc((100% - 8px)/3)}
-.seg button{font-size:15px}
+/* Juego */
 .op{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;text-align:left;background:#fff;border:2px solid #D8E8C2;border-radius:16px;box-shadow:0 3px 0 #D8E8C2;font:600 16px 'Fredoka','Open Sans',sans-serif;color:var(--ink);cursor:pointer;transition:transform .1s,box-shadow .1s}
 .op:active{transform:translateY(3px);box-shadow:none}
 .op.on{border-color:#7CD13A;background:#F1FBE3;box-shadow:0 3px 0 #B9E394}
@@ -233,6 +229,13 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 3px 0 #BFE09B}
 .rk .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk .md{width:28px;text-align:center;font-size:18px}
 .sc{font:700 56px 'Fredoka','Open Sans',sans-serif;text-align:center;color:var(--on)}
+/* Módulo juego arriba de todo */
+.jm{background:linear-gradient(135deg,#FFF4D6,#E3F5C6);border-color:#FFCF5C;box-shadow:0 5px 0 #F0B429}
+.jm:hover{box-shadow:0 5px 0 #F0B429}
+.jc{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--on)}
+.jn{background:#FF6B4A;color:#fff;border-radius:999px;padding:3px 11px;font:700 14px 'Fredoka','Open Sans',sans-serif;white-space:nowrap}
+.ip{height:auto;min-height:230px;padding-bottom:22px}
+.ip p b{color:var(--on)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -452,8 +455,11 @@ function Preview({onGoogle,onStart}){
  const ask=()=>sG(true),cap=e=>{if(e.target.closest('.sh,.pg'))return;e.preventDefault();e.stopPropagation();sI(false);sG(true)};
  return h`<div className="app" onClickCapture=${cap}>
   <header><button className="pts" onClick=${ask}>🔥 <b>0</b> · ⭐ <b>0</b></button><${Logo}/><button className="ib" aria-label="Menú" onClick=${ask}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
-  <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button><button onClick=${ask}>Juego 🎮</button></div>
+  <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button></div>
   <main style=${intro?{paddingTop:'max(16px,calc(30dvh - 98px))'}:null}>
+   <section className="g jm"><b style=${{fontSize:19}}>🎮 ¿Cuánto me conocés?</b>
+    <p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 10 preguntas, compartí el link y mirá cuántos amigos juegan.</p>
+    <button className="btn" onClick=${ask}>Crear mi juego</button></section>
    <${Comunidad} C=${C} onOpen=${ask}/>
    ${ej?h`<p className="mut">Ejemplos de cómo se ve la comunidad.</p>`:null}
    <${Onboard} pend=${[]} onInvite=${ask} onShare=${ask} onQuit=${ask} onComm=${ask}/>
@@ -464,7 +470,7 @@ function Preview({onGoogle,onStart}){
    <div className="ip" onClick=${e=>e.stopPropagation()}>
     <${Logo}/>
     <h1>Superá tus <span className="hl">metas</span> con un mentor.</h1>
-    <p>Alguien de confianza confirma que cumpliste y te alienta.</p>
+    <p>Sumate al juego y <b>sabé cuánto te conocen tus amigos</b>. Para una buena mentoría hace falta conocerte bien.</p>
     <span className="hint">Tocá en cualquier lado para empezar</span>
     <i className="tl"></i>
    </div></div>`:null}
@@ -515,10 +521,11 @@ function Res({r,a,dueno,onRank,onShare}){
   <button className="btn w" onClick=${onShare}>📤 Compartir mi resultado</button>`}
 
 function Juego({toast}){
- const[J,sJ]=useState(undefined),[R,sR]=useState([]),[sh,sS]=useState(null),[b,sB]=useState(false),[jt,sJt]=useState(JTOK),[inv,sInv]=useState(undefined);
- const load=async()=>{try{sJ((await q(sb.rpc('lj_mi_quiz')))||null);sR((await q(sb.rpc('lj_mis_retos')))||[])}catch(e){sJ(null)}};
+ const[J,sJ]=useState(undefined),[R,sR]=useState([]),[N,sN]=useState(0),[top,sTop]=useState([]),[sh,sS]=useState(null),[b,sB]=useState(false),[jt,sJt]=useState(JTOK),[inv,sInv]=useState(undefined);
+ const load=async()=>{try{const j=(await q(sb.rpc('lj_mi_quiz')))||null;sJ(j);sR((await q(sb.rpc('lj_mis_retos')))||[]);
+  if(j){const rk=(await q(sb.rpc('lj_ranking',{p_token:j.token})).catch(()=>[]))||[];sN(rk.length);sTop(rk.slice(0,4))}else{sN(0);sTop([])}}catch(e){sJ(null)}};
  const refInv=()=>{if(!jt)return;q(sb.rpc('lj_quiz',{p_token:jt})).then(x=>sInv(x||{})).catch(()=>sInv({}))};
- useEffect(()=>{load()},[]);
+ useEffect(()=>{load();const t=setInterval(()=>{if(!document.hidden)load()},30000);return()=>clearInterval(t)},[]);
  useEffect(()=>{refInv()},[jt]);
  const cerrarInv=()=>{history.replaceState(null,'',location.pathname);JTOK=null;sJt(null);sInv(undefined)};
  const link=()=>base()+'?j='+J.token;
@@ -534,23 +541,25 @@ function Juego({toast}){
    :inv.ya_jugue?h`<article className="g"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.dueno}/><b>Ya jugaste el juego de ${inv.dueno}: ${inv.puntaje}/10</b></div><div className="act"><button className="btn" onClick=${()=>sS({k:'rank',token:jt})}>🏆 Ranking</button><button className="btn s" onClick=${cerrarInv}>Cerrar</button></div></article>`
    :h`<article className="g pend"><div className="row" style=${{justifyContent:'flex-start',gap:10}}><${Av} n=${inv.dueno}/><b>${inv.dueno} te desafía 🎮</b></div><p>¿Cuánto conocés a ${inv.dueno}? Respondé 10 preguntas. Solo se puede jugar una vez.</p><div className="act"><button className="btn" onClick=${()=>sS({k:'play'})}>¡Jugar!</button><button className="btn s" onClick=${cerrarInv}>Ahora no</button></div></article>`):null}
 
-  <section className="g"><b style=${{fontSize:18}}>🎮 ¿Cuánto me conocés?</b>
+  <section className="g jm">
+   <div className="t"><b style=${{fontSize:19}}>🎮 ¿Cuánto me conocés?</b>${J?h`<span className="jn">👥 ${N} ${N===1?'jugó':'jugaron'}</span>`:null}</div>
    ${J===undefined?h`<div className="sk" style=${{height:60}}></div>`
-   :J?h`<p className="mut">Tu juego está listo. Mandá el link y mirá quién te conoce mejor.</p>
+   :J?h`<div className="jc">${top.length?h`<div className="stk">${top.map(x=>h`<${Av} key=${x.id} n=${x.nombre}/>`)}</div>`:null}
+      <span>${N===0?'Todavía nadie jugó. ¡Compartí el link!':N===1?'1 amigo ya jugó tu juego':N+' amigos ya jugaron tu juego'}</span></div>
      <button className="btn w" onClick=${compartir}>📤 Compartir mi juego</button>
-     <div className="act" style=${{border:0,paddingTop:0}}><button className="btn o" onClick=${()=>sS({k:'rank',token:J.token})}>🏆 Ranking</button><button className="btn s" onClick=${editar}>Editar</button></div>`
-   :h`<p className="mut">Respondé 10 preguntas sobre vos, compartí el link con tus amigos y mirá quién te conoce más.</p><button className="btn" onClick=${()=>sS({k:'edit'})}>Crear mi juego</button>`}
+     <div className="act" style=${{border:0,paddingTop:0}}><button className="btn o" onClick=${()=>sS({k:'rank',token:J.token})}>🏆 Ranking</button>${R.length?h`<button className="btn o" onClick=${()=>sS({k:'mios'})}>Respondí ${R.length}</button>`:null}<button className="btn s" onClick=${editar}>Editar</button></div>`
+   :h`<p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 10 preguntas, compartí el link y mirá quién te conoce más.</p>
+      <button className="btn" onClick=${()=>sS({k:'edit'})}>Crear mi juego</button>
+      ${R.length?h`<button className="btn o" onClick=${()=>sS({k:'mios'})}>Juegos que respondí (${R.length})</button>`:null}`}
   </section>
-
-  ${R.length?h`<section className="sec"><h3>Juegos que respondí <small>${R.length}</small></h3>
-   ${R.map(x=>h`<button key=${x.token} className="g ul" onClick=${()=>sS({k:'rank',token:x.token})}>
-    <div className="row" style=${{justifyContent:'flex-start',gap:10,flexWrap:'nowrap'}}><${Av} n=${x.dueno}/><span className="nm">${x.dueno}</span><span className="tag">${x.puntaje}/10</span></div>
-    <div className="sm">Puesto ${x.puesto} de ${x.total}</div></button>`)}</section>`:null}
 
   ${sh?h`<${Sheet} onClose=${()=>sS(null)}>${close=>
    sh.k==='edit'?h`<h2>Tu juego</h2><p className="mut">Respondé como vos. Tus amigos van a tener que adivinar.</p><${Quiz} init=${J&&J.respuestas} label="Guardar juego" busy=${b} onDone=${a=>guardar(a,close)}/>`
    :sh.k==='play'?h`<h2>Juego de ${dueno}</h2><${Quiz} nombre=${dueno} label="Terminar" busy=${b} onDone=${jugar}/>`
    :sh.k==='res'?h`<${Res} r=${sh.r} a=${sh.a} dueno=${dueno||'tu amigo'} onRank=${()=>sS({k:'rank',token:jt})} onShare=${()=>shareTxt('Saqué '+sh.r.puntaje+'/10 en el juego de '+(dueno||'mi amigo')+' en Mentorias 🎮 ¿Cuánto te conocen a vos? '+base())}/>`
+   :sh.k==='mios'?h`<h2>Juegos que respondí</h2>${R.map(x=>h`<button key=${x.token} className="g ul" onClick=${()=>sS({k:'rank',token:x.token})}>
+      <div className="row" style=${{justifyContent:'flex-start',gap:10,flexWrap:'nowrap'}}><${Av} n=${x.dueno}/><span className="nm">${x.dueno}</span><span className="tag">${x.puntaje}/10</span></div>
+      <div className="sm">Puesto ${x.puesto} de ${x.total}</div></button>`)}`
    :h`<${Rank} token=${sh.token} toast=${toast}/>`}<//>`:null}
  <//>`}
 
@@ -566,7 +575,7 @@ function InviteJ({onGoogle,onStart,onSkip}){
  </main></div>`}
 
 function App(){
- const[P,setP]=useState(null),[M,setM]=useState([]),[MEN,setMEN]=useState([]),[PU,setPU]=useState([]),[PE,setPE]=useState([]),[CO,setCO]=useState([]),[ALS,setALS]=useState([]),[PD,setPD]=useState([]),[PM,setPM]=useState([]),[ME,setME]=useState(null),[anon,setAnon]=useState(false),[tab,setTab]=useState(ITOK?'mentor':JTOK?'juego':'mine'),[sh,setSh]=useState(null),[tt,setTt]=useState(''),[gone,setGone]=useState({}),[ready,setReady]=useState(false),[err,setErr]=useState(''),[ik,setIk]=useState(ITOK),[ic,setIc]=useState(undefined),[dp,setDp]=useState(window.__dp||null),[boom,setBoom]=useState(0);
+ const[P,setP]=useState(null),[M,setM]=useState([]),[MEN,setMEN]=useState([]),[PU,setPU]=useState([]),[PE,setPE]=useState([]),[CO,setCO]=useState([]),[ALS,setALS]=useState([]),[PD,setPD]=useState([]),[PM,setPM]=useState([]),[ME,setME]=useState(null),[anon,setAnon]=useState(false),[tab,setTab]=useState(ITOK?'mentor':'mine'),[sh,setSh]=useState(null),[tt,setTt]=useState(''),[gone,setGone]=useState({}),[ready,setReady]=useState(false),[err,setErr]=useState(''),[ik,setIk]=useState(ITOK),[ic,setIc]=useState(undefined),[dp,setDp]=useState(window.__dp||null),[boom,setBoom]=useState(0);
  const now=useNow(15000),sent=useRef(new Set()),vis=useRef((+ls('vis')||0)+1);
  const toast=useCallback(m=>{setTt(m);clearTimeout(toast.t);toast.t=setTimeout(()=>setTt(''),3200)},[]);
  const refresh=useCallback(async()=>{try{await q(sb.rpc('lm_vencer'));const[p,m,men,pu,pe,co,al,pd,pm,av,sim,tot]=await Promise.all([q(sb.rpc('lm_init')),q(sb.from('lm_metas').select('*').in('estado',['activa','pendiente']).order('vence_at')),q(sb.rpc('lm_mis_mentores')),q(sb.rpc('lm_mis_pupilos')),q(sb.rpc('lm_pendientes')),q(sb.rpc('lm_comunidad')),q(sb.rpc('lm_mis_alientos')),q(sb.rpc('lm_premios_debidos')).catch(()=>[]),q(sb.rpc('lm_premios_mios')).catch(()=>[]),q(sb.rpc('lm_avatares')).catch(()=>[]),q(sb.rpc('lm_simulados')).catch(()=>[]),q(sb.rpc('lm_contador')).catch(()=>null)]);setP(p);setM(m||[]);setMEN(men||[]);setPU(pu||[]);setPE(pe||[]);window.__tot=tot||window.__tot;setCO([...(co||[]),...(Array.isArray(sim)?sim:[])]);setALS(al||[]);setPD(pd||[]);setPM(pm||[]);const am={};(av||[]).forEach(x=>{am[x.id]=x.avatar_path});Object.keys(AVM).forEach(k=>{delete AVM[k]});Object.assign(AVM,am);setME((av||[]).find(x=>x.id===p.id)||null)}catch(e){console.warn(e)}},[]);
@@ -617,13 +626,13 @@ function App(){
   <header><button className="pts" aria-label="Mi progreso" onClick=${()=>setSh({k:'logros'})}>🔥 <b>${P.racha}</b> · ⭐ <b key=${P.puntos}>${P.puntos}</b></button>
    <${Logo}/>
    <button className="ib" aria-label="Menú" onClick=${()=>setSh({k:'menu'})}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
-  <div className="seg"><i style=${{transform:tab==='mine'?'none':tab==='mentor'?'translateX(100%)':'translateX(200%)'}}></i>
+  <div className="seg"><i style=${{transform:tab==='mine'?'none':'translateX(100%)'}}></i>
    <button className=${tab==='mine'?'on':''} onClick=${()=>setTab('mine')}>Mis metas</button>
-   <button className=${tab==='mentor'?'on':''} onClick=${()=>setTab('mentor')}>Mentoreo${PE.length+PD.length?h`<em>${PE.length+PD.length}</em>`:null}</button>
-   <button className=${tab==='juego'?'on':''} onClick=${()=>setTab('juego')}>Juego 🎮</button></div>
+   <button className=${tab==='mentor'?'on':''} onClick=${()=>setTab('mentor')}>Mentoreo${PE.length+PD.length?h`<em>${PE.length+PD.length}</em>`:null}</button></div>
   <main key=${tab}>
+   <${Juego} toast=${toast}/>
    ${dp&&!STANDALONE&&(vis.current-1)%5===0?h`<div className="bn"><span style=${{fontSize:28}}>📲</span><p>Instalá Mentorias en tu celular para usarla como app y recibir avisos.</p><button className="btn" onClick=${install}>Instalar</button></div>`:null}
-   ${tab==='juego'?h`<${Juego} toast=${toast}/>`:tab==='mine'?(hasM?h`
+   ${tab==='mine'?(hasM?h`
     <${Comunidad} C=${CO} onOpen=${open}/>
     <section className="g"><div className="row"><b>Tu círculo</b><button className="btn s" style=${{minHeight:38,padding:'0 14px'}} onClick=${invitar}>+ Mentor</button></div>
      <div className="cir">${MEN.map(x=>h`<div key=${x.id} className="bdg"><${Av} n=${x.nombre||'?'}/><span>${x.estado==='pendiente'?'Esperando…':x.nombre}</span>${x.estado==='pendiente'?h`<button onClick=${()=>share(x.token)}>Reenviar</button>`:null}<button aria-label="Quitar" onClick=${()=>quitar(x.id)}>✕</button></div>`)}</div></section>
