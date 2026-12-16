@@ -216,6 +216,11 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 3px 0 #BFE09B}
 @keyframes burn{to{transform:scaleX(0)}}
 @keyframes drop{from{transform:translateY(-100%)}to{transform:none}}
 @media(max-height:620px){.ip p{display:none}}
+.ul{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;gap:8px}
+.ul .nm{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.pg{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pg .btn{flex:none;min-height:42px;padding:0 14px;font-size:15px}
+.pg span{font-size:13px;font-weight:700;color:var(--mut);text-align:center}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -362,6 +367,18 @@ const Comunidad=({C,onOpen})=>h`<section className="sec"><h3>Comunidad <small>�
   ${u.yo?h`<span className="tag">Vos${u.busca?' · buscás mentor':''}</span>`:u.soy_mentor?h`<span className="tag">Sos su mentor</span>`:u.busca&&u.mentores<5?h`<span className="tag">Busca mentor</span>`:u.mentores>=1?h`<span className="tag">🤝 Ya tiene mentor</span>`:null}</button>`})}</div>`
  :h`<p className="mut">Todavía no hay perfiles públicos. Activá el tuyo desde el menú y mostrá cómo venís.</p>`}</section>`;
 
+const Lista=({C,onOpen})=>{
+ const[pg,sPg]=useState(0),ref=useRef(null),N=8,tp=Math.max(1,Math.ceil(C.length/N)),p=Math.min(pg,tp-1),it=C.slice(p*N,p*N+N);
+ const go=n=>{sPg(n);setTimeout(()=>{if(ref.current)ref.current.scrollIntoView({behavior:'smooth',block:'start'})},30)};
+ if(!C.length)return null;
+ return h`<section className="sec" ref=${ref}><h3>Personas con metas <small>${C.length}</small></h3>
+  ${it.map(u=>{const mt=u.meta,{r,f}=mt?left(mt):{r:0,f:0};return h`<button key=${u.id} className="g ul" onClick=${()=>onOpen(u)}>
+   <div className="row" style=${{justifyContent:'flex-start',gap:10,flexWrap:'nowrap'}}><${Av} n=${u.nombre}/><span className="nm">${u.nombre}</span>${u.yo?h`<span className="tag">Vos</span>`:u.soy_mentor?h`<span className="tag">Sos su mentor</span>`:u.busca&&u.mentores<5?h`<span className="tag">Busca mentor</span>`:u.mentores>=1?h`<span className="tag">🤝 Ya tiene mentor</span>`:null}</div>
+   <div className="sm">${u.bio||'Sin descripción'}</div>
+   ${mt?h`<div className="t"><b style=${{fontSize:15}}>🎯 ${mt.titulo||'Meta privada 🔒'}</b><span className="tm" style=${{color:col(f),fontSize:15}}>${fmt(r)}</span></div><div className="bar"><i style=${{width:Math.max(4,f*100)+'%',background:col(f)}}></i></div>`:null}
+   <div className="sm">🔥 ${u.racha} · ✅ ${u.cumplidas} · 🎯 ${u.activas}</div></button>`})}
+  ${tp>1?h`<div className="pg"><button className="btn s" disabled=${p===0} onClick=${()=>go(p-1)}>‹ Anterior</button><span>Página ${p+1} de ${tp}</span><button className="btn s" disabled=${p>=tp-1} onClick=${()=>go(p+1)}>Siguiente ›</button></div>`:null}</section>`};
+
 function Perfil({u,close,toast,refresh}){
  const[L,sL]=useState(null),[b,sB]=useState(false);
  useEffect(()=>{if(u.sim){sL(u.meta?[u.meta]:[]);return}q(sb.rpc('lm_metas_de',{p_user:u.id})).then(sL).catch(()=>sL([]))},[u.id]);
@@ -419,7 +436,7 @@ function Preview({onGoogle,onStart}){
  useEffect(()=>{if(intro)return;const t=setTimeout(()=>sS(false),700);return()=>clearTimeout(t)},[intro]);
  useEffect(()=>{Promise.all([q(sb.rpc('lm_comunidad')).catch(()=>[]),q(sb.rpc('lm_simulados')).catch(()=>[]),q(sb.rpc('lm_contador')).catch(()=>null)]).then(([r,s,t])=>{if(t)window.__tot=t;const all=[...(Array.isArray(r)?r:[]),...(Array.isArray(s)?s:[])];if(all.length){sC(all);sEj(false)}})},[]);
  useEffect(()=>{const t=setTimeout(()=>sI(false),5000);return()=>clearTimeout(t)},[]);
- const ask=()=>sG(true),cap=e=>{if(e.target.closest('.sh'))return;e.preventDefault();e.stopPropagation();sI(false);sG(true)};
+ const ask=()=>sG(true),cap=e=>{if(e.target.closest('.sh,.pg'))return;e.preventDefault();e.stopPropagation();sI(false);sG(true)};
  return h`<div className="app" onClickCapture=${cap}>
   <header><button className="pts" onClick=${ask}>🔥 <b>0</b> · ⭐ <b>0</b></button><${Logo}/><button className="ib" aria-label="Menú" onClick=${ask}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
   <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button></div>
@@ -427,6 +444,7 @@ function Preview({onGoogle,onStart}){
    <${Comunidad} C=${C} onOpen=${ask}/>
    ${ej?h`<p className="mut">Ejemplos de cómo se ve la comunidad.</p>`:null}
    <${Onboard} pend=${[]} onInvite=${ask} onShare=${ask} onQuit=${ask} onComm=${ask}/>
+   <${Lista} C=${C} onOpen=${ask}/>
   </main>
   <button className="fab" aria-label="Nueva meta" onClick=${ask}>${svg('M12 5v14M5 12h14',30,'#10260A')}</button>
   ${show?h`<div className=${'intro'+(intro?'':' out')} onClick=${()=>sI(false)}>
@@ -504,7 +522,7 @@ function App(){
     ${PM.map(x=>h`<div key=${'pm'+x.id} className="g"><div className="rw">🎁 Cumpliste “${x.titulo}”: tu mentor te debe ${x.recompensa}</div><button className="btn o" onClick=${()=>shareTxt('Cumplí “'+x.titulo+'” en Mentorias 😎 ¿Y mi premio? 🎁 '+x.recompensa)}>Recordárselo por WhatsApp</button></div>`)}
     ${ALS.slice(0,3).map(a=>h`<div key=${a.id} className="al">💬 <b>${a.nombre}:</b> ${a.texto}</div>`)}
     ${M.length?M.map((m,i)=>h`<${Goal} key=${m.id} m=${m} i=${i} onOk=${()=>ok(m.id)} onFile=${onFile} onDel=${()=>del(m.id)}/>`):h`<div className="empty"><span className="big">🎯</span><b>Tu mentor ya aceptó</b><p className="mut">Tocá + y cargá tu primera meta. Elegí cómo se valida: solo vos, tu mentor o con foto.</p></div>`}`
-   :h`<${Onboard} pend=${pend} onInvite=${invitar} onShare=${share} onQuit=${quitar} onComm=${()=>setSh({k:'cfg',init:true})}/><${Comunidad} C=${CO} onOpen=${open}/>`)
+   :h`<${Onboard} pend=${pend} onInvite=${invitar} onShare=${share} onQuit=${quitar} onComm=${()=>setSh({k:'cfg',init:true})}/><${Lista} C=${CO} onOpen=${open}/><${Comunidad} C=${CO} onOpen=${open}/>`)
    :h`
     ${ik&&ic!==undefined?h`<${InviteC} inv=${ic} logged=${true} onAccept=${acceptC} onGoogle=${google} onSkip=${skip}/>`:null}
     ${PE.map(c=>h`<${Pend} key=${c.id} c=${c} onRes=${resolve}/>`)}
