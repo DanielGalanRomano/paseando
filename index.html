@@ -241,6 +241,12 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 3px 0 #BFE09B}
 .g.jm.dest .btn{animation:salta 1.2s ease-in-out infinite}
 @keyframes late{50%{transform:scale(1.025);box-shadow:0 5px 0 #E8641C,0 0 0 9px rgba(255,138,61,.35)}}
 @keyframes salta{50%{transform:scale(1.04)}}
+.podio{display:flex;justify-content:center;align-items:flex-end;gap:18px}
+.podio div{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;font-size:12px;font-weight:700;color:var(--on)}
+.podio span{width:52px;height:52px;border-radius:50%;border:2px dashed #C25A10;background:#fff;display:flex;align-items:center;justify-content:center;font:700 22px 'Fredoka','Open Sans',sans-serif}
+.podio .uno span{width:68px;height:68px;background:#FFD778;font-size:28px}
+.podio .ok span{border-style:solid;border-color:#4E9A1C}
+.podio small{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Cartel compacto */
 .ip{height:auto;min-height:calc(env(safe-area-inset-top,0px) + 115px);padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 18px;background:#2E6B0F}
 .ip h1{color:#fff}
@@ -479,6 +485,7 @@ function Preview({onGoogle,onStart}){
    <${Steps} done=${[false,false,false]} onGo=${ask}/>
    <section className="g jm dest"><b style=${{fontSize:19}}>🤝 Reclutar al mejor mentor</b>
     <p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 2 preguntas, compartí el link y mirá quién sabe acompañarte.</p>
+    <${Podio}/>
     <button className="btn" data-go="1" onClick=${crearJuego}>Empezar a reclutar</button></section>
    <${Comunidad} C=${C} onOpen=${ask}/>
    ${ej?h`<p className="mut">Ejemplos de cómo se ve la comunidad.</p>`:null}
@@ -524,6 +531,8 @@ function Res({r,a,dueno,onRank,onShare}){
   <button className="btn" onClick=${onRank}>🏆 Ver ranking</button>
   <button className="btn w" onClick=${onShare}>📤 Compartir mi resultado</button>`}
 
+const Podio=({top=[]})=>h`<div className="podio">${[[1,'2º'],[0,'Tu mentor'],[2,'3º']].map(([k,t])=>{const x=top[k];return h`<div key=${k} className=${(k===0?'uno':'')+(x?' ok':'')}><span>${x?ini(x.nombre):'?'}</span><small>${x?x.nombre:t}</small></div>`})}</div>`;
+
 function Juego({toast,goals,mentor,onStep}){
  const[J,sJ]=useState(undefined),[R,sR]=useState([]),[N,sN]=useState(0),[top,sTop]=useState([]),[sh,sS]=useState(null),[b,sB]=useState(false),[jt,sJt]=useState(JTOK),[inv,sInv]=useState(undefined);
  const load=async()=>{try{const j=(await q(sb.rpc('lj_mi_quiz')))||null;sJ(j);sR((await q(sb.rpc('lj_mis_retos')))||[]);
@@ -550,11 +559,11 @@ function Juego({toast,goals,mentor,onStep}){
   <section className=${'g jm'+(J===null?' dest':'')}>
    <div className="t"><b style=${{fontSize:19}}>🤝 Reclutar al mejor mentor</b>${J?h`<span className="jn">👥 ${N} ${N===1?'respondió':'respondieron'}</span>`:null}</div>
    ${J===undefined?h`<div className="sk" style=${{height:60}}></div>`
-   :J?h`<div className="jc">${top.length?h`<div className="stk">${top.map(x=>h`<${Av} key=${x.id} n=${x.nombre}/>`)}</div>`:null}
-      <span>${N===0?'Todavía nadie jugó. ¡Compartí el link!':N===1?'1 amigo ya respondió':N+' amigos ya respondieron'}</span></div>
+   :J?h`<${Podio} top=${top}/><div className="jc"><span>${N===0?'Todavía nadie jugó. ¡Compartí el link!':N===1?'1 amigo ya respondió':N+' amigos ya respondieron'}</span></div>
      <button className="btn w" onClick=${compartir}>📤 Compartir mi desafío</button>
      <div className="act" style=${{border:0,paddingTop:0}}><button className="btn o" onClick=${()=>sS({k:'rank',token:J.token})}>🏆 Ranking</button>${R.length?h`<button className="btn o" onClick=${()=>sS({k:'mios'})}>Respondí ${R.length}</button>`:null}<button className="btn s" onClick=${editar}>Editar</button></div>`
    :h`<p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 2 preguntas, compartí el link y mirá quién sabe acompañarte.</p>
+      <${Podio}/>
       <button className="btn" onClick=${()=>sS({k:'edit'})}>Empezar a reclutar</button>
       ${R.length?h`<button className="btn o" onClick=${()=>sS({k:'mios'})}>Desafíos que respondí (${R.length})</button>`:null}`}
   </section>
