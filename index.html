@@ -476,7 +476,7 @@ function Preview({onGoogle,onStart}){
   <button className="fab" aria-label="Nueva meta" onClick=${ask}>${svg('M12 5v14M5 12h14',30,'#fff')}</button>
   ${show?h`<div className=${'intro'+(intro?'':' out')} onClick=${()=>sI(false)}>
    <div className="ip" onClick=${e=>e.stopPropagation()}>
-    <h1 style="color: black">Armá tu juego a ver cuánto te conoce tu futuro mentor</h1>
+    <h1 style="color: #fff;">Armá tu juego a ver cuánto te conoce tu futuro mentor</h1>
     <i className="tl"></i>
    </div></div>`:null}
   ${gate?h`<${Sheet} onClose=${()=>sG(false)}>${()=>h`<${Gate} onGoogle=${onGoogle} onStart=${onStart}/>`}<//>`:null}
