@@ -486,7 +486,7 @@ function Preview({onGoogle,onStart}){
  const crearJuego=async()=>{window.__autoj=true;try{await onStart('')}catch(e){window.__autoj=false;ask()}};
  return h`<div className="app" onClickCapture=${cap}>
   <header><button className="pts" onClick=${ask}>🔥 <b>0</b> · ⭐ <b>0</b></button><${Logo}/><button className="ib" aria-label="Menú" onClick=${ask}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
-  <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button></div>
+  
   <main>
    <${Steps} done=${[false,false,false]} onGo=${ask}/>
    <section className="g jm dest"><b style=${{fontSize:19}}>🤝 Reclutar al mejor mentor</b>
