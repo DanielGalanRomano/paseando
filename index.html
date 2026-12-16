@@ -241,6 +241,9 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 3px 0 #BFE09B}
 .g.jm.dest .btn{animation:salta 1.2s ease-in-out infinite}
 @keyframes late{50%{transform:scale(1.025);box-shadow:0 5px 0 #E8641C,0 0 0 9px rgba(255,138,61,.35)}}
 @keyframes salta{50%{transform:scale(1.04)}}
+/* Cartel compacto */
+.ip{height:auto;min-height:calc(env(safe-area-inset-top,0px) + 115px);padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 18px;background:#2E6B0F}
+.ip h1{color:#fff}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -461,7 +464,7 @@ function Preview({onGoogle,onStart}){
  return h`<div className="app" onClickCapture=${cap}>
   <header><button className="pts" onClick=${ask}>🔥 <b>0</b> · ⭐ <b>0</b></button><${Logo}/><button className="ib" aria-label="Menú" onClick=${ask}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
   <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button></div>
-  <main style=${intro?{paddingTop:'max(16px,calc(30dvh - 98px))'}:null}>
+  <main>
    <section className=${'g jm'+(intro?'':' dest')}><b style=${{fontSize:19}}>🎮 ¿Cuánto me conocés?</b>
     <p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 10 preguntas, compartí el link y mirá cuántos amigos juegan.</p>
     <button className="btn" onClick=${ask}>Crear mi juego</button></section>
