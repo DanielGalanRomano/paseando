@@ -333,7 +333,7 @@ const CHIPS=[
  ['#E3F2CC','Mejorar una habilidad','M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3']
 ];
 function Login({onGoogle,onStart}){const[n,sN]=useState(''),[b,sB]=useState(false),[e,sE]=useState('');
- const go=async()=>{if(n.trim().length<2){sE('Escribí tu nombre');return}sB(true);sE('');try{await onStart(n.trim())}catch(x){sE('No pudimos entrar. Probá de nuevo');sB(false)}};
+ const go=async()=>{sB(true);sE('');try{await onStart(n.trim())}catch(x){sE('No pudimos entrar. Probá de nuevo');sB(false)}};
  return h`<div className="lg">
  <div className="hero"><img src="login-hero.jpg" alt="Dos personas celebrando una meta cumplida" width="1052" height="598"/>
   <svg className="wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C90 4 200 6 400 22V60H0Z" fill="#C5EA7B"/><path d="M0 40C110 18 240 34 400 34V60H0Z" fill="#fff"/></svg></div>
@@ -341,7 +341,7 @@ function Login({onGoogle,onStart}){const[n,sN]=useState(''),[b,sB]=useState(fals
   <h1>Superá tus <span className="hl">metas</span> con un mentor.</h1>
   <p>Agregá metas desde tomar remedios, superar miedos, mudarte o mejorar una habilidad.<b>Pero no vas a estar solo.</b></p>
   <div className="chips">${CHIPS.map(c=>h`<div key=${c[1]} className="chip" style=${{background:c[0]}}>${svg(c[2],24,'#10260A')}<span>${c[1]}</span></div>`)}</div>
-  <input style=${{maxWidth:380}} value=${n} onInput=${ev=>sN(ev.target.value)} onKeyDown=${ev=>{if(ev.key==='Enter')go()}} maxLength="40" placeholder="¿Cómo te llamás?" autoComplete="given-name" aria-label="Tu nombre"/>
+  <input style=${{maxWidth:380}} value=${n} onInput=${ev=>sN(ev.target.value)} onKeyDown=${ev=>{if(ev.key==='Enter')go()}} maxLength="40" placeholder="Tu nombre (opcional)" autoComplete="given-name" aria-label="Tu nombre"/>
   ${e?h`<div className="sm" style=${{color:'#C13515'}}>${e}</div>`:null}
   <button className="btn" style=${{flex:'none',width:'100%',maxWidth:380}} disabled=${b} onClick=${go}>Empezar</button>
   <button className="gb" style=${{height:44,fontSize:14}} onClick=${onGoogle}>${GIc}Ya tengo cuenta: ingresar con Google</button></div></div>`}
@@ -459,10 +459,10 @@ const demo=()=>{const n=Date.now(),H=36e5,m=(t,a,b)=>({titulo:t,inicio_at:new Da
  {id:'d4',nombre:'Tomás',bio:'Perderle el miedo a hablar en público',racha:3,cumplidas:7,activas:1,busca:true,mentores:0,meta:m('Grabar un video presentándome',5,40)}]};
 
 function Gate({onGoogle,onStart}){const[n,sN]=useState(''),[b,sB]=useState(false),[e,sE]=useState('');
- const go=async()=>{if(n.trim().length<2){sE('Escribí tu nombre');return}sB(true);sE('');try{await onStart(n.trim())}catch(x){sE('No pudimos entrar. Probá de nuevo');sB(false)}};
+ const go=async()=>{sB(true);sE('');try{await onStart(n.trim())}catch(x){sE('No pudimos entrar. Probá de nuevo');sB(false)}};
  return h`<h2>¿Cómo te llamás?</h2>
-  <p className="mut">Para seguir solo necesitamos un nombre. Sin mail ni contraseña.</p>
-  <input value=${n} onInput=${ev=>sN(ev.target.value)} onKeyDown=${ev=>{if(ev.key==='Enter')go()}} maxLength="40" placeholder="Tu nombre" autoComplete="given-name" aria-label="Tu nombre"/>
+  <p className="mut">Podés dejarlo vacío y cambiarlo después desde tu perfil. Sin mail ni contraseña.</p>
+  <input value=${n} onInput=${ev=>sN(ev.target.value)} onKeyDown=${ev=>{if(ev.key==='Enter')go()}} maxLength="40" placeholder="Tu nombre (opcional)" autoComplete="given-name" aria-label="Tu nombre"/>
   ${e?h`<div className="sm" style=${{color:'#C13515'}}>${e}</div>`:null}
   <button className="btn" disabled=${b} onClick=${go}>Empezar</button>
   <button className="gb" style=${{height:48,fontSize:15,maxWidth:'none'}} onClick=${onGoogle}>${GIc}Ya tengo cuenta: ingresar con Google</button>`}
@@ -470,7 +470,8 @@ function Gate({onGoogle,onStart}){const[n,sN]=useState(''),[b,sB]=useState(false
 function Preview({onGoogle,onStart}){
  const[C,sC]=useState(demo),[ej,sEj]=useState(true),[gate,sG]=useState(false);
  useEffect(()=>{Promise.all([q(sb.rpc('lm_comunidad')).catch(()=>[]),q(sb.rpc('lm_simulados')).catch(()=>[]),q(sb.rpc('lm_contador')).catch(()=>null)]).then(([r,s,t])=>{if(t)window.__tot=t;const all=[...(Array.isArray(r)?r:[]),...(Array.isArray(s)?s:[])];if(all.length){sC(all);sEj(false)}})},[]);
- const ask=()=>sG(true),cap=e=>{if(e.target.closest('.sh,.pg'))return;e.preventDefault();e.stopPropagation();sG(true)};
+ const ask=()=>sG(true),cap=e=>{if(e.target.closest('.sh,.pg,[data-go]'))return;e.preventDefault();e.stopPropagation();sG(true)};
+ const crearJuego=async()=>{window.__autoj=true;try{await onStart('')}catch(e){window.__autoj=false;ask()}};
  return h`<div className="app" onClickCapture=${cap}>
   <header><button className="pts" onClick=${ask}>🔥 <b>0</b> · ⭐ <b>0</b></button><${Logo}/><button className="ib" aria-label="Menú" onClick=${ask}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
   <div className="seg"><i></i><button className="on">Mis metas</button><button onClick=${ask}>Mentoreo</button></div>
@@ -478,7 +479,7 @@ function Preview({onGoogle,onStart}){
    <${Steps} done=${[false,false,false]} onGo=${ask}/>
    <section className="g jm dest"><b style=${{fontSize:19}}>🎮 ¿Cuánto me conocés?</b>
     <p className="mut" style=${{color:'#3a3a3a'}}>Para una buena mentoría hace falta que te conozcan bien. Respondé 10 preguntas, compartí el link y mirá cuántos amigos juegan.</p>
-    <button className="btn" onClick=${ask}>Crear mi juego</button></section>
+    <button className="btn" data-go="1" onClick=${crearJuego}>Crear mi juego</button></section>
    <${Comunidad} C=${C} onOpen=${ask}/>
    ${ej?h`<p className="mut">Ejemplos de cómo se ve la comunidad.</p>`:null}
    <${Onboard} pend=${[]} onInvite=${ask} onShare=${ask} onQuit=${ask} onComm=${ask}/>
@@ -538,6 +539,7 @@ function Juego({toast,goals,mentor,onStep}){
  const refInv=()=>{if(!jt)return;q(sb.rpc('lj_quiz',{p_token:jt})).then(x=>sInv(x||{})).catch(()=>sInv({}))};
  useEffect(()=>{load();const t=setInterval(()=>{if(!document.hidden)load()},30000);return()=>clearInterval(t)},[]);
  useEffect(()=>{refInv()},[jt]);
+ useEffect(()=>{if(J===null&&window.__autoj){window.__autoj=false;sS({k:'edit'})}},[J]);
  const cerrarInv=()=>{history.replaceState(null,'',location.pathname);JTOK=null;sJt(null);sInv(undefined)};
  const link=()=>base()+'?j='+J.token;
  const compartir=()=>shareTxt('🎮 ¿Cuánto me conocés? Respondé 10 preguntas sobre mí en Mentorias y fijate en qué puesto quedás: '+link());
@@ -609,7 +611,7 @@ function App(){
  useEffect(()=>{if(!P)return;const u=BADGES.filter(b=>b.ok(P)),seen=JSON.parse(ls('bd')||'null'),ids=u.map(b=>b.id);
   if(seen===null){ls('bd',JSON.stringify(ids));return}const nw=u.filter(b=>!seen.includes(b.id));if(nw.length){ls('bd',JSON.stringify(ids));setBoom(k=>k+1);hito(nw)}},[P&&P.cumplidas,P&&P.mejor_racha,P&&P.confirmadas_dadas]);
  const install=async()=>{dp.prompt();await dp.userChoice;window.__dp=null;setDp(null)};
- const start=async nombre=>{const r=await sb.auth.signInAnonymously({options:{data:{full_name:nombre,name:nombre}}});if(r.error)throw r.error;await q(sb.rpc('lm_init'));await q(sb.rpc('lm_perfil_set',{p_nombre:nombre,p_edad:null,p_avatar:null}));setAnon(true);if(ITOK)setIc(await q(sb.rpc('lm_invitacion',{p_token:ITOK}))||{});setP(await q(sb.rpc('lm_init')));await refresh()};
+ const start=async nombre=>{nombre=(nombre||'').trim()||'Anónimo';const r=await sb.auth.signInAnonymously({options:{data:{full_name:nombre,name:nombre}}});if(r.error)throw r.error;await q(sb.rpc('lm_init'));await q(sb.rpc('lm_perfil_set',{p_nombre:nombre,p_edad:null,p_avatar:null}));setAnon(true);if(ITOK)setIc(await q(sb.rpc('lm_invitacion',{p_token:ITOK}))||{});setP(await q(sb.rpc('lm_init')));await refresh()};
  const vincular=async()=>{try{const r=await sb.auth.linkIdentity({provider:'google',options:{redirectTo:location.href}});if(r.error)throw r.error}catch(e){toast('No se pudo vincular con Google. Probá de nuevo')}};
  const google=async()=>{try{const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});if(r.error)throw r.error}catch(e){toast(errMsg(e))}};
  useEffect(()=>{if(ready&&AUTHERR){toast('No se pudo entrar con Google. Probá de nuevo');AUTHERR=null}},[ready]);
