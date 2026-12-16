@@ -623,9 +623,13 @@ function App(){
   if(navigator.share){try{await navigator.share({text:tx});return}catch(e){if(e.name==='AbortError')return}}location.href=wa(tx)};
  const azar=async()=>{try{const n=await q(sb.rpc('lm_pedir_azar'));await refresh();toast('Le pedimos a '+n+' que sea tu mentor 🤝')}catch(e){toast(errMsg(e))}};
  const responder=async(id,okk)=>{try{await q(sb.rpc('lm_responder',{p_id:id,p_ok:okk}));await refresh();toast(okk?'¡Ya sos su mentor! 🎉':'Pedido rechazado')}catch(e){toast(errMsg(e));if(anon&&String(e.message).includes('requiere_google'))vincular()}};
+ const [noSM,setNoSM]=useState(Date.now()-(+ls('nsm')||0)<6048e5);
+ const activarSM=async()=>{try{await q(sb.rpc('lm_quiero_mentor',{p_si:true}));await refresh();toast('¡Ya sos mentor de Mentorias! 🤝 Los pedidos aparecen en Mentoreo')}catch(e){toast(errMsg(e))}};
+ const serMentor=()=>{if(!anon)return activarSM();ls('qm','1');vincular()};
+ useEffect(()=>{if(P&&!anon&&ls('qm')){ls('qm',null);activarSM()}},[!!P,anon]);
  const invitar=async()=>{try{const tk=await q(sb.rpc('lm_invitar'));await refresh();await share(tk)}catch(e){toast(errMsg(e))}};
  const quitar=async id=>{if(!confirm('¿Quitar a este mentor o invitación?'))return;try{await q(sb.rpc('lm_quitar',{p_id:id}));await refresh()}catch(e){toast(errMsg(e))}};
- const acceptC=async()=>{try{const r=await q(sb.rpc('lm_aceptar',{p_token:ik}));history.replaceState(null,'',location.pathname);ITOK=null;setIk(null);setIc(undefined);setTab('mentor');await refresh();toast('¡Listo! Ya sos mentor de '+(r&&r.pupilo||'tu pupilo'))}catch(e){toast(errMsg(e))}};
+ const acceptC=async()=>{try{const r=await q(sb.rpc('lm_aceptar',{p_token:ik}));history.replaceState(null,'',location.pathname);ITOK=null;setIk(null);setIc(undefined);setTab('mentor');await refresh();toast('¡Listo! Ya sos mentor de '+(r&&r.pupilo||'tu pupilo'))}catch(e){if(String(e.message).includes('requiere_google'))return vincular();toast(errMsg(e))}};
  const skip=()=>{history.replaceState(null,'',location.pathname);ITOK=null;setIk(null);setIc(undefined);setTab('mine')};
  const cumplir=async(id,foto)=>{const r=await q(sb.rpc('lm_cumplir',{p_id:id,p_foto:foto||null}));try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}setGone(g=>({...g,[id]:1}));setBoom(k=>k+1);toast(r&&r.estado==='pendiente'?'¡Listo! Tu mentor lo confirma y ahí sumás puntos ✅':'¡Bien! +10 puntos 🎉');await refresh();setGone({})};
  const ok=async id=>{try{await cumplir(id)}catch(e){toast(errMsg(e))}};
@@ -651,6 +655,7 @@ function App(){
    <button className=${tab==='mentor'?'on':''} onClick=${()=>setTab('mentor')}>Mentoreo${PE.length+PD.length+SO.length?h`<em>${PE.length+PD.length+SO.length}</em>`:null}</button></div>
   <main key=${tab}>
    <${Juego} links=${tab==='mine'&&!hasM?h`<${Onboard} pend=${pend} onInvite=${invitar} onShare=${share} onQuit=${quitar} onComm=${azar}/>`:null} toast=${toast} goals=${M.length>0||P.cumplidas>0} mentor=${hasM} onStep=${k=>{setTab('mine');if(k===1)setSh({k:'new'});else if(!hasM)invitar()}}/>
+   ${vis.current>1&&!P.quiere_mentor&&!noSM&&!ik?h`<div className="g"><b>¿Querés ser mentor en Mentorias? 🤝</b><p className="mut">Alguien de la comunidad puede pedirte que lo acompañes. Vos decidís si aceptás.${anon?' Te pedimos entrar con Google.':''}</p><div className="act"><button className="btn" onClick=${serMentor}>Quiero ser mentor</button><button className="btn s" onClick=${()=>{ls('nsm',String(Date.now()));setNoSM(true)}}>Ahora no</button></div></div>`:null}
    ${dp&&!STANDALONE&&(vis.current-1)%5===0?h`<div className="bn"><span style=${{fontSize:28}}>📲</span><p>Instalá Mentorias en tu celular para usarla como app y recibir avisos.</p><button className="btn" onClick=${install}>Instalar</button></div>`:null}
    ${tab==='mine'?h`
     ${hasM?h`<${Comunidad} C=${CO} onOpen=${open}/>
