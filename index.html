@@ -666,9 +666,7 @@ function App(){
    <${Logo}/>
    <button className="ib" aria-label="Menú" onClick=${()=>setSh({k:'menu'})}>${svg('M4 7h16M4 12h16M4 17h16')}</button></header>
   <${Contador} act=${act} als=${ALS} alta=${P.created_at} onSumar=${invitar}/>
-  <div className="seg"><i style=${{transform:tab==='mine'?'none':'translateX(100%)'}}></i>
-   <button className=${tab==='mine'?'on':''} onClick=${()=>setTab('mine')}>Mis metas</button>
-   <button className=${tab==='mentor'?'on':''} onClick=${()=>setTab('mentor')}>Mentoreo${PE.length+PD.length+SO.length?h`<em>${PE.length+PD.length+SO.length}</em>`:null}</button></div>
+ 
   <main key=${tab}>
    <${Juego} links=${tab==='mine'&&!hasM?h`<${Onboard} pend=${pend} onInvite=${invitar} onShare=${share} onQuit=${quitar} onComm=${azar}/>`:null} toast=${toast} goals=${M.length>0||P.cumplidas>0} mentor=${hasM} onStep=${k=>{setTab('mine');if(k===1)setSh({k:'new'});else if(!hasM)invitar()}}/>
    ${vis.current>1&&!P.quiere_mentor&&!noSM&&!ik?h`<div className="g"><b>¿Querés ser mentor en Mentorias? 🤝</b><p className="mut">Alguien de la comunidad puede pedirte que lo acompañes. Vos decidís si aceptás.${anon?' Te pedimos entrar con Google.':''}</p><div className="act"><button className="btn" onClick=${serMentor}>Quiero ser mentor</button><button className="btn s" onClick=${()=>{ls('nsm',String(Date.now()));setNoSM(true)}}>Ahora no</button></div></div>`:null}
