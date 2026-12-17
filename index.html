@@ -271,7 +271,8 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 3px 0 #BFE09B}
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>.mapa{height:280px;border-radius:16px;z-index:0}.ops{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ops button{padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:#fff}.ops [aria-pressed=true]{background:var(--c);border-color:var(--c2)}.ops :disabled{opacity:.35}.pasos{display:flex;gap:4px}.pasos button{flex:1;border:0;background:none;font-size:12px;color:var(--mut)}.pasos b{display:block;margin:auto;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--line2)}.pasos .now b,.pasos .ok b{background:var(--c);color:var(--on)}.app>main{overflow-y:auto;flex:1;padding:12px 16px 40px;display:flex;flex-direction:column;gap:12px}.app>main>*{flex:none}.rk{width:100%;font-size:13px;border-collapse:collapse}.rk td,.rk th{padding:6px 2px;text-align:right}.rk :first-child{text-align:left}.rk .yo{background:#E3F5C6;font-weight:700}</style>
+<style>.mapa{height:280px;border-radius:16px;z-index:0}.ops{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ops button{padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:#fff}.ops [aria-pressed=true]{background:var(--c);border-color:var(--c2)}.ops :disabled{opacity:.35}.pasos{display:flex;gap:4px}.pasos button{flex:1;border:0;background:none;font-size:12px;color:var(--mut)}.pasos b{display:block;margin:auto;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--line2)}.pasos .now b,.pasos .ok b{background:var(--c);color:var(--on)}.app>main{overflow-y:auto;flex:1;padding:12px 16px 40px;display:flex;flex-direction:column;gap:12px}.app>main>*{flex:none}.rk{width:100%;font-size:13px;border-collapse:collapse}.rk td,.rk th{padding:6px 2px;text-align:right}.rk :first-child{text-align:left}.rk .yo{background:#E3F5C6;font-weight:700}.g:hover,.g:active{transform:none}.g h2{margin:0;font-size:20px}.g p{margin:0}.ib.entrar{width:auto;padding:0 12px;font-weight:700;grid-column:3}header .pts{grid-column:1}.intro img{width:100%;height:150px;object-fit:cover;border-radius:14px}.stepper .st:disabled{cursor:default}.ops button{font:600 14px "Open Sans",sans-serif;border-width:2px}.mapa{flex:none}.fila{display:grid;grid-template-columns:28px minmax(0,1fr) 44px 50px 68px;gap:4px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line2);font-size:13px;font-variant-numeric:tabular-nums}.fila span:nth-child(n+3){text-align:center}.fila span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fila.cab{font-size:11px;font-weight:700;color:var(--mut)}.fila.yo{background:#E3F5C6;border-radius:10px;font-weight:700}</style>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="root"></div>
@@ -312,15 +313,16 @@ function Mapa({zona,onZona,ops,sel,onSel}){
  useEffect(()=>{capa.current.clearLayers();if(zona)L.circle(zona,{radius:3000,color:'#3F7A14'}).addTo(capa.current);
   ops.forEach(o=>L.circleMarker([o.lat,o.lng],{radius:o.id===sel?13:8,color:'#10260A',fillColor:'#8FCE58',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(o.lugar+' · '+o.match+'%').on('click',()=>onSel(o.id)).addTo(capa.current))},[zona,ops,sel]);
  return h`<div ref=${el} className="mapa"></div>`}
-function Filtros({yo,onListo,toast}){
- const[p,sP]=useState(0),[f,sF]=useState({}),[edad,sE]=useState(yo.edad||''),[tel,sT]=useState(yo.tel||''),[ok,sOk]=useState(false),[zona,sZ]=useState(null),[ops,sO]=useState([]),[sel,sS]=useState(null),[b,sB]=useState(false);
+function Filtros({yo,onListo,toast,onLogin}){
+ let d={};try{d=JSON.parse(localStorage.getItem('pa_borrador'))||{}}catch(e){}
+ const[p,sP]=useState(d.p||0),[f,sF]=useState(d.f||{}),[edad,sE]=useState(d.edad||(yo&&yo.edad)||''),[tel,sT]=useState(''),[ok,sOk]=useState(!!d.ok),[zona,sZ]=useState(d.zona||null),[ops,sO]=useState([]),[sel,sS]=useState(null),[b,sB]=useState(false);
  const set=(k,v)=>sF(x=>({...x,[k]:v,...(k==='tipo'&&v==='pareja'?{cupo:2}:{})}));
  const listo1=Object.keys(Q).every(k=>f[k]),num=tel.replace(/\D/g,''),listo2=+edad>=18&&ok;
  const args={p_tipo:f.tipo,p_tema:f.tema,p_dur:f.dur,p_cupo:f.cupo,p_lat:zona&&zona[0],p_lng:zona&&zona[1]};
  useEffect(()=>{if(p===2)q(sb.rpc('pa_opciones',args)).then(x=>{sO(x||[]);sS(null)}).catch(()=>toast('No pudimos cargar el mapa de caminatas'))},[p,zona]);
- const pedir=async()=>{sB(true);try{const r=await q(sb.rpc('pa_pedir',{...args,p_edad:+edad,p_tel:num,p_elegida:sel}));onListo(r)}catch(e){toast('No se pudo enviar. Probá de nuevo')}sB(false)};
+ const pedir=async()=>{if(!yo){try{localStorage.setItem('pa_borrador',JSON.stringify({p,f,edad,ok,zona}))}catch(e){}return onLogin()}sB(true);try{const r=await q(sb.rpc('pa_pedir',{...args,p_edad:+edad,p_tel:num,p_elegida:sel}));try{localStorage.removeItem('pa_borrador')}catch(e){}onListo(r)}catch(e){toast('No se pudo enviar. Probá de nuevo')}sB(false)};
  return h`<section className="g">
-  <nav className="pasos">${['Mis filtros','Tu edad','Elegí en el mapa'].map((s,i)=>h`<button key=${i} className=${i===p?'now':i<p?'ok':''} disabled=${i>p} onClick=${()=>sP(i)}><b>${i<p?'✓':i+1}</b>${s}</button>`)}</nav>
+  <nav className="stepper" aria-label="Pasos">${['Mis filtros','Tu edad','Elegí en el mapa'].map((t,i)=>h`<button key=${i} className=${'st'+(i<p?' ok':i===p?' now':'')} disabled=${i>p} onClick=${()=>sP(i)}><span className="n">${i<p?'✓':i+1}</span><span className="l">${t}</span></button>`)}</nav>
   ${p===0?h`${Object.entries(Q).map(([k,[t,o]])=>h`<div key=${k}><b>${t}</b><div className="ops">${o.map(([v,n])=>h`<button key=${v} aria-pressed=${f[k]===v} disabled=${k==='cupo'&&f.tipo==='pareja'&&v!==2} onClick=${()=>set(k,v)}>${n}</button>`)}</div></div>`)}
    <button className="btn" disabled=${!listo1} onClick=${()=>sP(1)}>Seguir</button>`
   :p===1?h`<input type="number" min="18" max="99" placeholder="Tu edad (18 o más)" value=${edad} onInput=${e=>sE(e.target.value)}/>
@@ -329,27 +331,29 @@ function Filtros({yo,onListo,toast}){
   :h`<p className="sm">Tocá el mapa para marcar tu zona y elegí un punto.</p>
    <${Mapa} zona=${zona} onZona=${sZ} ops=${ops} sel=${sel} onSel=${sS}/>
    ${ops.filter(o=>o.id===sel).map(o=>h`<div key=${o.id} className="al"><b>${o.lugar}: ${o.match}% de match</b><br/>${nom('tipo',o.tipo)}, ${nom('tema',o.tema)}, ${nom('dur',o.dur)}<br/>${cuandoTx(o.cuando)}</div>`)}
-   <button className="btn" disabled=${b||!zona} onClick=${pedir}>Pedir caminata</button>`}
+   <button className="btn" disabled=${b||!zona} onClick=${pedir}>${yo?'Pedir caminata':'Ingresar con Google y pedir'}</button>`}
  </section>`}
+const Ranking=({r=[]})=>h`<section className="g"><h2>🏆 Ranking</h2>
+ <div className="podio">${[1,0,2].map(i=>r[i]&&h`<div key=${i} className=${'ok'+(i===0?' uno':'')}><span>${r[i].nombre[0]}</span><small>${r[i].nombre}</small></div>`)}</div>
+ <div className="fila cab"><span>#</span><span>Nombre</span><span>Racha</span><span>Puntos</span><span>Cumplidas</span></div>
+ ${r.map(x=>h`<div key=${x.puesto} className=${'fila'+(x.soy_yo?' yo':'')}><span>${x.puesto}</span><span>${x.nombre}</span><span>${x.racha}</span><span>${x.puntos}</span><span>${x.cumplidas}</span></div>`)}</section>`;
 function App(){
- const[D,sD]=useState(null),[ready,sR]=useState(false),[tt,sTt]=useState('');
+ const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState('');
  const toast=m=>{sTt(m);setTimeout(()=>sTt(''),3500)};
  const load=async()=>sD(await q(sb.rpc('pa_inicio')));
  const google=async()=>{const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)toast('No se pudo entrar con Google')};
- useEffect(()=>{(async()=>{try{const{data:{session}}=await sb.auth.getSession();if(session&&!session.user.is_anonymous)await load()}catch(e){toast('No pudimos conectarnos. Recargá la página')}sR(true)})()},[]);
- const aviso=tt?h`<div className="tt" role="status">${tt}</div>`:null;
+ useEffect(()=>{(async()=>{try{const{data:{session}}=await sb.auth.getSession();if(session&&!session.user.is_anonymous)await load();else sPub((await q(sb.rpc('pa_publico')))||[])}catch(e){toast('No pudimos conectarnos. Recargá la página')}sR(true)})()},[]);
  if(!ready)return h`<div className="app"><main><div className="sk"></div></main></div>`;
- if(!D)return h`<div className="lg"><div className="hero"><img src="login-hero.jpg" alt="Dos personas sonriendo"/></div><div className="lb"><${Logo} big=${true}/><h1>Salí a caminar <span className="hl">acompañado</span>.</h1><p>Elegí cómo querés caminar y sumá premios cada vez que entrás.</p><button className="gb" style=${{height:48}} onClick=${google}>${GIc}Ingresar con Google</button></div>${aviso}</div>`;
- const yo=D.yo,prox=PREMIOS.find(x=>x[0]>yo.premio);
- return h`<div className="app"><header><span className="pts">🔥 <b>${yo.racha}</b> · 🎁 <b>${yo.premio}</b></span><${Logo}/><button className="ib" onClick=${salir}>Salir</button></header>
+ const yo=D&&D.yo,premio=yo?yo.premio:0,prox=PREMIOS.find(x=>x[0]>premio);
+ return h`<div className="app"><header>${yo?h`<span className="pts">🔥 <b>${yo.racha}</b> ⭐ <b>${premio}</b></span>`:null}<${Logo}/>${yo?h`<button className="ib" onClick=${salir}>Salir</button>`:h`<button className="ib entrar" onClick=${google}>Entrar</button>`}</header>
   <main>
-   <div className="al">${prox?'Te faltan '+(prox[0]-yo.premio)+' puntos para '+prox[1]:'¡Ganaste todos los premios!'}<br/><small>${PREMIOS.filter(x=>x[0]<=yo.premio).map(x=>x[1]).join(' · ')}</small></div>
-   ${D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. Te avisamos por email.</p>`:null}
-    ${s.puede_cumplir?h`<button className="btn" onClick=${async()=>{try{await q(sb.rpc('pa_cumplir',{p_id:s.id}));await load()}catch(e){toast('No se pudo confirmar')}}}>Ya caminé</button>`:null}</article>`)}
-   <${Filtros} yo=${yo} toast=${toast} onListo=${async r=>{toast(r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>
-   <section className="g"><b>🏆 Ranking</b><table className="rk"><thead><tr><th>Nombre</th><th>Racha</th><th>Puntos</th><th>Cumplidas</th></tr></thead>
-    <tbody>${D.ranking.map(r=>h`<tr key=${r.puesto} className=${r.soy_yo?'yo':''}><td>${r.puesto}. ${r.nombre}</td><td>${r.racha}</td><td>${r.puntos}</td><td>${r.cumplidas}</td></tr>`)}</tbody></table></section>
-  </main>${aviso}</div>`}
+   ${yo?h`<div className="al">${prox?'🎁 Te faltan '+(prox[0]-premio)+' puntos para '+prox[1]:'🎁 ¡Ganaste todos los premios!'}</div>`
+     :h`<section className="g intro"><img src="login-hero.jpg" alt="Dos personas sonriendo"/><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p></section>`}
+   ${yo?D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. Te avisamos por email.</p>`:null}
+    ${s.puede_cumplir?h`<button className="btn" onClick=${async()=>{try{await q(sb.rpc('pa_cumplir',{p_id:s.id}));await load()}catch(e){toast('No se pudo confirmar')}}}>Ya caminé</button>`:null}</article>`):null}
+   <${Filtros} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{toast(r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>
+   <${Ranking} r=${D?D.ranking:pub}/>
+  </main>${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
 
 </script>
