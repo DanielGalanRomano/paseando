@@ -348,7 +348,7 @@ function App(){
  return h`<div className="app"><header>${yo?h`<span className="pts">🔥 <b>${yo.racha}</b> ⭐ <b>${premio}</b></span>`:null}<${Logo}/>${yo?h`<button className="ib" onClick=${salir}>Salir</button>`:h`<button className="ib entrar" onClick=${google}>Entrar</button>`}</header>
   <main>
    ${yo?h`<div className="al">${prox?'🎁 Te faltan '+(prox[0]-premio)+' puntos para '+prox[1]:'🎁 ¡Ganaste todos los premios!'}</div>`
-     :h`<section className="g intro"><img src="login-hero.jpg" alt="Dos personas sonriendo"/><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p></section>`}
+     :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p></section>`}
    ${yo?D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. Te avisamos por email.</p>`:null}
     ${s.puede_cumplir?h`<button className="btn" onClick=${async()=>{try{await q(sb.rpc('pa_cumplir',{p_id:s.id}));await load()}catch(e){toast('No se pudo confirmar')}}}>Ya caminé</button>`:null}</article>`):null}
    <${Filtros} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{toast(r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>
