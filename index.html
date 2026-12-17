@@ -302,7 +302,6 @@ const Q={tipo:['¿Qué caminata te gusta?',[['pareja','En pareja'],['mixta','Mix
 tema:['¿De qué te gustaría hablar?',[['vida','La vida'],['trabajo','Trabajo'],['mascotas','Mascotas'],['deporte','Deporte'],['cultura','Cine y libros']]],
 dur:['¿Cuánto tiempo?',[[30,'30 min'],[60,'1 hora'],[90,'1 h 30']]],
 cupo:['¿Cuántas personas en total?',[[2,'2'],[4,'3 a 4'],[8,'5 a 8']]]};
-const PREMIOS=[[50,'🥉 Primer paso'],[200,'🥈 Caminante'],[600,'🥇 Imparable']];
 const nom=(k,v)=>Q[k][1].find(o=>o[0]==v)[1];
 const cuandoTx=c=>new Date(c).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function Mapa({zona,onZona,ops,sel,onSel,radio=3000}){
@@ -346,6 +345,23 @@ const Ranking=({r=[]})=>h`<section className="g"><h2>🏆 Ranking</h2>
  <div className="podio">${[1,0,2].map(i=>r[i]&&h`<div key=${i} className=${'ok'+(i===0?' uno':'')}><span>${r[i].nombre[0]}</span><small>${r[i].nombre}</small></div>`)}</div>
  <div className="fila cab"><span>#</span><span>Nombre</span><span>Racha</span><span>Puntos</span><span>Cumplidas</span></div>
  ${r.map(x=>h`<div key=${x.puesto} className=${'fila'+(x.soy_yo?' yo':'')}><span>${x.puesto}</span><span>${x.nombre}</span><span>${x.racha}</span><span>${x.puntos}</span><span>${x.cumplidas}</span></div>`)}</section>`;
+const PREMIO='Premio sorpresa'; // cambiá acá el premio final
+const LV=[[0,'Novato'],[150,'Constante'],[400,'Imparable'],[1000,'🎁 '+PREMIO]];
+const INSIGNIAS=[['🌱','Primer paso','1 caminata cumplida',g=>g.c>=1],['🔥','Constante','Entraste 3 días',g=>g.dias>=3],['⚡','Imparable','Entraste 7 días',g=>g.dias>=7],['👑','Leyenda','Entraste 30 días',g=>g.dias>=30],['🎯','Caminante','10 caminatas cumplidas',g=>g.c>=10]];
+function Confetti(){const[on,s]=useState(true);useEffect(()=>{const t=setTimeout(()=>s(false),2000);return()=>clearTimeout(t)},[]);
+ const cs=['#8FCE58','#F7C948','#FF7A59','#5BC0EB','#B38BFA'];
+ return on?h`<div className="conf">${Array.from({length:36},(_,i)=>{const a=Math.random()*6.28,d=110+Math.random()*210;return h`<i key=${i} style=${{'--x':Math.cos(a)*d+'px','--y':(Math.sin(a)*d-90)+'px','--r':Math.random()*720+'deg',background:cs[i%5]}}></i>`})}</div>`:null}
+function Logros({g,racha}){
+ const[ver,sV]=useState(false),[boom,sB]=useState(false);
+ let n=0;LV.forEach((l,i)=>{if(g.xp>=l[0])n=i});const sig=LV[n+1],gano=!sig;
+ useEffect(()=>{try{const antes=localStorage.getItem('pa_nivel');if(antes!==null&&n>+antes)sB(true);localStorage.setItem('pa_nivel',n)}catch(e){}},[n]);
+ return h`<section className="g"><div className="row"><h2>${gano?'🏆 ¡Ganaste tu premio!':'Nivel '+LV[n][1]}</h2><span className="sm">${g.xp} pts</span></div>
+  <div className="lv"><div className="bar"><i style=${{width:Math.min(100,Math.max(4,g.xp/LV[3][0]*100))+'%',background:'linear-gradient(90deg,#A4E36A,#6DB233)'}}></i></div></div>
+  <p className="sm">${gano?PREMIO+'. Avisanos para reclamarlo.':'Faltan '+(sig[0]-g.xp)+' puntos para '+sig[1]+'. Premio final: '+PREMIO+' a los '+LV[3][0]+' puntos.'}</p>
+  <button className="btn s" onClick=${()=>sV(!ver)}>${ver?'Ocultar logros':'Ver logros'}</button>
+  ${ver?h`<p className="sm">10 puntos por cada día que entrás y 50 por cada caminata cumplida.</p><div className="stats"><div><b>🔥 ${racha}</b><span>Racha</span></div><div><b>📅 ${g.dias}</b><span>Días</span></div><div><b>✅ ${g.c}</b><span>Cumplidas</span></div></div>
+   <div className="bd">${INSIGNIAS.map(([ic,t,d,ok])=>h`<div key=${t} className=${'bx'+(ok(g)?' on':'')}><span>${ic}</span><b>${t}</b><small>${d}</small></div>`)}</div>`:null}
+  ${boom?h`<${Confetti}/>`:null}</section>`}
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState('');
  const toast=m=>{sTt(m);setTimeout(()=>sTt(''),3500)};
@@ -353,11 +369,11 @@ function App(){
  const google=async()=>{const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)toast('No se pudo entrar con Google')};
  useEffect(()=>{(async()=>{try{const{data:{session}}=await sb.auth.getSession();if(session&&!session.user.is_anonymous)await load();else sPub((await q(sb.rpc('pa_publico')))||[])}catch(e){toast('No pudimos conectarnos. Recargá la página')}sR(true)})()},[]);
  if(!ready)return h`<div className="app"><main><div className="sk"></div></main></div>`;
- const yo=D&&D.yo,premio=yo?yo.premio:0,prox=PREMIOS.find(x=>x[0]>premio);
- return h`<div className="app"><header>${yo?h`<span className="pts">🔥 <b>${yo.racha}</b> ⭐ <b>${premio}</b></span>`:null}<${Logo}/>${yo?h`<button className="ib" onClick=${salir}>Salir</button>`:h`<button className="ib entrar" onClick=${google}>Entrar</button>`}</header>
+ const yo=D&&D.yo,mio=D&&D.ranking.find(r=>r.soy_yo),cump=mio?mio.cumplidas:0,dias=yo?yo.premio/10:0,g={c:cump,dias,xp:yo?yo.premio+50*cump:0};
+ return h`<div className="app"><header>${yo?h`<span className="pts">🔥 <b>${yo.racha}</b> ⭐ <b>${g.xp}</b></span>`:null}<${Logo}/>${yo?h`<button className="ib" onClick=${salir}>Salir</button>`:h`<button className="ib entrar" onClick=${google}>Entrar</button>`}</header>
   <img className="portada" src="hero.png" alt="Grupo de personas caminando por un parque. Pateando!"/>
   <main>
-   ${yo?h`<div className="al">${prox?'🎁 Te faltan '+(prox[0]-premio)+' puntos para '+prox[1]:'🎁 ¡Ganaste todos los premios!'}</div>`
+   ${yo?h`<${Logros} g=${g} racha=${yo.racha}/>`
      :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p></section>`}
    ${yo?D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.creada_por_mi?h`<div className="al">${s.sumados?'🎉 ¡Match! '+(s.sumados===1?'1 persona se sumó':s.sumados+' personas se sumaron'):'⏳ Todavía no se sumó nadie'}</div>`:null}${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. ${s.creada_por_mi?'Te avisamos por email cuando alguien se sume.':'Te avisamos por email.'}</p>`:null}
     ${s.puede_cumplir?h`<button className="btn" onClick=${async()=>{try{await q(sb.rpc('pa_cumplir',{p_id:s.id}));await load()}catch(e){toast('No se pudo confirmar')}}}>Ya caminé</button>`:null}</article>`):null}
