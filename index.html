@@ -430,11 +430,10 @@ function Abiertas({lista:todas,yo,toast,load,onLogin,onCrear,onTerminos}){
  const hacer=async(fn,args,msg)=>{sB(true);try{await q(sb.rpc(fn,args));toast(msg)}catch(e){toast('No se pudo. Puede que ya no haya lugar')}await load();sB(false)};
  if(!lista.length)return h`<section className="g"><h2>🚶 Caminatas abiertas</h2><p className="sm">Todavía no hay caminatas abiertas. Creá la primera y otras personas se suman.</p><button className="btn" onClick=${onCrear}>Crear caminata</button></section>`;
  return h`<div className="sec"><h3>🚶 Caminatas abiertas <small>${lista.length}</small></h3>
-  ${yo&&!yo.edad?h`<input type="number" min="18" placeholder="Tu edad, para sumarte" value=${edad} onInput=${e=>sE(e.target.value)}/>`:null}
   <div className="cm">${lista.map(c=>h`<div key=${c.id} className="uc cc"><span className="tag">${c.anotados} de ${c.cupo} lugares</span><b className="cl">${c.lugar}</b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
    ${c.mi_solicitud?h`<button className="btn s" disabled=${b} onClick=${()=>confirm(c.mia?'¿Cancelar tu caminata?':'¿Bajarte de esta caminata?')&&hacer('pa_cancelar',{p_id:c.mi_solicitud},'Cancelado')}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
    :c.anotados>=c.cupo?h`<p className="sm">Completa</p>`
-   :h`<button className="btn" disabled=${b||!!(yo&&!yo.edad&&+edad<18)} onClick=${()=>yo?hacer('pa_sumarse',{p_id:c.id,p_edad:yo.edad||+edad},'¡Te sumaste! 🚶'):onLogin()}>Sumarme</button>`}${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div>`)}</div>
+   :h`<button className="btn" disabled=${b} onClick=${()=>{if(!yo)return onLogin();const e=yo.edad||+edad||+prompt('¿Cuántos años tenés?');if(!(e>=18))return toast('Tenés que tener 18 años o más para sumarte');hacer('pa_sumarse',{p_id:c.id,p_edad:e},'¡Te sumaste! 🚶')}}>Sumarme</button>`}${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div>`)}</div>
   <p className="sm">Al sumarte aceptás recibir avisos por email y los <button className="lk in" onClick=${onTerminos}>términos y condiciones</button>.</p></div>`}
 function Mapa({zona,onZona,ops,sel,onSel,radio=3000}){
  const el=useRef(),m=useRef(),capa=useRef();
