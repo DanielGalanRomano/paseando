@@ -349,6 +349,23 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 .tc summary{font:600 11.7px 'Open Sans';color:var(--c2);cursor:pointer;padding:5.4px 0}.tc .tx{padding-top:5.4px}
 .lk.in{min-height:0;padding:0;font:inherit;color:var(--c2);text-decoration:underline}
 </style>
+<style>
+.ca-card{flex-shrink:0;border-radius:22px;padding:16px;background:linear-gradient(145deg,#2F6310,#4E9419);color:#fff;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 20px rgba(47,99,16,.25);font-family:'Fredoka','Open Sans',sans-serif}
+.ca-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.ca-top h2{color:#fff;font-size:19px;margin:0}.ca-card p{margin:0}
+.ca-lk{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.ca-lista{display:flex;flex-direction:column;gap:8px;max-height:222px;overflow-y:auto}
+.ca-fila{display:flex;align-items:center;gap:10px;width:100%;flex-shrink:0;border:0;border-radius:16px;background:#fff;color:#10260A;padding:9px 10px;text-align:left;cursor:pointer;font-family:'Fredoka','Open Sans',sans-serif}
+.ca-av{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:#FFE08A;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.ca-nom{flex:1;min-width:0;display:flex;flex-direction:column}.ca-nom small{color:#55664A;font-size:12px}
+.ca-chip{position:relative;flex-shrink:0;background:#8FCE58;border-radius:99px;padding:7px 11px;font-size:13px;font-weight:600}
+.ca-n{position:absolute;top:-6px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E5383B;color:#fff;font:700 12px/20px 'Open Sans';font-style:normal;text-align:center}
+.ca-fab{position:fixed;right:max(16px,calc(50vw - 224px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:60px;height:60px;border-radius:50%;border:3px solid #fff;background:#8FCE58;font-size:27px;cursor:pointer;z-index:1000;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.ca-win{position:fixed;right:max(12px,calc(50vw - 228px));bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:min(360px,calc(100vw - 24px));height:min(440px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;z-index:1000;box-shadow:0 14px 44px rgba(0,0,0,.3);font-family:'Fredoka','Open Sans',sans-serif}
+.ca-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#3F7A14;color:#fff}.ca-head b{flex:1}.ca-head button{background:none;border:0;color:#fff;font:inherit;font-size:19px;cursor:pointer}.ca-head .ca-bl{font-size:12px;text-decoration:underline}
+.ca-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:7px;background:#F3F9EA;color:#222}
+.ca-m{align-self:flex-start;max-width:80%;background:#fff;border-radius:16px 16px 16px 4px;padding:8px 12px;overflow-wrap:anywhere}.ca-m.yo{align-self:flex-end;background:#C9EDA5;border-radius:16px 16px 4px 16px}
+.ca-pie{display:flex;gap:8px;padding:10px}.ca-pie input{flex:1;min-width:0;border:1px solid #DDD;border-radius:99px;padding:10px 14px;font:inherit;font-size:16px}.ca-pie button{width:44px;border:0;border-radius:50%;background:#8FCE58;cursor:pointer}.ca-pie button:disabled{opacity:.45}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -475,26 +492,37 @@ function Logros({g,racha}){
    <div className="bd">${INSIGNIAS.map(([ic,t,d,ok])=>h`<div key=${t} className=${'bx'+(ok(g)?' on':'')}><span>${ic}</span><b>${t}</b><small>${d}</small></div>`)}</div>`:null}
   ${boom?h`<${Confetti}/>`:null}</section>`}
 function Caminantes({toast}){
- const[d,sD]=useState(null),[con,sCon]=useState(null),[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false);
- const cargar=async()=>{try{sD(await q(sb.rpc('ca_lista')));if(con)sMs(await q(sb.rpc('ca_chat',{p_con:con.id})))}catch(e){}};
- useEffect(()=>{cargar();const i=setInterval(cargar,10000);return()=>clearInterval(i)},[con&&con.id]);
+ const[d,sD]=useState(null),[open,sO]=useState(false),[con,sCon]=useState(null),[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false);
+ const fin=useRef(),antes=useRef(0),actual=useRef(null);actual.current=con&&con.id;
+ const cargar=async()=>{try{const id=actual.current;if(id){const m=await q(sb.rpc('ca_chat',{p_con:id}));if(actual.current===id)sMs(m)}sD(await q(sb.rpc('ca_lista')))}catch(e){}};
+ useEffect(()=>{cargar();const i=setInterval(cargar,5000);return()=>clearInterval(i)},[con&&con.id]);
+ useEffect(()=>{if(fin.current)fin.current.scrollIntoView({block:'nearest'})},[ms.length,open]);
+ const gente=d?d.gente:[],total=gente.reduce((n,c)=>n+Number(c.sin_leer),0);
+ useEffect(()=>{if(total>antes.current)toast('💬 Tenés un mensaje nuevo');antes.current=total;document.title=total?'('+total+') Pateando':'Pateando'},[total]);
  if(!d)return null;
- const ver=async v=>{if(v&&!confirm('Vas a aparecer como "Nombre A." y otras personas podrán escribirte. ¿Confirmás que sos mayor de 18?'))return;try{await q(sb.rpc('ca_visible',{p_visible:v}));await cargar()}catch(e){toast('No se pudo guardar')}};
- const abrir=c=>{sMs([]);sTx('');sCon(c)};
- const enviar=async()=>{if(!tx.trim())return;sB(true);try{await q(sb.rpc('ca_enviar',{p_para:con.id,p_texto:tx}));sTx('');await cargar()}catch(e){toast('No se pudo enviar el mensaje')}sB(false)};
+ const ver=async v=>{if(v&&!confirm('Vas a aparecer como "Nombre A." y otras personas podrán escribirte. ¿Confirmás que sos mayor de 18?'))return;try{await q(sb.rpc('ca_visible',{p_visible:v}));if(!v){sO(false);sCon(null)}await cargar()}catch(e){toast('No se pudo guardar')}};
+ const abrir=c=>{sMs([]);sTx('');sCon(c);sO(true)};
+ const cerrar=()=>{sO(false);sCon(null)};
+ const enviar=async()=>{if(!tx.trim()||b)return;sB(true);try{await q(sb.rpc('ca_enviar',{p_para:con.id,p_texto:tx}));sTx('');await cargar()}catch(e){toast('No se pudo enviar el mensaje')}sB(false)};
  const bloquear=async()=>{if(!confirm('¿Bloquear a '+con.nombre+'?'))return;try{await q(sb.rpc('ca_bloquear',{p_a:con.id}));sCon(null);await cargar()}catch(e){toast('No se pudo bloquear')}};
- return h`<section className="g"><h2>👟 Caminantes</h2>
-  <button className="btn s" onClick=${()=>ver(!d.visible)}>${d.visible?'Ocultarme de la lista':'Aparecer en la lista'}</button>
-  ${!d.visible?h`<p className="sm">Activá tu perfil para ver a quién escribirle.</p>`
-  :con?h`<div className="fl"><b>${con.nombre}</b>
-    ${ms.map(m=>h`<div key=${m.id} className="al" style=${{textAlign:m.mio?'right':'left'}}>${m.texto}</div>`)}
-    <input maxLength="500" placeholder="Escribí tu mensaje" value=${tx} onInput=${e=>sTx(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&!b&&enviar()}/>
-    <button className="btn" disabled=${b||!tx.trim()} onClick=${enviar}>Enviar</button>
-    <div className="dos"><button className="btn s" onClick=${()=>sCon(null)}>Volver</button><button className="btn s" onClick=${bloquear}>Bloquear</button></div></div>`
-  :d.gente.length?d.gente.map(c=>h`<div key=${c.id} className="al"><b>${c.nuevo?c.nombre+' es nuevo caminante! escribile!':c.nombre}</b>
-    <button className="btn" onClick=${()=>abrir(c)}>Escribile${c.sin_leer?' ('+c.sin_leer+' sin leer)':''}</button></div>`)
-  :h`<p className="sm">Todavía no hay otros caminantes en la lista.</p>`}
- </section>`}
+ const Av=c=>h`<span className="ca-av">${c.nombre[0]}</span>`;
+ const fila=c=>h`<button key=${c.id} className="ca-fila" onClick=${()=>abrir(c)}>${Av(c)}
+  <span className="ca-nom"><b>${c.nombre}</b><small>${c.nuevo?'es nuevo caminante! escribile!':'Caminante'}</small></span>
+  <span className="ca-chip">💬 Chatear${c.sin_leer>0?h`<i className="ca-n">${c.sin_leer}</i>`:null}</span></button>`;
+ const orden=[...gente].sort((x,y)=>y.sin_leer-x.sin_leer);
+ return h`<section className="ca-card">
+   <div className="ca-top"><h2>👟 Nuevos caminantes</h2>${d.visible?h`<button className="ca-lk" onClick=${()=>ver(false)}>Ocultarme</button>`:null}</div>
+   ${!d.visible?h`<p>Aparecé en la lista para chatear con otros caminantes.</p><button className="btn" onClick=${()=>ver(true)}>Aparecer en la lista</button>`
+   :orden.length?h`<div className="ca-lista">${orden.map(fila)}</div>`:h`<p>Todavía no hay otros caminantes. Volvé en un rato.</p>`}
+  </section>
+  ${d.visible?ReactDOM.createPortal(h`<div>
+   ${open?h`<div className="ca-win" role="dialog" aria-label="Chat">
+     <div className="ca-head">${con?h`<button aria-label="Volver" onClick=${()=>sCon(null)}>‹</button><b>${con.nombre}</b><button className="ca-bl" onClick=${bloquear}>Bloquear</button>`:h`<b>Mensajes</b>`}<button aria-label="Cerrar" onClick=${cerrar}>✕</button></div>
+     <div className="ca-body">${con?h`${ms.length?ms.map(m=>h`<div key=${m.id} className=${'ca-m'+(m.mio?' yo':'')}>${m.texto}</div>`):h`<p>Saludá a ${con.nombre} 👋</p>`}<div ref=${fin}></div>`:orden.length?orden.map(fila):h`<p>Todavía no hay con quién chatear.</p>`}</div>
+     ${con?h`<div className="ca-pie"><input maxLength="500" aria-label="Mensaje" placeholder="Escribí tu mensaje" value=${tx} onInput=${e=>sTx(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&enviar()}/><button aria-label="Enviar" disabled=${b||!tx.trim()} onClick=${enviar}>➤</button></div>`:null}
+   </div>`:null}
+   <button className="ca-fab" aria-label=${'Chat, '+total+' mensajes sin leer'} onClick=${()=>open?cerrar():sO(true)}>💬${total?h`<i className="ca-n">${total}</i>`:null}</button>
+  </div>`,document.body):null}`}
 const TIT={buscar:'Buscar caminata',crear:'Crear caminata',terminos:'Términos y condiciones',borrar:'Borrar cuenta'};
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[abierto,sAb]=useState(false),[ab,sAbs]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[nombre,sNombre]=useState('');
@@ -508,9 +536,9 @@ function App(){
  const yo=D&&D.yo,mio=D&&D.ranking.find(r=>r.soy_yo),cump=mio?mio.cumplidas:0,dias=yo?yo.premio/10:0,g={c:cump,dias,xp:yo?yo.premio+50*cump:0};
  return h`<div className="app"><header><button className="pts" aria-label="Ver mis logros" onClick=${()=>sAb(true)}>🔥 <b>${yo?yo.racha:0}</b> ⭐ <b>${g.xp}</b></button><${Logo}/>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${()=>sMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${google}>Entrar</button>`}</header>
   <main>
+   <${Caminantes} toast=${toast}/>
    ${yo?h`<h1 className="hola">Hola<span>${nombre?', '+nombre:''}</span> 👋</h1>`:null}
    <${Abiertas} lista=${ab} yo=${yo} toast=${toast} load=${load} onLogin=${google} onCrear=${()=>sPop('crear')} onTerminos=${()=>sPop('terminos')}/>
-   <${Caminantes} toast=${toast}/>
    ${yo?null
      :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p><p className="sm">Al entrar aceptás los <button className="lk in" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p></section>`}
    ${yo?D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.creada_por_mi?h`<div className="al">${s.sumados?'🎉 ¡Match! '+(s.sumados===1?'1 persona se sumó':s.sumados+' personas se sumaron'):'⏳ Todavía no se sumó nadie'}</div>`:null}${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. ${s.creada_por_mi?'Te avisamos por email cuando alguien se sume.':'Te avisamos por email.'}</p>`:null}
