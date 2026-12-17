@@ -279,6 +279,8 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 .cc .cl{font:600 14.4px/1.25 'Fredoka','Open Sans',sans-serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cc .btn{flex:none;min-height:37.8px;margin-top:auto;font-size:13.5px}
 .cc>p.sm{margin-top:auto;text-align:center}
+/* Barra de tiempo */
+.tb{display:flex;flex-direction:column;gap:3.6px}.tb .bar{height:7.2px;border-radius:9px;background:#E8F0DC;overflow:hidden}.tb i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width 1s linear,background .3s}.tb.a i{background:#F5B83D}.tb.r i{background:#E5533D}.tb small{font-size:10.8px;font-weight:600;color:var(--mut)}
 .dos{display:flex;gap:9px}.dos .btn{flex:1;padding:0 9px}
 /* Pop up */
 .tt{z-index:1100}
@@ -378,6 +380,10 @@ dur:['¿Cuánto tiempo?',[[30,'30 min'],[60,'1 hora'],[90,'1 h 30']]],
 cupo:['¿Cuántas personas en total?',[[2,'2'],[4,'3 a 4'],[8,'5 a 8']]]};
 const nom=(k,v)=>Q[k][1].find(o=>o[0]==v)[1];
 const cuandoTx=c=>new Date(c).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const useAhora=()=>{const[a,sA]=useState(Date.now());useEffect(()=>{const i=setInterval(()=>sA(Date.now()),15000);return()=>clearInterval(i)},[]);return a};
+const VENTANA=864e5;/* la barra empieza a bajar 24 h antes */
+const faltaTx=ms=>{const m=Math.ceil(ms/6e4);if(m<60)return m+' min';const hh=Math.floor(m/60);if(hh<24)return hh+' h'+(m%60?' '+m%60+' min':'');const d=Math.floor(hh/24);return d+(d===1?' día':' días')};
+function Barra({cuando}){const ahora=useAhora();const r=new Date(cuando)-ahora;if(!(r>0))return null;const p=Math.min(1,r/VENTANA);return h`<div className=${'tb'+(r<36e5?' r':r<216e5?' a':'')} role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(p*100)}><div className="bar"><i style=${{width:p*100+'%'}}></i></div><small>Faltan ${faltaTx(r)}</small></div>`}
 const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const HORAS=Array.from({length:31},(_,i)=>p2(7+Math.floor(i/2))+':'+(i%2?'30':'00'));
 const porDefecto=()=>{const d=new Date(),x=HORAS.find(t=>new Date(ymd(d)+'T'+t)>new Date(Date.now()+18e5));if(x)return ymd(d)+'T'+x;d.setDate(d.getDate()+1);return ymd(d)+'T10:00'};
@@ -398,13 +404,14 @@ function Borrar({onNo,toast}){const[b,sB]=useState(false);
  const ir=async()=>{sB(true);try{await q(sb.rpc('pa_borrar_cuenta'));await salir()}catch(e){toast('No se pudo borrar la cuenta. Probá de nuevo');sB(false)}};
  return h`<div className="fl"><p className="sm">Se borran tu perfil, tus puntos, tu racha y tus caminatas. No se puede deshacer.</p>
   <div className="dos"><button className="btn s" onClick=${onNo}>Cancelar</button><button className="btn pel" disabled=${b} onClick=${ir}>Sí, borrar</button></div></div>`}
-function Abiertas({lista,yo,toast,load,onLogin,onCrear,onTerminos}){
+function Abiertas({lista:todas,yo,toast,load,onLogin,onCrear,onTerminos}){
+ const ahora=useAhora(),lista=todas.filter(c=>new Date(c.cuando)>ahora);
  const[edad,sE]=useState(''),[b,sB]=useState(false);
  const hacer=async(fn,args,msg)=>{sB(true);try{await q(sb.rpc(fn,args));toast(msg)}catch(e){toast('No se pudo. Puede que ya no haya lugar')}await load();sB(false)};
  if(!lista.length)return h`<section className="g"><h2>🚶 Caminatas abiertas</h2><p className="sm">Todavía no hay caminatas abiertas. Creá la primera y otras personas se suman.</p><button className="btn" onClick=${onCrear}>Crear caminata</button></section>`;
  return h`<div className="sec"><h3>🚶 Caminatas abiertas <small>${lista.length}</small></h3>
   ${yo&&!yo.edad?h`<input type="number" min="18" placeholder="Tu edad, para sumarte" value=${edad} onInput=${e=>sE(e.target.value)}/>`:null}
-  <div className="cm">${lista.map(c=>h`<div key=${c.id} className="uc cc"><span className="tag">${c.anotados} de ${c.cupo} lugares</span><b className="cl">${c.lugar}</b><span className="m">${cuandoTx(c.cuando)}</span><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
+  <div className="cm">${lista.map(c=>h`<div key=${c.id} className="uc cc"><span className="tag">${c.anotados} de ${c.cupo} lugares</span><b className="cl">${c.lugar}</b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
    ${c.mi_solicitud?h`<button className="btn s" disabled=${b} onClick=${()=>confirm(c.mia?'¿Cancelar tu caminata?':'¿Bajarte de esta caminata?')&&hacer('pa_cancelar',{p_id:c.mi_solicitud},'Cancelado')}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
    :c.anotados>=c.cupo?h`<p className="sm">Completa</p>`
    :h`<button className="btn" disabled=${b||!!(yo&&!yo.edad&&+edad<18)} onClick=${()=>yo?hacer('pa_sumarse',{p_id:c.id,p_edad:yo.edad||+edad},'¡Te sumaste! 🚶'):onLogin()}>Sumarme</button>`}</div>`)}</div>
@@ -485,6 +492,7 @@ function App(){
    ${yo?null
      :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p><p className="sm">Al entrar aceptás los <button className="lk in" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p></section>`}
    ${yo?D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.creada_por_mi?h`<div className="al">${s.sumados?'🎉 ¡Match! '+(s.sumados===1?'1 persona se sumó':s.sumados+' personas se sumaron'):'⏳ Todavía no se sumó nadie'}</div>`:null}${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. ${s.creada_por_mi?'Te avisamos por email cuando alguien se sume.':'Te avisamos por email.'}</p>`:null}
+    ${s.cuando?h`<${Barra} cuando=${s.cuando}/>`:null}
     <button className="btn s" onClick=${async()=>{if(!confirm('¿Cancelar?'))return;try{await q(sb.rpc('pa_cancelar',{p_id:s.id}));await load()}catch(e){toast('No se pudo cancelar')}}}>Cancelar</button>
     ${s.puede_cumplir?h`<button className="btn" onClick=${async()=>{try{await q(sb.rpc('pa_cumplir',{p_id:s.id}));await load()}catch(e){toast('No se pudo confirmar')}}}>Ya caminé</button>`:null}</article>`):null}
    <div className="dos"><button className="btn" onClick=${()=>sPop('buscar')}>Buscar caminata</button><button className="btn o" onClick=${()=>sPop('crear')}>Crear caminata</button></div>
