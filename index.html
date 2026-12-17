@@ -308,36 +308,31 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 .hoja .bx.on{box-shadow:0 3.2px 0 #F0B429}
 .hoja .bx span{font-size:21.6px}.hoja .bx b{font-size:12px}.hoja .bx small{font-size:10.2px;line-height:1.1}
 @media(prefers-reduced-motion:reduce){.hoja,.modal{animation:none}}
-/* Ranking gamer */
-.g.rnk{position:relative;overflow:hidden;gap:9px;padding:14.4px 10.8px 12.6px;border:0;border-radius:0;box-shadow:none;color:#fff;background:linear-gradient(165deg,#2A1263 0%,#160A38 62%,#0F0629 100%);clip-path:polygon(0 14.4px,14.4px 0,calc(100% - 14.4px) 0,100% 14.4px,100% calc(100% - 14.4px),calc(100% - 14.4px) 100%,14.4px 100%,0 calc(100% - 14.4px))}
-.g.rnk:hover,.g.rnk:active{transform:none;box-shadow:none}
-.g.rnk:before{content:"";position:absolute;left:14.4px;right:14.4px;top:0;height:2.7px;background:linear-gradient(90deg,transparent,#B6FF3B,transparent)}
-.g.rnk:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1.8px,transparent 1.8px 9px)}
-.g.rnk>*{position:relative;z-index:1}
+/* Ranking */
+.g.rnk{gap:10.8px}
+.g.rnk:hover,.g.rnk:active{transform:none;box-shadow:0 4.5px 0 #D8E8C2}
 .rh{display:flex;align-items:center;justify-content:space-between;gap:7.2px}
-.g.rnk h2{margin:0;font:400 23.4px/1 'Lilita One','Fredoka',sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 1.8px 0 #5B2FD0}
-.rs{font:600 10.8px 'Fredoka','Open Sans',sans-serif;color:#B6FF3B;border:1.5px solid rgba(182,255,59,.55);border-radius:899.1px;padding:2.7px 9px}
-.pd{display:flex;align-items:flex-end;justify-content:center;gap:7.2px;margin-top:3.6px}
+.g.rnk h2{margin:0;font-size:19px;color:var(--on)}
+.rs{font-size:10.8px;font-weight:700;background:#E3F5C6;color:#2E6B0F;border-radius:9px;padding:2.7px 9px}
+.pd{display:flex;align-items:flex-end;justify-content:center;gap:7.2px}
 .pc{flex:1;max-width:108px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2.7px}
-.pc.p1{--m:#FFD23F;--h:63px}.pc.p2{--m:#C9D3E6;--h:46.8px}.pc.p3{--m:#E5894A;--h:36px}
+.pc.p1{--m:#FFD778;--h:54px}.pc.p2{--m:#CDEBA8;--h:39.6px}.pc.p3{--m:#FFD0B0;--h:30.6px}
 .pc .cr{height:18px;font-size:16.2px;line-height:18px}
-.pc .a{width:46.8px;height:46.8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 19.8px 'Fredoka',sans-serif;color:#1A0B40;background:var(--m);box-shadow:0 0 0 2.7px #160A38,0 0 0 4.5px var(--m),0 0 19.8px var(--m)}
-.pc.p1 .a{width:59.4px;height:59.4px;font-size:25.2px}
-.pc small{max-width:100%;font:600 11.2px 'Fredoka','Open Sans',sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3.6px}
-.pc em{font:700 10.8px 'Fredoka','Open Sans',sans-serif;font-style:normal;color:var(--m)}
-.pc .pe{width:100%;height:var(--h);margin-top:3.6px;border-radius:7.2px 7.2px 0 0;background:linear-gradient(180deg,var(--m) 0,rgba(255,255,255,.06) 100%);display:flex;justify-content:center;padding-top:5.4px;font:400 25.2px/1 'Lilita One',sans-serif;color:rgba(22,10,56,.7)}
+.pc .a{width:46.8px;height:46.8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 19.8px 'Fredoka','Open Sans',sans-serif;color:var(--on);background:var(--m);border:1.8px solid #fff;box-shadow:0 2.7px 0 rgba(0,0,0,.12)}
+.pc.p1 .a{width:57.6px;height:57.6px;font-size:25.2px}
+.pc small{max-width:100%;font:600 11.7px 'Fredoka','Open Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3.6px}
+.pc em{font-size:10.8px;font-style:normal;font-weight:700;color:var(--c2)}
+.pc .pe{width:100%;height:var(--h);margin-top:3.6px;border-radius:12.6px 12.6px 0 0;background:var(--m);display:flex;justify-content:center;padding-top:5.4px;font:700 19.8px/1 'Fredoka','Open Sans',sans-serif;color:var(--on)}
 .rt{display:flex;flex-direction:column;gap:5.4px}
-.rf{display:grid;grid-template-columns:25.2px minmax(0,1fr) 43.2px 50.4px 55.8px;gap:3.6px;align-items:center;padding:6.3px 7.2px;background:rgba(255,255,255,.07);border-left:3.6px solid rgba(255,255,255,.18);border-radius:3.6px 10.8px 10.8px 3.6px;font:600 11.7px 'Fredoka','Open Sans',sans-serif;color:#EDE7FF;font-variant-numeric:tabular-nums}
+.rf{display:grid;grid-template-columns:25.2px minmax(0,1fr) 43.2px 50.4px 55.8px;gap:3.6px;align-items:center;padding:7.2px;background:#fff;border:1.8px solid #D8E8C2;border-radius:12.6px;font-size:11.7px;font-weight:700;font-variant-numeric:tabular-nums}
 .rf>span:nth-child(n+3){text-align:center}
 .rf .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rf .pos{width:21.6px;height:21.6px;border-radius:6.3px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:10.8px;font-weight:700}
-.rf.t1{--m:#FFD23F}.rf.t2{--m:#C9D3E6}.rf.t3{--m:#E5894A}
-.rf.t1,.rf.t2,.rf.t3{border-left-color:var(--m);background:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,.05))}
-.rf.t1 .pos,.rf.t2 .pos,.rf.t3 .pos{background:var(--m);color:#1A0B40}
-.rf .rc{color:#FF9A5C}.rf .pt{color:#B6FF3B;font-weight:700}
-.rf.yo{color:#fff;border-left-color:#B6FF3B;background:rgba(182,255,59,.16);box-shadow:inset 0 0 0 1.5px #B6FF3B,0 0 14.4px rgba(182,255,59,.3)}
-.rf .vos{font-style:normal;font-size:10px;font-weight:700;background:#B6FF3B;color:#1A0B40;border-radius:5.4px;padding:1px 5.4px;margin-left:5.4px}
-.rf.ca{background:none;border-left-color:transparent;padding-top:0;padding-bottom:0;font-size:10px;font-weight:700;color:#9C8FCB}
+.rf .pos{width:21.6px;height:21.6px;border-radius:50%;background:#EEF4E4;display:flex;align-items:center;justify-content:center;font-size:10.8px}
+.rf.t1 .pos{background:#FFD778}.rf.t2 .pos{background:#CDEBA8}.rf.t3 .pos{background:#FFD0B0}
+.rf .pt{color:var(--c2)}
+.rf.yo{border-color:#7CD13A;background:#F1FBE3}
+.rf .vos{font-style:normal;font-size:10px;background:#8FDB45;color:var(--on);border-radius:5.4px;padding:1px 5.4px;margin-left:5.4px}
+.rf.ca{background:none;border-color:transparent;padding-top:0;padding-bottom:0;font-size:10px;color:var(--mut)}
 </style>
 <style>
 .hola{margin:0;font:600 21.6px/1.2 'Fredoka','Open Sans',sans-serif;color:var(--on)}.hola span{text-transform:capitalize}
