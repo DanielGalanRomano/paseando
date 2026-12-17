@@ -271,7 +271,7 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 3px 0 #BFE09B}
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>.mapa{height:280px;border-radius:16px;z-index:0}.ops{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ops button{padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:#fff}.ops [aria-pressed=true]{background:var(--c);border-color:var(--c2)}.ops :disabled{opacity:.35}.pasos{display:flex;gap:4px}.pasos button{flex:1;border:0;background:none;font-size:12px;color:var(--mut)}.pasos b{display:block;margin:auto;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--line2)}.pasos .now b,.pasos .ok b{background:var(--c);color:var(--on)}.app>main{overflow-y:auto;flex:1;padding:12px 16px 40px;display:flex;flex-direction:column;gap:12px}.app>main>*{flex:none}.rk{width:100%;font-size:13px;border-collapse:collapse}.rk td,.rk th{padding:6px 2px;text-align:right}.rk :first-child{text-align:left}.rk .yo{background:#E3F5C6;font-weight:700}.g:hover,.g:active{transform:none}.g h2{margin:0;font-size:20px}.g p{margin:0}.ib.entrar{width:auto;padding:0 12px;font-weight:700;grid-column:3}header .pts{grid-column:1}.intro img{width:100%;height:150px;object-fit:cover;border-radius:14px}.stepper .st:disabled{cursor:default}.ops button{font:600 14px "Open Sans",sans-serif;border-width:2px}.mapa{flex:none}.fila{display:grid;grid-template-columns:28px minmax(0,1fr) 44px 50px 68px;gap:4px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line2);font-size:13px;font-variant-numeric:tabular-nums}.fila span:nth-child(n+3){text-align:center}.fila span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fila.cab{font-size:11px;font-weight:700;color:var(--mut)}.fila.yo{background:#E3F5C6;border-radius:10px;font-weight:700}.acepto{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}.acepto input{flex:none;width:24px;height:24px;margin:0;padding:0;box-shadow:none;accent-color:#3F7A14}.portada{flex:none;display:block;width:100%;aspect-ratio:2231/617;object-fit:cover;object-position:top}.pts,.ib,.gb,.btn,.ops button,.stepper .n,.podio span,.podio .uno span{border-radius:10px!important}</style>
+<style>.mapa{height:280px;border-radius:16px;z-index:0}.ops{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ops button{padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:#fff}.ops [aria-pressed=true]{background:var(--c);border-color:var(--c2)}.ops :disabled{opacity:.35}.pasos{display:flex;gap:4px}.pasos button{flex:1;border:0;background:none;font-size:12px;color:var(--mut)}.pasos b{display:block;margin:auto;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--line2)}.pasos .now b,.pasos .ok b{background:var(--c);color:var(--on)}.app>main{overflow-y:auto;flex:1;padding:12px 16px 40px;display:flex;flex-direction:column;gap:12px}.app>main>*{flex:none}.rk{width:100%;font-size:13px;border-collapse:collapse}.rk td,.rk th{padding:6px 2px;text-align:right}.rk :first-child{text-align:left}.rk .yo{background:#E3F5C6;font-weight:700}.g:hover,.g:active{transform:none}.g h2{margin:0;font-size:20px}.g p{margin:0}.ib.entrar{width:auto;padding:0 12px;font-weight:700;grid-column:3}header .pts{grid-column:1}.intro img{width:100%;height:150px;object-fit:cover;border-radius:14px}.stepper .st:disabled{cursor:default}.ops button{font:600 14px "Open Sans",sans-serif;border-width:2px}.mapa{flex:none}.fila{display:grid;grid-template-columns:28px minmax(0,1fr) 44px 50px 68px;gap:4px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line2);font-size:13px;font-variant-numeric:tabular-nums}.fila span:nth-child(n+3){text-align:center}.fila span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fila.cab{font-size:11px;font-weight:700;color:var(--mut)}.fila.yo{background:#E3F5C6;border-radius:10px;font-weight:700}.acepto{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}.acepto input{flex:none;width:24px;height:24px;margin:0;padding:0;box-shadow:none;accent-color:#3F7A14}.portada{flex:none;display:block;width:100%;aspect-ratio:2231/617;object-fit:cover;object-position:top}.pts,.ib,.gb,.btn,.ops button,.stepper .n,.podio span,.podio .uno span{border-radius:10px!important}.modo button{flex:1}</style>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -305,29 +305,38 @@ cupo:['¿Cuántas personas en total?',[[2,'2'],[4,'3 a 4'],[8,'5 a 8']]]};
 const PREMIOS=[[50,'🥉 Primer paso'],[200,'🥈 Caminante'],[600,'🥇 Imparable']];
 const nom=(k,v)=>Q[k][1].find(o=>o[0]==v)[1];
 const cuandoTx=c=>new Date(c).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function Mapa({zona,onZona,ops,sel,onSel}){
+function Mapa({zona,onZona,ops,sel,onSel,radio=3000}){
  const el=useRef(),m=useRef(),capa=useRef();
  useEffect(()=>{m.current=L.map(el.current).setView(zona||[-34.6037,-58.3816],12);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m.current);
   capa.current=L.layerGroup().addTo(m.current);m.current.on('click',e=>onZona([e.latlng.lat,e.latlng.lng]));return()=>m.current.remove()},[]);
- useEffect(()=>{capa.current.clearLayers();if(zona)L.circle(zona,{radius:3000,color:'#3F7A14'}).addTo(capa.current);
+ useEffect(()=>{capa.current.clearLayers();if(zona)L.circle(zona,{radius:radio,color:'#3F7A14'}).addTo(capa.current);
   ops.forEach(o=>L.circleMarker([o.lat,o.lng],{radius:o.id===sel?13:8,color:'#10260A',fillColor:'#8FCE58',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(o.lugar+' · '+o.match+'%').on('click',()=>onSel(o.id)).addTo(capa.current))},[zona,ops,sel]);
  return h`<div ref=${el} className="mapa"></div>`}
 function Filtros({yo,onListo,toast,onLogin}){
  let d={};try{d=JSON.parse(localStorage.getItem('pa_borrador'))||{}}catch(e){}
  const[p,sP]=useState(d.p||0),[f,sF]=useState(d.f||{}),[edad,sE]=useState(d.edad||(yo&&yo.edad)||''),[tel,sT]=useState(''),[ok,sOk]=useState(!!d.ok),[zona,sZ]=useState(d.zona||null),[ops,sO]=useState([]),[sel,sS]=useState(null),[b,sB]=useState(false);
+ const[modo,sM]=useState(d.modo||'buscar'),[lugar,sL]=useState(d.lugar||''),[fecha,sFe]=useState(d.fecha||''),crear=modo==='crear';
  const set=(k,v)=>sF(x=>({...x,[k]:v,...(k==='tipo'&&v==='pareja'?{cupo:2}:{})}));
  const listo1=Object.keys(Q).every(k=>f[k]),num=tel.replace(/\D/g,''),listo2=+edad>=18&&ok;
  const args={p_tipo:f.tipo,p_tema:f.tema,p_dur:f.dur,p_cupo:f.cupo,p_lat:zona&&zona[0],p_lng:zona&&zona[1]};
  useEffect(()=>{if(p===2)q(sb.rpc('pa_opciones',args)).then(x=>{sO(x||[]);sS(null)}).catch(()=>toast('No pudimos cargar el mapa de caminatas'))},[p,zona]);
- const pedir=async()=>{if(!yo){try{localStorage.setItem('pa_borrador',JSON.stringify({p,f,edad,ok,zona}))}catch(e){}return onLogin()}sB(true);try{const r=await q(sb.rpc('pa_pedir',{...args,p_edad:+edad,p_tel:num,p_elegida:sel}));try{localStorage.removeItem('pa_borrador')}catch(e){}onListo(r)}catch(e){toast('No se pudo enviar. Probá de nuevo')}sB(false)};
+ const pedir=async()=>{if(!yo){try{localStorage.setItem('pa_borrador',JSON.stringify({p,f,edad,ok,zona,modo,lugar,fecha}))}catch(e){}return onLogin()}sB(true);try{const r=await q(sb.rpc('pa_pedir',{...args,p_edad:+edad,p_tel:num,p_elegida:sel}));try{localStorage.removeItem('pa_borrador')}catch(e){}onListo(r)}catch(e){toast('No se pudo enviar. Probá de nuevo')}sB(false)};
+ const guardar=()=>{try{localStorage.setItem('pa_borrador',JSON.stringify({p,f,edad,ok,zona,modo,lugar,fecha}))}catch(e){}};
+ const crearla=async()=>{if(!yo){guardar();return onLogin()}sB(true);try{await q(sb.rpc('pa_crear',{...args,p_lugar:lugar.trim(),p_cuando:new Date(fecha).toISOString(),p_edad:+edad}));try{localStorage.removeItem('pa_borrador')}catch(e){}sL('');sFe('');sZ(null);sP(0);onListo('creada')}catch(e){toast('No se pudo crear. Podés tener hasta 3 caminatas activas')}sB(false)};
  return h`<section className="g">
-  <nav className="stepper" aria-label="Pasos">${['Mis filtros','Tu edad','Elegí en el mapa'].map((t,i)=>h`<button key=${i} className=${'st'+(i<p?' ok':i===p?' now':'')} disabled=${i>p} onClick=${()=>sP(i)}><span className="n">${i<p?'✓':i+1}</span><span className="l">${t}</span></button>`)}</nav>
+  <div className="ops modo">${[['buscar','Buscar caminata'],['crear','Crear caminata']].map(([v,n])=>h`<button key=${v} aria-pressed=${modo===v} onClick=${()=>sM(v)}>${n}</button>`)}</div>
+  <nav className="stepper" aria-label="Pasos">${['Mis filtros','Tu edad',crear?'Punto y hora':'Elegí en el mapa'].map((t,i)=>h`<button key=${i} className=${'st'+(i<p?' ok':i===p?' now':'')} disabled=${i>p} onClick=${()=>sP(i)}><span className="n">${i<p?'✓':i+1}</span><span className="l">${t}</span></button>`)}</nav>
   ${p===0?h`${Object.entries(Q).map(([k,[t,o]])=>h`<div key=${k}><b>${t}</b><div className="ops">${o.map(([v,n])=>h`<button key=${v} aria-pressed=${f[k]===v} disabled=${k==='cupo'&&f.tipo==='pareja'&&v!==2} onClick=${()=>set(k,v)}>${n}</button>`)}</div></div>`)}
    <button className="btn" disabled=${!listo1} onClick=${()=>sP(1)}>Seguir</button>`
   :p===1?h`<input type="number" min="18" max="99" placeholder="Tu edad (18 o más)" value=${edad} onInput=${e=>sE(e.target.value)}/>
      <div className="ops"><button type="button" aria-pressed=${ok} onClick=${()=>sOk(!ok)}>${ok?'✓ ':'○ '}Acepto recibir un email cuando haya match</button></div>
    <button className="btn" disabled=${!listo2} onClick=${()=>sP(2)}>Seguir</button>`
+  :crear?h`<p className="sm">Poné un lugar público, el día y la hora, y tocá el mapa en el punto de encuentro.</p>
+   <input maxLength="60" placeholder="Lugar, ej. Entrada del parque" value=${lugar} onInput=${e=>sL(e.target.value)}/>
+   <input type="datetime-local" aria-label="Día y hora" value=${fecha} onInput=${e=>sFe(e.target.value)}/>
+   <${Mapa} zona=${zona} onZona=${sZ} ops=${[]} radio=${120}/>
+   <button className="btn" disabled=${b||!zona||lugar.trim().length<4||!(new Date(fecha)>new Date())} onClick=${crearla}>${yo?'Crear caminata':'Ingresar con Google y crear'}</button>`
   :h`<p className="sm">Tocá el mapa para marcar tu zona y elegí un punto.</p>
    <${Mapa} zona=${zona} onZona=${sZ} ops=${ops} sel=${sel} onSel=${sS}/>
    ${ops.filter(o=>o.id===sel).map(o=>h`<div key=${o.id} className="al"><b>${o.lugar}: ${o.match}% de match</b><br/>${nom('tipo',o.tipo)}, ${nom('tema',o.tema)}, ${nom('dur',o.dur)}<br/>${cuandoTx(o.cuando)}</div>`)}
@@ -352,7 +361,7 @@ function App(){
      :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p></section>`}
    ${yo?D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. Te avisamos por email.</p>`:null}
     ${s.puede_cumplir?h`<button className="btn" onClick=${async()=>{try{await q(sb.rpc('pa_cumplir',{p_id:s.id}));await load()}catch(e){toast('No se pudo confirmar')}}}>Ya caminé</button>`:null}</article>`):null}
-   <${Filtros} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{toast(r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>
+   <${Filtros} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{toast(r==='creada'?'Caminata creada 🚶':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>
    <${Ranking} r=${D?D.ranking:pub}/>
   </main>${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
