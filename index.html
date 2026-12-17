@@ -359,9 +359,9 @@ function App(){
   <main>
    ${yo?h`<div className="al">${prox?'🎁 Te faltan '+(prox[0]-premio)+' puntos para '+prox[1]:'🎁 ¡Ganaste todos los premios!'}</div>`
      :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p></section>`}
-   ${yo?D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. Te avisamos por email.</p>`:null}
+   ${yo?D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.creada_por_mi?h`<div className="al">${s.sumados?'🎉 ¡Match! '+(s.sumados===1?'1 persona se sumó':s.sumados+' personas se sumaron'):'⏳ Todavía no se sumó nadie'}</div>`:null}${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. ${s.creada_por_mi?'Te avisamos por email cuando alguien se sume.':'Te avisamos por email.'}</p>`:null}
     ${s.puede_cumplir?h`<button className="btn" onClick=${async()=>{try{await q(sb.rpc('pa_cumplir',{p_id:s.id}));await load()}catch(e){toast('No se pudo confirmar')}}}>Ya caminé</button>`:null}</article>`):null}
-   <${Filtros} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{toast(r==='creada'?'Caminata creada 🚶':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>
+   <${Filtros} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{toast(r==='creada'?'Caminata creada. Te avisamos cuando alguien se sume':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>
    <${Ranking} r=${D?D.ranking:pub}/>
   </main>${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
