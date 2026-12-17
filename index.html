@@ -315,17 +315,16 @@ function Mapa({zona,onZona,ops,sel,onSel}){
 function Filtros({yo,onListo,toast}){
  const[p,sP]=useState(0),[f,sF]=useState({}),[edad,sE]=useState(yo.edad||''),[tel,sT]=useState(yo.tel||''),[ok,sOk]=useState(false),[zona,sZ]=useState(null),[ops,sO]=useState([]),[sel,sS]=useState(null),[b,sB]=useState(false);
  const set=(k,v)=>sF(x=>({...x,[k]:v,...(k==='tipo'&&v==='pareja'?{cupo:2}:{})}));
- const listo1=Object.keys(Q).every(k=>f[k]),num=tel.replace(/\D/g,''),listo2=+edad>=18&&num.length>=10&&ok;
+ const listo1=Object.keys(Q).every(k=>f[k]),num=tel.replace(/\D/g,''),listo2=+edad>=18&&ok;
  const args={p_tipo:f.tipo,p_tema:f.tema,p_dur:f.dur,p_cupo:f.cupo,p_lat:zona&&zona[0],p_lng:zona&&zona[1]};
  useEffect(()=>{if(p===2)q(sb.rpc('pa_opciones',args)).then(x=>{sO(x||[]);sS(null)}).catch(()=>toast('No pudimos cargar el mapa de caminatas'))},[p,zona]);
  const pedir=async()=>{sB(true);try{const r=await q(sb.rpc('pa_pedir',{...args,p_edad:+edad,p_tel:num,p_elegida:sel}));onListo(r)}catch(e){toast('No se pudo enviar. Probá de nuevo')}sB(false)};
  return h`<section className="g">
-  <nav className="pasos">${['Mis filtros','Edad y celular','Elegí en el mapa'].map((s,i)=>h`<button key=${i} className=${i===p?'now':i<p?'ok':''} disabled=${i>p} onClick=${()=>sP(i)}><b>${i<p?'✓':i+1}</b>${s}</button>`)}</nav>
+  <nav className="pasos">${['Mis filtros','Tu edad','Elegí en el mapa'].map((s,i)=>h`<button key=${i} className=${i===p?'now':i<p?'ok':''} disabled=${i>p} onClick=${()=>sP(i)}><b>${i<p?'✓':i+1}</b>${s}</button>`)}</nav>
   ${p===0?h`${Object.entries(Q).map(([k,[t,o]])=>h`<div key=${k}><b>${t}</b><div className="ops">${o.map(([v,n])=>h`<button key=${v} aria-pressed=${f[k]===v} disabled=${k==='cupo'&&f.tipo==='pareja'&&v!==2} onClick=${()=>set(k,v)}>${n}</button>`)}</div></div>`)}
    <button className="btn" disabled=${!listo1} onClick=${()=>sP(1)}>Seguir</button>`
   :p===1?h`<input type="number" min="18" max="99" placeholder="Tu edad (18 o más)" value=${edad} onInput=${e=>sE(e.target.value)}/>
-   <input type="tel" placeholder="Celular con código, ej. 5491122334455" value=${tel} onInput=${e=>sT(e.target.value)}/>
-   <label className="sm"><input type="checkbox" style=${{width:'auto'}} checked=${ok} onChange=${e=>sOk(e.target.checked)}/> Acepto recibir un WhatsApp cuando haya match</label>
+     <label className="sm"><input type="checkbox" style=${{width:'auto'}} checked=${ok} onChange=${e=>sOk(e.target.checked)}/> Acepto recibir un email cuando haya match</label>
    <button className="btn" disabled=${!listo2} onClick=${()=>sP(2)}>Seguir</button>`
   :h`<p className="sm">Tocá el mapa para marcar tu zona y elegí un punto.</p>
    <${Mapa} zona=${zona} onZona=${sZ} ops=${ops} sel=${sel} onSel=${sS}/>
@@ -345,7 +344,7 @@ function App(){
  return h`<div className="app"><header><span className="pts">🔥 <b>${yo.racha}</b> · 🎁 <b>${yo.premio}</b></span><${Logo}/><button className="ib" onClick=${salir}>Salir</button></header>
   <main>
    <div className="al">${prox?'Te faltan '+(prox[0]-yo.premio)+' puntos para '+prox[1]:'¡Ganaste todos los premios!'}<br/><small>${PREMIOS.filter(x=>x[0]<=yo.premio).map(x=>x[1]).join(' · ')}</small></div>
-   ${D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. Te avisamos por WhatsApp.</p>`:null}
+   ${D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. Te avisamos por email.</p>`:null}
     ${s.puede_cumplir?h`<button className="btn" onClick=${async()=>{try{await q(sb.rpc('pa_cumplir',{p_id:s.id}));await load()}catch(e){toast('No se pudo confirmar')}}}>Ya caminé</button>`:null}</article>`)}
    <${Filtros} yo=${yo} toast=${toast} onListo=${async r=>{toast(r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>
    <section className="g"><b>🏆 Ranking</b><table className="rk"><thead><tr><th>Nombre</th><th>Racha</th><th>Puntos</th><th>Cumplidas</th></tr></thead>
