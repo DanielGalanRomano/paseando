@@ -474,6 +474,27 @@ function Logros({g,racha}){
   ${ver?h`<p className="sm">10 puntos por cada día que entrás y 50 por cada caminata cumplida.</p><div className="stats"><div><b>🔥 ${racha}</b><span>Racha</span></div><div><b>📅 ${g.dias}</b><span>Días</span></div><div><b>✅ ${g.c}</b><span>Cumplidas</span></div></div>
    <div className="bd">${INSIGNIAS.map(([ic,t,d,ok])=>h`<div key=${t} className=${'bx'+(ok(g)?' on':'')}><span>${ic}</span><b>${t}</b><small>${d}</small></div>`)}</div>`:null}
   ${boom?h`<${Confetti}/>`:null}</section>`}
+function Caminantes({toast}){
+ const[d,sD]=useState(null),[con,sCon]=useState(null),[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false);
+ const cargar=async()=>{try{sD(await q(sb.rpc('ca_lista')));if(con)sMs(await q(sb.rpc('ca_chat',{p_con:con.id})))}catch(e){}};
+ useEffect(()=>{cargar();const i=setInterval(cargar,10000);return()=>clearInterval(i)},[con&&con.id]);
+ if(!d)return null;
+ const ver=async v=>{if(v&&!confirm('Vas a aparecer como "Nombre A." y otras personas podrán escribirte. ¿Confirmás que sos mayor de 18?'))return;try{await q(sb.rpc('ca_visible',{p_visible:v}));await cargar()}catch(e){toast('No se pudo guardar')}};
+ const abrir=c=>{sMs([]);sTx('');sCon(c)};
+ const enviar=async()=>{if(!tx.trim())return;sB(true);try{await q(sb.rpc('ca_enviar',{p_para:con.id,p_texto:tx}));sTx('');await cargar()}catch(e){toast('No se pudo enviar el mensaje')}sB(false)};
+ const bloquear=async()=>{if(!confirm('¿Bloquear a '+con.nombre+'?'))return;try{await q(sb.rpc('ca_bloquear',{p_a:con.id}));sCon(null);await cargar()}catch(e){toast('No se pudo bloquear')}};
+ return h`<section className="g"><h2>👟 Caminantes</h2>
+  <button className="btn s" onClick=${()=>ver(!d.visible)}>${d.visible?'Ocultarme de la lista':'Aparecer en la lista'}</button>
+  ${!d.visible?h`<p className="sm">Activá tu perfil para ver a quién escribirle.</p>`
+  :con?h`<div className="fl"><b>${con.nombre}</b>
+    ${ms.map(m=>h`<div key=${m.id} className="al" style=${{textAlign:m.mio?'right':'left'}}>${m.texto}</div>`)}
+    <input maxLength="500" placeholder="Escribí tu mensaje" value=${tx} onInput=${e=>sTx(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&!b&&enviar()}/>
+    <button className="btn" disabled=${b||!tx.trim()} onClick=${enviar}>Enviar</button>
+    <div className="dos"><button className="btn s" onClick=${()=>sCon(null)}>Volver</button><button className="btn s" onClick=${bloquear}>Bloquear</button></div></div>`
+  :d.gente.length?d.gente.map(c=>h`<div key=${c.id} className="al"><b>${c.nuevo?c.nombre+' es nuevo caminante! escribile!':c.nombre}</b>
+    <button className="btn" onClick=${()=>abrir(c)}>Escribile${c.sin_leer?' ('+c.sin_leer+' sin leer)':''}</button></div>`)
+  :h`<p className="sm">Todavía no hay otros caminantes en la lista.</p>`}
+ </section>`}
 const TIT={buscar:'Buscar caminata',crear:'Crear caminata',terminos:'Términos y condiciones',borrar:'Borrar cuenta'};
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[abierto,sAb]=useState(false),[ab,sAbs]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[nombre,sNombre]=useState('');
@@ -489,6 +510,7 @@ function App(){
   <main>
    ${yo?h`<h1 className="hola">Hola<span>${nombre?', '+nombre:''}</span> 👋</h1>`:null}
    <${Abiertas} lista=${ab} yo=${yo} toast=${toast} load=${load} onLogin=${google} onCrear=${()=>sPop('crear')} onTerminos=${()=>sPop('terminos')}/>
+   <${Caminantes} toast=${toast}/>
    ${yo?null
      :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p><p className="sm">Al entrar aceptás los <button className="lk in" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p></section>`}
    ${yo?D.mias.map(s=>h`<article key=${s.id} className="g"><b>${s.estado==='asignada'?'🚶 '+s.lugar:'⏳ Buscando tu match'}</b>${s.creada_por_mi?h`<div className="al">${s.sumados?'🎉 ¡Match! '+(s.sumados===1?'1 persona se sumó':s.sumados+' personas se sumaron'):'⏳ Todavía no se sumó nadie'}</div>`:null}${s.cuando?h`<p className="sm">${cuandoTx(s.cuando)}. ${s.creada_por_mi?'Te avisamos por email cuando alguien se sume.':'Te avisamos por email.'}</p>`:null}
