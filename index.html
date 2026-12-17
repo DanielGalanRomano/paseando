@@ -326,7 +326,7 @@ function Filtros({yo,onListo,toast,onLogin}){
   ${p===0?h`${Object.entries(Q).map(([k,[t,o]])=>h`<div key=${k}><b>${t}</b><div className="ops">${o.map(([v,n])=>h`<button key=${v} aria-pressed=${f[k]===v} disabled=${k==='cupo'&&f.tipo==='pareja'&&v!==2} onClick=${()=>set(k,v)}>${n}</button>`)}</div></div>`)}
    <button className="btn" disabled=${!listo1} onClick=${()=>sP(1)}>Seguir</button>`
   :p===1?h`<input type="number" min="18" max="99" placeholder="Tu edad (18 o más)" value=${edad} onInput=${e=>sE(e.target.value)}/>
-     <label className="acepto"><input type="checkbox" checked=${ok} onChange=${e=>sOk(e.target.checked)}/> Acepto recibir un email cuando haya match</label>
+     <div className="ops"><button type="button" aria-pressed=${ok} onClick=${()=>sOk(!ok)}>${ok?'✓ ':'○ '}Acepto recibir un email cuando haya match</button></div>
    <button className="btn" disabled=${!listo2} onClick=${()=>sP(2)}>Seguir</button>`
   :h`<p className="sm">Tocá el mapa para marcar tu zona y elegí un punto.</p>
    <${Mapa} zona=${zona} onZona=${sZ} ops=${ops} sel=${sel} onSel=${sS}/>
