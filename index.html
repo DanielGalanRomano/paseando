@@ -415,6 +415,31 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 .lm-pie{display:flex;gap:9px;padding:12px 14px}
 .lm-pie .btn{flex:1}
 </style>
+
+<style>
+.pop-abierto .ca-fab{display:none}
+/* Crear caminata: todo en una pantalla, boton siempre visible */
+.modal.crm{height:100%;gap:8px;padding:10px 12px 12px;overflow:hidden}
+.crm .mh h2{font-size:16.5px}
+.crm .mh .ib{width:32px;height:32px}
+.crm>.fl{flex:1 1 auto;min-height:0;gap:8px}
+.crm .stepper{margin:0}
+.crm .stepper .n{width:24px;height:24px;font-size:12px}
+.crm .stepper .st:not(:last-child):after{top:10px;left:calc(50% + 16px);right:calc(-50% + 16px);height:3px}
+.crm .stepper .l{font-size:10px}
+.crm .stepper .st{gap:3px}
+.crm .cr{flex:1;min-height:0;gap:8px}
+.crm .cr-b{padding:9px 10px;gap:7px;border-radius:15px}
+.crm .cr-b.mp{flex:1 1 0;min-height:0}
+.crm .cr-t{font-size:13.5px;gap:7px}
+.crm .cr-t i{width:21px;height:21px;font-size:11.5px}
+.crm .cr input,.crm .cr select{height:40px;font-size:15px!important;border-radius:12px}
+.crm .cr .cuando{gap:8px}
+.crm .cuando label b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.crm .mapa-w{height:auto;flex:1 1 0;min-height:130px;border-radius:12px}
+.crm .btn{flex:none;min-height:44px}
+@media(max-height:640px){.crm .stepper .l{display:none}.crm .mh h2{font-size:15px}}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -630,17 +655,12 @@ function Filtros({yo,modo,onListo,toast,onLogin}){
    <details className="tc"><summary>Leer los términos y condiciones</summary><${Terminos}/></details>
    <button className="btn" disabled=${!listo2} onClick=${()=>sP(2)}>Seguir</button>`
   :crear?h`<div className="cr">
-   <p className="cr-intro">Elegí un lugar público, el día y la hora, y marcá el punto de encuentro en el mapa.</p>
-   <section className=${'cr-b'+(lugar.trim().length>=4?' ok':'')}><div className="cr-t"><i>${lugar.trim().length>=4?'✓':'1'}</i>¿Dónde se juntan?<small>${lugar.length}/60</small></div>
-    <input maxLength="60" placeholder="Ej. Entrada del parque" aria-label="Nombre del lugar" value=${lugar} onInput=${e=>sL(e.target.value)}/></section>
-   <section className=${'cr-b'+(new Date(fecha)>new Date()?' ok':'')}><div className="cr-t"><i>${new Date(fecha)>new Date()?'✓':'2'}</i>¿Cuándo?</div>
+   <section className=${'cr-b'+(lugar.trim().length>=4&&new Date(fecha)>new Date()?' ok':'')}><div className="cr-t"><i>${lugar.trim().length>=4&&new Date(fecha)>new Date()?'✓':'1'}</i>¿Dónde y cuándo?<small>${lugar.length}/60</small></div>
+    <input maxLength="60" placeholder="Lugar, ej. Entrada del parque" aria-label="Nombre del lugar" value=${lugar} onInput=${e=>sL(e.target.value)}/>
     <${Cuando} v=${fecha} on=${sFe}/></section>
-   <section className=${'cr-b'+(zona?' ok':'')}><div className="cr-t"><i>${zona?'✓':'3'}</i>Marcá el punto exacto</div>
-    <${Mapa} zona=${zona} onZona=${sZ} ops=${[]} radio=${0} grande pista toast=${toast}/>
-    <div className=${'cr-ub'+(zona?'':' vacio')}>${zona?h`<span>📍 Punto marcado. Podés arrastrar el pin para ajustarlo.</span>`:h`<span>Todavía no marcaste el punto. Tocá el mapa o usá “Mi ubicación”.</span>`}</div></section>
-   ${zona&&lugar.trim().length>=4?h`<div className="cr-res"><b>🚶 ${lugar.trim()}</b><span>🗓️ ${cuandoTx(fecha)}</span><span>Quienes te escriban verán el nombre como link al mapa.</span></div>`:null}
-   <button className="btn" disabled=${b||!zona||lugar.trim().length<4||!(new Date(fecha)>new Date())} onClick=${crearla}>${yo?'Crear caminata':'Ingresar con Google y crear'}</button>
-   ${!zona||lugar.trim().length<4?h`<p className="cr-falta">${lugar.trim().length<4?'Escribí el lugar':'Marcá el punto en el mapa'} para poder crearla</p>`:null}
+   <section className=${'cr-b mp'+(zona?' ok':'')}><div className="cr-t"><i>${zona?'✓':'2'}</i>Punto exacto<small>${zona?'Arrastrá el pin para ajustar':''}</small></div>
+    <${Mapa} zona=${zona} onZona=${sZ} ops=${[]} radio=${0} pista toast=${toast}/></section>
+   <button className="btn" disabled=${b||!zona||lugar.trim().length<4||!(new Date(fecha)>new Date())} onClick=${crearla}>${lugar.trim().length<4?'Escribí el lugar':!zona?'Marcá el punto en el mapa':!(new Date(fecha)>new Date())?'Elegí una hora futura':yo?'Crear caminata':'Ingresar con Google y crear'}</button>
   </div>`
   :h`<p className="sm">Tocá el mapa para marcar tu zona y elegí un punto.</p>
    <${Mapa} zona=${zona} onZona=${sZ} ops=${ops} sel=${sel} onSel=${sS} toast=${toast}/>
@@ -721,6 +741,7 @@ function Caminantes({toast,yo,onLogin}){
 const TIT={buscar:'Buscar caminata',crear:'Crear caminata',terminos:'Términos y condiciones',borrar:'Borrar cuenta'};
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[abierto,sAb]=useState(false),[ab,sAbs]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[rk,sRk]=useState(false),[nombre,sNombre]=useState('');
+ useEffect(()=>{document.body.classList.toggle('pop-abierto',!!pop)},[pop]);
  useEffect(()=>{const k=e=>{if(e.key==='Escape'){sPop(null);sAb(false);sMenu(false);sRk(false)}};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
  const abiertas=async()=>{try{sAbs((await q(sb.rpc('pa_abiertas')))||[])}catch(e){}};
  const toast=m=>{sTt(m);setTimeout(()=>sTt(''),3500)};
@@ -741,7 +762,7 @@ function App(){
     ${s.cuando&&new Date(s.cuando)>new Date()?h`<${Invitar} id=${(ab.find(c=>c.mi_solicitud===s.id)||{}).id} lugar=${s.lugar} cuando=${s.cuando}/>`:null}
     <button className="btn s" onClick=${async()=>{if(!confirm('¿Cancelar?'))return;try{await q(sb.rpc('pa_cancelar',{p_id:s.id}));await load()}catch(e){toast('No se pudo cancelar')}}}>Cancelar</button>
     ${s.puede_cumplir?h`<button className="btn" onClick=${async()=>{try{await q(sb.rpc('pa_cumplir',{p_id:s.id}));await load()}catch(e){toast('No se pudo confirmar')}}}>Ya caminé</button>`:null}</article>`):null}
-  </main><button className="fab-rk" aria-label="Ver ranking" onClick=${()=>sRk(true)}>🏆</button><button className="fab-cr" aria-label="Crear caminata" onClick=${()=>sPop('crear')}>🚶<i>+</i></button>${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className="modal" role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="ib" aria-label="Cerrar" onClick=${()=>sPop(null)}>✕</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} modo=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{sPop(null);toast(r==='creada'?'Caminata creada. Te avisamos cuando alguien se sume':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>`}</div></div>`:null}${abierto?h`<div className="velo" onClick=${()=>sAb(false)}><div className="hoja lg-hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sAb(false)}>✕</button><${Logros} g=${g} racha=${yo?yo.racha:0}/></div></div>`:null}${rk?h`<div className="velo" onClick=${()=>sRk(false)}><div className="hoja lg-hoja rk-hoja" role="dialog" aria-label="Ranking" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sRk(false)}>✕</button><${Ranking} r=${D?D.ranking:pub}/></div></div>`:null}${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
+  </main><button className="fab-rk" aria-label="Ver ranking" onClick=${()=>sRk(true)}>🏆</button><button className="fab-cr" aria-label="Crear caminata" onClick=${()=>sPop('crear')}>🚶<i>+</i></button>${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className=${'modal'+(pop==='crear'?' crm':'')} role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="ib" aria-label="Cerrar" onClick=${()=>sPop(null)}>✕</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} modo=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{sPop(null);toast(r==='creada'?'Caminata creada. Te avisamos cuando alguien se sume':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>`}</div></div>`:null}${abierto?h`<div className="velo" onClick=${()=>sAb(false)}><div className="hoja lg-hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sAb(false)}>✕</button><${Logros} g=${g} racha=${yo?yo.racha:0}/></div></div>`:null}${rk?h`<div className="velo" onClick=${()=>sRk(false)}><div className="hoja lg-hoja rk-hoja" role="dialog" aria-label="Ranking" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sRk(false)}>✕</button><${Ranking} r=${D?D.ranking:pub}/></div></div>`:null}${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
 
 </script>
