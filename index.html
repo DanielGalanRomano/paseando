@@ -363,6 +363,58 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 .ca-m{align-self:flex-start;max-width:80%;background:#fff;border-radius:16px 16px 16px 4px;padding:8px 12px;overflow-wrap:anywhere}.ca-m.yo{align-self:flex-end;background:#C9EDA5;border-radius:16px 16px 4px 16px}
 .ca-pie{display:flex;gap:8px;padding:10px}.ca-pie input{flex:1;min-width:0;border:1px solid #DDD;border-radius:99px;padding:10px 14px;font:inherit;font-size:16px}.ca-pie button{width:44px;border:0;border-radius:50%;background:#8FCE58;cursor:pointer}.ca-pie button:disabled{opacity:.45}
 </style>
+
+<style>
+/* ===== Pin GPS ===== */
+.pin{background:none!important;border:0!important;overflow:visible}
+.pin svg{display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:caer .38s var(--ease) both;transform-origin:50% 100%}
+.pin-s{position:absolute;left:50%;bottom:-2px;width:14px;height:5px;margin-left:-7px;border-radius:50%;background:rgba(0,0,0,.28);z-index:-1}
+@keyframes caer{0%{transform:translateY(-22px) scale(.9);opacity:0}60%{transform:translateY(2px);opacity:1}100%{transform:none;opacity:1}}
+.mapa-w{position:relative;height:252px;border-radius:16px;overflow:hidden;border:1.8px solid #D8E8C2}
+.mapa-w.grande{height:290px}
+.mapa-w .mapa{height:100%;border-radius:0}
+.mapa-loc{position:absolute;top:10px;right:10px;z-index:500;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:99px;background:#fff;color:var(--on);font:600 12.5px 'Fredoka','Open Sans',sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
+.mapa-loc:active{transform:scale(.96)}
+.mapa-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:500;max-width:calc(100% - 24px);padding:7px 13px;border-radius:99px;background:rgba(16,38,10,.82);color:#fff;font:600 12px 'Fredoka','Open Sans',sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .25s}
+.mapa-hint.off{opacity:0}
+
+/* ===== Pop up crear caminata ===== */
+.cr{display:flex;flex-direction:column;gap:12px}
+.cr-intro{margin:0;font-size:12.5px;line-height:1.4;color:var(--mut)}
+.cr-b{background:#fff;border:1.8px solid #D8E8C2;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,box-shadow .2s}
+.cr-b.ok{border-color:#6DB233}
+.cr-t{display:flex;align-items:center;gap:9px;font:600 14.5px 'Fredoka','Open Sans',sans-serif;color:var(--on)}
+.cr-t i{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#EEF4E4;color:var(--c2);font:700 12.5px 'Fredoka','Open Sans',sans-serif;font-style:normal;transition:background .2s,color .2s}
+.cr-b.ok .cr-t i{background:#6DB233;color:#fff}
+.cr-t small{margin-left:auto;font:600 11px 'Open Sans',sans-serif;color:var(--mut)}
+.cr input,.cr select{height:46px}
+.cr .cuando{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+.cr .cuando label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cr .cuando label b{font:600 11.5px 'Open Sans',sans-serif;color:var(--mut)}
+.cr-ub{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:#F3F9EA;color:var(--on);font-size:12.5px;line-height:1.35}
+.cr-ub.vacio{background:#FFFBEA;color:#7A5B00}
+.cr-res{display:flex;flex-direction:column;gap:3px;padding:11px 13px;border-radius:16px;background:linear-gradient(145deg,#2F6310,#4E9419);color:#fff;font-size:13px;animation:up .4s var(--ease) both}
+.cr-res b{font:600 15px 'Fredoka','Open Sans',sans-serif;overflow-wrap:anywhere}
+.cr-falta{margin:0;text-align:center;font-size:11.7px;color:var(--mut)}
+
+/* ===== Link de ubicación en la lista de caminantes ===== */
+.ca-nom .ca-cr{overflow-wrap:anywhere}
+.ca-loc{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:600;color:#1A5FD0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.ca-loc:hover{color:#0F46A6}
+.ca-fila:focus-visible,.ca-loc:focus-visible{outline:2px solid #1A5FD0;outline-offset:2px}
+
+/* ===== Pop up de mapa embebido ===== */
+.lm-velo{position:fixed;inset:0;z-index:2000;background:rgba(16,38,10,.55);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);animation:fade .2s both}
+.lm{width:min(440px,100%);max-height:100%;display:flex;flex-direction:column;background:#FBFEF6;border:2.7px solid #D8E8C2;border-radius:22px;overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.35);animation:pop .22s var(--ease) both;font-family:'Fredoka','Open Sans',sans-serif;color:var(--on)}
+.lm-h{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.lm-h div{flex:1;min-width:0;display:flex;flex-direction:column}
+.lm-h b{font-size:16px;overflow-wrap:anywhere}
+.lm-h small{font:500 12px 'Open Sans',sans-serif;color:var(--mut);text-transform:capitalize}
+.lm-h button{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:#EEF4E4;color:var(--ink);font:700 15px 'Open Sans';cursor:pointer}
+.lm-mapa{height:min(340px,52dvh);z-index:0}
+.lm-pie{display:flex;gap:9px;padding:12px 14px}
+.lm-pie .btn{flex:1}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -530,14 +582,33 @@ function Abiertas({lista:todas,yo,toast,load,onLogin,onCrear,onTerminos}){
    :c.anotados>=c.cupo?h`<p className="sm">Completa</p>`
    :h`<button className="btn" disabled=${b} onClick=${()=>{if(!yo)return onLogin();const e=yo.edad||+edad||+prompt('¿Cuántos años tenés?');if(!(e>=18))return toast('Tenés que tener 18 años o más para sumarte');hacer('pa_sumarse',{p_id:c.id,p_edad:e},'¡Te sumaste! 🚶')}}>Sumarme</button>`}${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div>`)}</div>
   <p className="sm">Al sumarte aceptás recibir avisos por email y los <button className="lk in" onClick=${onTerminos}>términos y condiciones</button>.</p></div>`}
-function Mapa({zona,onZona,ops,sel,onSel,radio=3000}){
- const el=useRef(),m=useRef(),capa=useRef();
- useEffect(()=>{m.current=L.map(el.current).setView(zona||[-34.6037,-58.3816],12);
+const PIN=L.divIcon({className:'pin',iconSize:[36,46],iconAnchor:[18,45],tooltipAnchor:[0,-40],html:'<svg viewBox="0 0 36 46" width="36" height="46" aria-hidden="true"><path d="M18 45S3 28.5 3 17.5a15 15 0 0 1 30 0C33 28.5 18 45 18 45z" fill="#E5533A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="17.5" r="6.2" fill="#fff"/></svg><i class="pin-s"></i>'});
+const urlMapa=(la,ln)=>'https://www.google.com/maps/search/?api=1&query='+la+','+ln;
+function Mapa({zona,onZona,ops,sel,onSel,radio=3000,grande,pista,toast}){
+ const el=useRef(),m=useRef(),capa=useRef(),cb=useRef();cb.current=onZona;
+ useEffect(()=>{m.current=L.map(el.current).setView(zona||[-34.6037,-58.3816],zona?16:12);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m.current);
-  capa.current=L.layerGroup().addTo(m.current);m.current.on('click',e=>onZona([e.latlng.lat,e.latlng.lng]));const tm=setTimeout(()=>m.current&&m.current.invalidateSize(),300);return()=>{clearTimeout(tm);m.current.remove()}},[]);
- useEffect(()=>{capa.current.clearLayers();if(zona)L.circle(zona,{radius:radio,color:'#3F7A14'}).addTo(capa.current);
-  ops.forEach(o=>L.circleMarker([o.lat,o.lng],{radius:o.id===sel?12:7,color:'#10260A',fillColor:'#8FCE58',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(o.lugar+' · '+o.match+'%').on('click',()=>onSel(o.id)).addTo(capa.current))},[zona,ops,sel]);
- return h`<div ref=${el} className="mapa"></div>`}
+  capa.current=L.layerGroup().addTo(m.current);m.current.on('click',e=>cb.current([e.latlng.lat,e.latlng.lng]));const tm=setTimeout(()=>m.current&&m.current.invalidateSize(),300);return()=>{clearTimeout(tm);m.current.remove()}},[]);
+ useEffect(()=>{capa.current.clearLayers();
+  ops.forEach(o=>L.circleMarker([o.lat,o.lng],{radius:o.id===sel?12:7,color:'#10260A',fillColor:'#8FCE58',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(o.lugar+' · '+o.match+'%').on('click',()=>onSel(o.id)).addTo(capa.current));
+  if(zona){if(radio)L.circle(zona,{radius:radio,color:'#3F7A14',weight:2,fillOpacity:.08}).addTo(capa.current);
+   L.marker(zona,{icon:PIN,draggable:true,autoPan:true,keyboard:false,zIndexOffset:1000,title:'Punto elegido'}).on('dragend',e=>{const p=e.target.getLatLng();cb.current([p.lat,p.lng])}).addTo(capa.current)}},[zona,ops,sel]);
+ const ubicar=()=>{if(!navigator.geolocation)return toast&&toast('Tu navegador no permite ubicarte');
+  navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];m.current.setView(c,16);cb.current(c)},()=>toast&&toast('No pudimos obtener tu ubicación. Revisá los permisos'),{enableHighAccuracy:true,timeout:9000})};
+ return h`<div className=${'mapa-w'+(grande?' grande':'')}><div ref=${el} className="mapa"></div>
+  <button type="button" className="mapa-loc" onClick=${ubicar}>📍 Mi ubicación</button>
+  ${pista?h`<span className=${'mapa-hint'+(zona?' off':'')}>Tocá el mapa para poner el pin</span>`:null}</div>`}
+function VerMapa({loc,onCerrar}){
+ const el=useRef();
+ useEffect(()=>{const mp=L.map(el.current).setView([loc.lat,loc.lng],16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mp);
+  L.marker([loc.lat,loc.lng],{icon:PIN,keyboard:false}).addTo(mp);
+  const tm=setTimeout(()=>mp.invalidateSize(),250),k=e=>{if(e.key==='Escape')onCerrar()};addEventListener('keydown',k);
+  return()=>{clearTimeout(tm);removeEventListener('keydown',k);mp.remove()}},[loc.lat,loc.lng]);
+ return ReactDOM.createPortal(h`<div className="lm-velo" onClick=${onCerrar}><div className="lm" role="dialog" aria-label=${'Ubicación de '+loc.nombre} onClick=${e=>e.stopPropagation()}>
+  <div className="lm-h"><div><b>📍 ${loc.nombre}</b><small>${loc.cuando?cuandoTx(loc.cuando):'Punto de encuentro'}</small></div><button aria-label="Cerrar" onClick=${onCerrar}>✕</button></div>
+  <div ref=${el} className="lm-mapa"></div>
+  <div className="lm-pie"><a className="btn" href=${urlMapa(loc.lat,loc.lng)} target="_blank" rel="noopener noreferrer">🧭 Cómo llegar</a></div></div></div>`,document.body)}
 function Filtros({yo,modo,onListo,toast,onLogin}){
  let d={};try{d=JSON.parse(localStorage.getItem('pa_borrador'))||{}}catch(e){}
  if(d.modo!==modo)d={};
@@ -558,13 +629,21 @@ function Filtros({yo,modo,onListo,toast,onLogin}){
      <div className="ops"><button type="button" aria-pressed=${ok} onClick=${()=>sOk(!ok)}>${ok?'✓ ':'○ '}Acepto recibir un email cuando haya match y los términos y condiciones</button></div>
    <details className="tc"><summary>Leer los términos y condiciones</summary><${Terminos}/></details>
    <button className="btn" disabled=${!listo2} onClick=${()=>sP(2)}>Seguir</button>`
-  :crear?h`<p className="sm">Poné un lugar público, el día y la hora, y tocá el mapa en el punto de encuentro.</p>
-   <input maxLength="60" placeholder="Lugar, ej. Entrada del parque" value=${lugar} onInput=${e=>sL(e.target.value)}/>
-   <${Cuando} v=${fecha} on=${sFe}/>
-   <${Mapa} zona=${zona} onZona=${sZ} ops=${[]} radio=${120}/>
-   <button className="btn" disabled=${b||!zona||lugar.trim().length<4||!(new Date(fecha)>new Date())} onClick=${crearla}>${yo?'Crear caminata':'Ingresar con Google y crear'}</button>`
+  :crear?h`<div className="cr">
+   <p className="cr-intro">Elegí un lugar público, el día y la hora, y marcá el punto de encuentro en el mapa.</p>
+   <section className=${'cr-b'+(lugar.trim().length>=4?' ok':'')}><div className="cr-t"><i>${lugar.trim().length>=4?'✓':'1'}</i>¿Dónde se juntan?<small>${lugar.length}/60</small></div>
+    <input maxLength="60" placeholder="Ej. Entrada del parque" aria-label="Nombre del lugar" value=${lugar} onInput=${e=>sL(e.target.value)}/></section>
+   <section className=${'cr-b'+(new Date(fecha)>new Date()?' ok':'')}><div className="cr-t"><i>${new Date(fecha)>new Date()?'✓':'2'}</i>¿Cuándo?</div>
+    <${Cuando} v=${fecha} on=${sFe}/></section>
+   <section className=${'cr-b'+(zona?' ok':'')}><div className="cr-t"><i>${zona?'✓':'3'}</i>Marcá el punto exacto</div>
+    <${Mapa} zona=${zona} onZona=${sZ} ops=${[]} radio=${0} grande pista toast=${toast}/>
+    <div className=${'cr-ub'+(zona?'':' vacio')}>${zona?h`<span>📍 Punto marcado. Podés arrastrar el pin para ajustarlo.</span>`:h`<span>Todavía no marcaste el punto. Tocá el mapa o usá “Mi ubicación”.</span>`}</div></section>
+   ${zona&&lugar.trim().length>=4?h`<div className="cr-res"><b>🚶 ${lugar.trim()}</b><span>🗓️ ${cuandoTx(fecha)}</span><span>Quienes te escriban verán el nombre como link al mapa.</span></div>`:null}
+   <button className="btn" disabled=${b||!zona||lugar.trim().length<4||!(new Date(fecha)>new Date())} onClick=${crearla}>${yo?'Crear caminata':'Ingresar con Google y crear'}</button>
+   ${!zona||lugar.trim().length<4?h`<p className="cr-falta">${lugar.trim().length<4?'Escribí el lugar':'Marcá el punto en el mapa'} para poder crearla</p>`:null}
+  </div>`
   :h`<p className="sm">Tocá el mapa para marcar tu zona y elegí un punto.</p>
-   <${Mapa} zona=${zona} onZona=${sZ} ops=${ops} sel=${sel} onSel=${sS}/>
+   <${Mapa} zona=${zona} onZona=${sZ} ops=${ops} sel=${sel} onSel=${sS} toast=${toast}/>
    ${ops.filter(o=>o.id===sel).map(o=>h`<div key=${o.id} className="al"><b>${o.lugar}: ${o.match}% de match</b><br/>${nom('tipo',o.tipo)}, ${nom('tema',o.tema)}, ${nom('dur',o.dur)}<br/>${cuandoTx(o.cuando)}</div>`)}
    <button className="btn" disabled=${b||!zona} onClick=${pedir}>${yo?'Pedir caminata':'Ingresar con Google y pedir'}</button>`}
  </div>`}
@@ -603,7 +682,7 @@ function Logros({g,racha}){
   <div className="lg-how"><span>📅 +10 pts por día que entrás</span><span>🚶 +50 pts por caminata</span></div>
   ${boom?h`<${Confetti}/>`:null}</div>`}
 function Caminantes({toast,yo,onLogin}){
- const[d,sD]=useState(null),[open,sO]=useState(false),[con,sCon]=useState(null),[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false);
+ const[d,sD]=useState(null),[open,sO]=useState(false),[con,sCon]=useState(null),[loc,sLoc]=useState(null),[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false);
  const fin=useRef(),antes=useRef(0),actual=useRef(null);actual.current=con&&con.id;
  const cargar=async()=>{try{const id=actual.current;if(id){const m=await q(sb.rpc('ca_chat',{p_con:id}));if(actual.current===id)sMs(m)}sD(await q(sb.rpc('ca_lista')))}catch(e){}};
  useEffect(()=>{cargar();const i=setInterval(cargar,5000);return()=>clearInterval(i)},[con&&con.id]);
@@ -621,9 +700,9 @@ function Caminantes({toast,yo,onLogin}){
  const enviar=async()=>{if(!tx.trim()||b)return;sB(true);try{await q(sb.rpc('ca_enviar',{p_para:con.id,p_texto:tx}));sTx('');await cargar()}catch(e){toast('No se pudo enviar el mensaje')}sB(false)};
  const bloquear=async()=>{if(!confirm('¿Bloquear a '+con.nombre+'?'))return;try{await q(sb.rpc('ca_bloquear',{p_a:con.id}));sCon(null);await cargar()}catch(e){toast('No se pudo bloquear')}};
  const Av=c=>h`<span className="ca-av">${c.nombre[0]}</span>`;
- const fila=c=>h`<button key=${c.id} className="ca-fila" onClick=${()=>abrir(c)}>${Av(c)}
-  <span className="ca-nom"><b>${c.nombre}</b><small>${c.nuevo?'es nuevo caminante! escribile!':'Caminante'}</small>${c.caminata?h`<small className="ca-cr">🚶 Creador de: ${c.caminata}</small>`:null}</span>
-  <span className="ca-chip">💬 Chatear${c.sin_leer>0?h`<i className="ca-n">${c.sin_leer}</i>`:null}</span></button>`;
+ const fila=c=>h`<div key=${c.id} className="ca-fila" role="button" tabIndex="0" onClick=${()=>abrir(c)} onKeyDown=${e=>(e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget&&(e.preventDefault(),abrir(c))}>${Av(c)}
+  <span className="ca-nom"><b>${c.nombre}</b><small>${c.nuevo?'es nuevo caminante! escribile!':'Caminante'}</small>${c.caminata?h`<small className="ca-cr">🚶 Creador de: ${c.caminata_lat!=null&&c.caminata_lng!=null?h`<button type="button" className="ca-loc" title="Ver ubicación en el mapa" onClick=${e=>{e.stopPropagation();sLoc({lat:+c.caminata_lat,lng:+c.caminata_lng,nombre:c.caminata,cuando:c.caminata_cuando})}}>${c.caminata}</button>`:c.caminata}</small>`:null}</span>
+  <span className="ca-chip">💬 Chatear${c.sin_leer>0?h`<i className="ca-n">${c.sin_leer}</i>`:null}</span></div>`;
  const orden=[...gente].sort((x,y)=>y.sin_leer-x.sin_leer);
  return h`<section className="ca-card">
    <div className="ca-top"><h2>👟 Nuevos caminantes</h2>${d.visible?h`<button className="ca-lk" onClick=${()=>ver(false)}>Ocultarme</button>`:null}</div>
@@ -637,7 +716,8 @@ function Caminantes({toast,yo,onLogin}){
      ${con?h`<div className="ca-pie"><input maxLength="500" aria-label="Mensaje" placeholder="Escribí tu mensaje" value=${tx} onInput=${e=>sTx(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&enviar()}/><button aria-label="Enviar" disabled=${b||!tx.trim()} onClick=${enviar}>➤</button></div>`:null}
    </div>`:null}
    <button className="ca-fab" aria-label=${'Chat, '+total+' mensajes sin leer'} onClick=${()=>open?cerrar():sO(true)}>💬${total?h`<i className="ca-n">${total}</i>`:null}</button>
-  </div>`,document.body):null}`}
+  </div>`,document.body):null}
+  ${loc?h`<${VerMapa} loc=${loc} onCerrar=${()=>sLoc(null)}/>`:null}`}
 const TIT={buscar:'Buscar caminata',crear:'Crear caminata',terminos:'Términos y condiciones',borrar:'Borrar cuenta'};
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[abierto,sAb]=useState(false),[ab,sAbs]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[rk,sRk]=useState(false),[nombre,sNombre]=useState('');
