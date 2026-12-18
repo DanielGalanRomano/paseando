@@ -365,7 +365,25 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 </head>
 <body>
 <div id="root"></div>
-<script>window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__dp=e;window.dispatchEvent(new Event('dp'))})</script>
+<script>
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__dp=e;window.dispatchEvent(new Event('dp'))});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+(function(){
+ var oculto=function(){try{return localStorage.getItem('pa_inst')==='1'}catch(e){return false}};
+ var standalone=matchMedia('(display-mode: standalone)').matches;
+ window.addEventListener('dp',function(){
+  if(standalone||oculto()||document.getElementById('pa-inst'))return;
+  var b=document.createElement('div');b.id='pa-inst';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2000;display:flex;align-items:center;gap:10px;background:#10260A;color:#fff;border-radius:99px;padding:8px 8px 8px 16px;font:600 14px Open Sans,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)';
+  b.innerHTML='<span>📲 Instalá Pateando</span><button id="pa-inst-ok" style="border:0;border-radius:99px;background:#8FCE58;color:#10260A;font:inherit;padding:7px 14px;cursor:pointer">Instalar</button><button id="pa-inst-no" aria-label="Cerrar" style="border:0;background:none;color:#fff;font-size:18px;cursor:pointer">✕</button>';
+  document.body.appendChild(b);
+  var cerrar=function(){b.remove();try{localStorage.setItem('pa_inst','1')}catch(e){}};
+  document.getElementById('pa-inst-no').onclick=cerrar;
+  document.getElementById('pa-inst-ok').onclick=function(){var e=window.__dp;if(!e)return;e.prompt();e.userChoice.then(function(){window.__dp=null;b.remove()})};
+ });
+ window.addEventListener('appinstalled',function(){var b=document.getElementById('pa-inst');if(b)b.remove()});
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
