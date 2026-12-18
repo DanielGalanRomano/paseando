@@ -352,7 +352,7 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 .ca-lista{display:flex;flex-direction:column;gap:8px;max-height:222px;overflow-y:auto}
 .ca-fila{display:flex;align-items:center;gap:10px;width:100%;flex-shrink:0;border:0;border-radius:16px;background:#fff;color:#10260A;padding:9px 10px;text-align:left;cursor:pointer;font-family:'Fredoka','Open Sans',sans-serif}
 .ca-av{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:#FFE08A;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
-.ca-nom{flex:1;min-width:0;display:flex;flex-direction:column}.ca-nom small{color:#55664A;font-size:12px}
+.ca-nom{flex:1;min-width:0;display:flex;flex-direction:column}.ca-nom small{color:#55664A;font-size:12px}.ca-nom .ca-cr{color:#3F7A14;font-weight:600}
 .ca-chip{position:relative;flex-shrink:0;background:#8FCE58;border-radius:99px;padding:7px 11px;font-size:13px;font-weight:600}
 .ca-n{position:absolute;top:-6px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E5383B;color:#fff;font:700 12px/20px 'Open Sans';font-style:normal;text-align:center}
 .ca-fab{position:fixed;right:max(16px,calc(50vw - 224px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:60px;height:60px;border-radius:50%;border:3px solid #fff;background:#8FCE58;font-size:27px;cursor:pointer;z-index:1000;box-shadow:0 8px 22px rgba(0,0,0,.3)}
@@ -513,7 +513,7 @@ function Caminantes({toast,yo,onLogin}){
  const bloquear=async()=>{if(!confirm('¿Bloquear a '+con.nombre+'?'))return;try{await q(sb.rpc('ca_bloquear',{p_a:con.id}));sCon(null);await cargar()}catch(e){toast('No se pudo bloquear')}};
  const Av=c=>h`<span className="ca-av">${c.nombre[0]}</span>`;
  const fila=c=>h`<button key=${c.id} className="ca-fila" onClick=${()=>abrir(c)}>${Av(c)}
-  <span className="ca-nom"><b>${c.nombre}</b><small>${c.nuevo?'es nuevo caminante! escribile!':'Caminante'}</small></span>
+  <span className="ca-nom"><b>${c.nombre}</b><small>${c.nuevo?'es nuevo caminante! escribile!':'Caminante'}</small>${c.caminata?h`<small className="ca-cr">🚶 Creador de: ${c.caminata}</small>`:null}</span>
   <span className="ca-chip">💬 Chatear${c.sin_leer>0?h`<i className="ca-n">${c.sin_leer}</i>`:null}</span></button>`;
  const orden=[...gente].sort((x,y)=>y.sin_leer-x.sin_leer);
  return h`<section className="ca-card">
