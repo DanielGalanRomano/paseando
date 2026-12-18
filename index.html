@@ -456,6 +456,17 @@ html body button.tx-sum:disabled{opacity:.5}
 .btn.w svg{flex:none}
 .cc .cl .ca-loc{font:inherit;text-align:left}
 </style>
+
+<style>
+.rk-yo{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(145deg,#4E9419,#2F6310);color:#fff;box-shadow:0 4.5px 0 #245008}
+.rk-yo .a{width:54px;height:54px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFD778;color:#10260A;border:2.5px solid #fff;font:700 25px 'Fredoka','Open Sans',sans-serif}
+.rk-yo .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rk-yo .tx b{font:600 21px/1.15 'Fredoka','Open Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-yo small{font-size:11.5px;opacity:.92}
+.rk-yo .pu{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.rk-yo .pu strong{font:700 28px/1 'Fredoka','Open Sans',sans-serif;color:#FFD778}
+.rk-yo .pu em{font-size:12px;font-style:normal;font-weight:700}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -683,10 +694,11 @@ function Filtros({yo,modo,onListo,toast,onLogin}){
    ${ops.filter(o=>o.id===sel).map(o=>h`<div key=${o.id} className="al"><b>${o.lugar}: ${o.match}% de match</b><br/>${nom('tipo',o.tipo)}, ${nom('tema',o.tema)}, ${nom('dur',o.dur)}<br/>${cuandoTx(o.cuando)}</div>`)}
    <button className="btn" disabled=${b||!zona} onClick=${pedir}>${yo?'Pedir caminata':'Ingresar con Google y pedir'}</button>`}
  </div>`}
-const Ranking=({r=[]})=>h`<section className="g rnk"><div className="rh"><h2>🏆 Ranking</h2><span className="rs">${r.length} caminantes</span></div>
+const Ranking=({r=[]})=>{const yo=r.find(x=>x.soy_yo);return h`<section className="g rnk"><div className="rh"><h2>🏆 Ranking</h2><span className="rs">${r.length} caminantes</span></div>
+ ${yo?h`<div className="rk-yo"><span className="a">${(yo.nombre||'?')[0]}</span><div className="tx"><small>Tu lugar en el ranking</small><b>${yo.nombre}</b><small>🔥 ${yo.racha} de racha · ${yo.cumplidas} cumplidas</small></div><div className="pu"><strong>#${yo.puesto}</strong><em>${yo.puntos} pts</em></div></div>`:null}
  <div className="pd">${[1,0,2].map(i=>r[i]&&h`<div key=${i} className=${'pc p'+(i+1)}><span className="cr">${i===0?'👑':''}</span><span className="a">${(r[i].nombre||'?')[0]}</span><small>${r[i].nombre}</small><em>${r[i].puntos} pts</em><div className="pe">${i+1}</div></div>`)}</div>
  <div className="rt"><div className="rf ca"><span>#</span><span>Nombre</span><span>Racha</span><span>Puntos</span><span>Cumplidas</span></div>
- ${r.map(x=>h`<div key=${x.puesto} className=${'rf'+(x.puesto<=3?' t'+x.puesto:'')+(x.soy_yo?' yo':'')}><span className="pos">${x.puesto}</span><span className="nm">${x.nombre}${x.soy_yo?h`<i className="vos">vos</i>`:null}</span><span className="rc">🔥 ${x.racha}</span><span className="pt">${x.puntos}</span><span>${x.cumplidas}</span></div>`)}</div></section>`;
+ ${r.map(x=>h`<div key=${x.puesto} className=${'rf'+(x.puesto<=3?' t'+x.puesto:'')+(x.soy_yo?' yo':'')}><span className="pos">${x.puesto}</span><span className="nm">${x.nombre}${x.soy_yo?h`<i className="vos">vos</i>`:null}</span><span className="rc">🔥 ${x.racha}</span><span className="pt">${x.puntos}</span><span>${x.cumplidas}</span></div>`)}</div></section>`};
 const PREMIO='Premio sorpresa'; // cambiá acá el premio final
 const LV=[[0,'Novato'],[150,'Constante'],[400,'Imparable'],[1000,'🎁 '+PREMIO]];
 const INSIGNIAS=[['🌱','Primer paso','1 caminata cumplida',g=>g.c>=1],['🔥','Constante','Entraste 3 días',g=>g.dias>=3],['⚡','Imparable','Entraste 7 días',g=>g.dias>=7],['👑','Leyenda','Entraste 30 días',g=>g.dias>=30],['🎯','Caminante','10 caminatas cumplidas',g=>g.c>=10]];
@@ -775,7 +787,8 @@ function App(){
    ${yo?null
      :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p><p className="sm">Al entrar aceptás los <button className="lk in" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p></section>`}
    ${yo&&prox&&prox.anotados<prox.cupo?h`<article className="g"><b>⏰ Está por comenzar “${prox.lugar}”</b><p className="sm">¡Invitá amigos así más gente se suma!</p><${Invitar} id=${prox.id} lugar=${prox.lugar} cuando=${prox.cuando}/></article>`:null}
-  </main><button className="fab-rk" aria-label="Ver ranking" onClick=${()=>sRk(true)}>🏆</button><button className="fab-cr" aria-label="Crear caminata" onClick=${()=>sPop('crear')}>Crear caminata</button>${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className=${'modal'+(pop==='crear'?' crm':'')} role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="ib" aria-label="Cerrar" onClick=${()=>sPop(null)}>✕</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} modo=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{sPop(null);toast(r==='creada'?'Caminata creada. Te avisamos cuando alguien se sume':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>`}</div></div>`:null}${abierto?h`<div className="velo" onClick=${()=>sAb(false)}><div className="hoja lg-hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sAb(false)}>✕</button><${Logros} g=${g} racha=${yo?yo.racha:0}/></div></div>`:null}${rk?h`<div className="velo" onClick=${()=>sRk(false)}><div className="hoja lg-hoja rk-hoja" role="dialog" aria-label="Ranking" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sRk(false)}>✕</button><${Ranking} r=${D?D.ranking:pub}/></div></div>`:null}${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
+   <${Ranking} r=${D?D.ranking:pub}/>
+  </main><button className="fab-cr" aria-label="Crear caminata" onClick=${()=>sPop('crear')}>Crear caminata</button>${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className=${'modal'+(pop==='crear'?' crm':'')} role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="ib" aria-label="Cerrar" onClick=${()=>sPop(null)}>✕</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} modo=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{sPop(null);toast(r==='creada'?'Caminata creada. Te avisamos cuando alguien se sume':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>`}</div></div>`:null}${abierto?h`<div className="velo" onClick=${()=>sAb(false)}><div className="hoja lg-hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sAb(false)}>✕</button><${Logros} g=${g} racha=${yo?yo.racha:0}/></div></div>`:null}${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
 
 </script>
