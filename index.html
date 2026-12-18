@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#8FCE58">
+<meta name="theme-color" content="#016621">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pateando"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
@@ -20,9 +20,9 @@ body{font-family:'Open Sans',system-ui,sans-serif;color:var(--ink);background:va
 .app{position:relative;max-width:480px;height:100%;height:100dvh;margin:0 auto;background:#fff;overflow:hidden;display:flex;flex-direction:column}
 
 /* Header */
-header{background: #daecbe; flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:9px;padding:calc(env(safe-area-inset-top,0px) + 9px) 14.4px 7.2px}
+header{background:#016621; flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:calc(env(safe-area-inset-top,0px) + 9px) 14.4px 7.2px}
 header .pts{justify-self:start}header .ib{justify-self:end}
-.logo{grid-column:2;display:inline-flex;align-items:flex-start;font-weight:800;font-size:23.4px;line-height:1;letter-spacing:-.05em;color:var(--on)}
+.logo{grid-column:2;justify-self:center;display:inline-flex;align-items:flex-start;font-weight:800;font-size:23.4px;line-height:1;letter-spacing:-.05em;color:var(--on)}
 .logo .sp{width:.62em;height:.62em;margin:-.12em 0 0 .06em;flex:none}
 .logo.big{font-size:clamp(34.2px,8vh,55.8px);grid-column:auto;animation:up .7s var(--ease) both}
 .pts{display:flex;align-items:center;gap:5.4px;background:#fff;border:1px solid var(--line);border-radius:899.1px;padding:6.3px 12.6px;font:600 11.7px 'Open Sans';color:var(--ink);cursor:pointer;transition:box-shadow .2s,transform .2s var(--ease)}
@@ -538,7 +538,14 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 body:has(.ca-fab) .fab-cr{right:max(86px,calc(50vw - 154px))}
 .fab-cr i{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#8FCE58;color:#10260A;border:2.5px solid #fff;font:700 17px/19px 'Open Sans',sans-serif;font-style:normal;text-align:center}
 .rk-hoja{background:#FBFEF6;max-height:85%}.rk-hoja .rh{padding-right:40px}
+/* Header verde + botón Crear caminata flotando arriba a la derecha */
+header .hr{display:flex;align-items:center;gap:8px;justify-self:end}
+html body button.hcr{height:36px;padding:0 14px;border:0;border-radius:12px;background:#8FDB45;color:#10260A;font:600 13.5px/1 'Fredoka','Open Sans',sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 3.6px 0 #4E9A1C,0 7px 14px rgba(0,0,0,.28);transition:transform .15s var(--ease),box-shadow .15s}
+html body button.hcr:hover{background:#9AE456}
+html body button.hcr:active{transform:translateY(3px);box-shadow:0 .6px 0 #4E9A1C,0 3px 6px rgba(0,0,0,.25)}
+@media (max-width:400px){header .hcr .cm{display:none}}
 </style>
+
 <script>
 (function(){
  // Aviso "Agregar a inicio" para iPhone/iPad en Safari
@@ -779,7 +786,7 @@ function App(){
  if(!ready)return h`<div className="app"><main><div className="sk"></div></main></div>`;
  const yo=D&&D.yo,mio=D&&D.ranking.find(r=>r.soy_yo),cump=mio?mio.cumplidas:0,dias=yo?yo.premio/10:0,g={c:cump,dias,xp:yo?yo.premio+50*cump:0};
  const prox=ab.filter(c=>c.mi_solicitud&&new Date(c.cuando)>new Date()).sort((x,y)=>new Date(x.cuando)-new Date(y.cuando))[0];
- return h`<div className="app"><header><button className="pts" aria-label="Ver mis logros" onClick=${()=>sAb(true)}>🔥 <b>${yo?yo.racha:0}</b> ⭐ <b>${g.xp}</b></button><${Logo}/>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${()=>sMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${google}>Entrar</button>`}</header>
+ return h`<div className="app"><header><button className="pts" aria-label="Ver mis logros" onClick=${()=>sAb(true)}>🔥 <b>${yo?yo.racha:0}</b> ⭐ <b>${g.xp}</b></button><${Logo}/><div className="hr"><button className="hcr" aria-label="Crear caminata" onClick=${()=>sPop('crear')}>Crear<span className="cm"> caminata</span></button>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${()=>sMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${google}>Entrar</button>`}</div></header>
   <main>
    ${yo?h`<h1 className="hola">Hola<span>${nombre?', '+nombre:''}</span> 👋</h1>`:null}
    <${Caminantes} toast=${toast} yo=${yo} onLogin=${google}/>
@@ -788,7 +795,7 @@ function App(){
      :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p><p className="sm">Al entrar aceptás los <button className="lk in" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p></section>`}
    ${yo&&prox&&prox.anotados<prox.cupo?h`<article className="g"><b>⏰ Está por comenzar “${prox.lugar}”</b><p className="sm">¡Invitá amigos así más gente se suma!</p><${Invitar} id=${prox.id} lugar=${prox.lugar} cuando=${prox.cuando}/></article>`:null}
    <${Ranking} r=${D?D.ranking:pub}/>
-  </main><button className="fab-cr" aria-label="Crear caminata" onClick=${()=>sPop('crear')}>Crear caminata</button>${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className=${'modal'+(pop==='crear'?' crm':'')} role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="ib" aria-label="Cerrar" onClick=${()=>sPop(null)}>✕</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} modo=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{sPop(null);toast(r==='creada'?'Caminata creada. Te avisamos cuando alguien se sume':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>`}</div></div>`:null}${abierto?h`<div className="velo" onClick=${()=>sAb(false)}><div className="hoja lg-hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sAb(false)}>✕</button><${Logros} g=${g} racha=${yo?yo.racha:0}/></div></div>`:null}${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
+  </main>${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className=${'modal'+(pop==='crear'?' crm':'')} role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="ib" aria-label="Cerrar" onClick=${()=>sPop(null)}>✕</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} modo=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{sPop(null);toast(r==='creada'?'Caminata creada. Te avisamos cuando alguien se sume':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>`}</div></div>`:null}${abierto?h`<div className="velo" onClick=${()=>sAb(false)}><div className="hoja lg-hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sAb(false)}>✕</button><${Logros} g=${g} racha=${yo?yo.racha:0}/></div></div>`:null}${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
 
 </script>
