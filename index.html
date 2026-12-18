@@ -347,12 +347,12 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 .lk.in{min-height:0;padding:0;font:inherit;color:var(--c2);text-decoration:underline}
 </style>
 <style>
-.ca-card{flex-shrink:0;border-radius:22px;padding:16px;background: white;color:#333;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 20px rgba(47,99,16,.25);font-family:'Fredoka','Open Sans',sans-serif}
+.ca-card{flex-shrink:0;border-radius:22px;padding:10px 10px 8px;background: white;color:#333;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 20px rgba(47,99,16,.25);font-family:'Fredoka','Open Sans',sans-serif}
 .ca-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.ca-top h2{color:#000;font-size:19px;margin:0}.ca-card p{margin:0}
 .ca-lk{background:none;border:0;color:#333;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
-.ca-lista{display:flex;flex-direction:column;gap:8px;max-height:222px;overflow-y:auto}
-.ca-fila{display:flex;align-items:center;gap:10px;width:100%;flex-shrink:0;border:0;border-radius:16px;background:#f2f2f2;color:#10260A;padding:9px 10px;text-align:left;cursor:pointer;font-family:'Fredoka','Open Sans',sans-serif}
-.ca-av{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:#FFE08A;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.ca-lista{display:flex;flex-direction:column;gap:6px;max-height:min(58dvh,420px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:auto}
+.ca-fila{display:flex;align-items:center;gap:10px;width:100%;flex-shrink:0;border:0;border-radius:16px;background:#f2f2f2;color:#10260A;padding:6px 8px;text-align:left;cursor:pointer;font-family:'Fredoka','Open Sans',sans-serif}
+.ca-av{width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#FFE08A;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
 .ca-nom{flex:1;min-width:0;display:flex;flex-direction:column}.ca-nom small{color:#55664A;font-size:12px}.ca-nom .ca-cr{color:#3F7A14;font-weight:600}
 .ca-chip{position:relative;flex-shrink:0;background:#8FCE58;border-radius:99px;padding:7px 11px;font-size:13px;font-weight:600}
 .ca-n{position:absolute;top:-6px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E5383B;color:#fff;font:700 12px/20px 'Open Sans';font-style:normal;text-align:center}
@@ -751,7 +751,7 @@ function Caminantes({toast,yo,onLogin}){
  const fila=c=>h`<div key=${c.id} className="ca-fila" role="button" tabIndex="0" onClick=${()=>abrir(c)} onKeyDown=${e=>(e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget&&(e.preventDefault(),abrir(c))}>${Av(c)}
   <span className="ca-nom"><b>${c.nombre}</b><small>${c.nuevo?'es nuevo caminante! escribile!':'Caminante'}</small>${c.caminata?h`<small className="ca-cr">🚶 Creador de: ${c.caminata_lat!=null&&c.caminata_lng!=null?h`<button type="button" className="ca-loc" title="Ver ubicación en el mapa" onClick=${e=>{e.stopPropagation();sLoc({lat:+c.caminata_lat,lng:+c.caminata_lng,nombre:c.caminata,cuando:c.caminata_cuando})}}>${c.caminata}</button>`:c.caminata}</small>`:null}</span>
   <span className="ca-chip">💬 Chatear${c.sin_leer>0?h`<i className="ca-n">${c.sin_leer}</i>`:null}</span></div>`;
- const orden=[...gente].sort((x,y)=>y.sin_leer-x.sin_leer);
+ const orden=[...gente].reverse().sort((x,y)=>y.sin_leer-x.sin_leer);
  return h`<section className="ca-card">
    <div className="ca-top"><h2>👟 Nuevos caminantes</h2>${d.visible?h`<button className="ca-lk" onClick=${()=>ver(false)}>Ocultarme</button>`:null}</div>
    ${!d.visible?h`<p>Aparecé en la lista para chatear con otros caminantes.</p><button className="btn" onClick=${()=>ver(true)}>Aparecer en la lista</button>`
