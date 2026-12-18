@@ -446,6 +446,16 @@ html body button.fab-cr{width:auto;height:45px;min-height:45px;padding:0 22px;bo
 html body button.fab-cr:hover{background:#9AE456}
 html body button.fab-cr:active{transform:translateY(3.6px);box-shadow:0 1px 0 #4E9A1C,0 4px 8px rgba(0,0,0,.2)}
 </style>
+
+<style>
+.cc-ac{margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.cc-ac .btn{margin-top:0}
+html body button.tx-sum{align-self:center;background:none;border:0;box-shadow:none;padding:4px 8px;font:600 15.5px 'Fredoka','Open Sans',sans-serif;color:#2F7A12;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body button.tx-sum:hover{color:#1F5A0A}
+html body button.tx-sum:disabled{opacity:.5}
+.btn.w svg{flex:none}
+.cc .cl .ca-loc{font:inherit;text-align:left}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -565,7 +575,7 @@ const salir=async()=>{
 const Spark=h`<svg className="sp" viewBox="0 0 40 40" fill="none" stroke="#6DB233" strokeWidth="5" strokeLinecap="round"><path d="M5 30 3 17M13 24 19 11M22 30 35 25"/></svg>`;
 const Logo=()=>h`<div className="logo"><span className="marca" data-t="PATEANDO!">PATEANDO!</span></div>`;
 const GIc=h`<svg width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
-const Q={tipo:['¿Qué caminata te gusta?',[['pareja','En pareja'],['mixta','Mixta']]],
+const Q={tipo:['¿Qué caminata te gusta?',[['pareja','En pareja'],['mixta','Grupal']]],
 tema:['¿De qué te gustaría hablar?',[['vida','La vida'],['trabajo','Trabajo'],['mascotas','Mascotas'],['deporte','Deporte'],['cultura','Cine y libros']]],
 dur:['¿Cuánto tiempo?',[[30,'30 min'],[60,'1 hora'],[90,'1 h 30']]],
 cupo:['¿Cuántas personas en total?',[[2,'2'],[4,'3 a 4'],[8,'5 a 8']]]};
@@ -601,18 +611,18 @@ const invitada=()=>{try{return localStorage.getItem('pa_invita')}catch(e){return
 function Invitar({id,lugar,cuando}){
  const url=location.origin+location.pathname+(id?'?c='+encodeURIComponent(id):'');
  const txt='¡Vení a caminar conmigo! 🚶\n'+(lugar?'📍 '+lugar+'\n':'')+(cuando?'🗓️ '+cuandoTx(cuando)+'\n':'')+'Sumate en Pateando!: '+url;
- return h`<a className="btn w" href=${'https://wa.me/?text='+encodeURIComponent(txt)} target="_blank" rel="noopener noreferrer">Invitar amigos</a>`}
+ return h`<a className="btn w" href=${'https://wa.me/?text='+encodeURIComponent(txt)} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2zm0 18.1c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .9.9-2.9-.2-.3A8.1 8.1 0 1 1 12.04 20.1zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8c.1.2 2 3.1 4.9 4.3 1.8.8 2.5.8 3.4.7.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.4-.3z"/></svg>Invitar amigos</a>`}
 function Abiertas({lista:todas,yo,toast,load,onLogin,onCrear,onTerminos}){
  const ahora=useAhora(),inv=invitada(),lista=todas.filter(c=>new Date(c.cuando)>ahora).sort((a,b)=>(String(b.id)===inv)-(String(a.id)===inv));
- const[edad,sE]=useState(''),[b,sB]=useState(false);
+ const[edad,sE]=useState(''),[b,sB]=useState(false),[loc,sLoc]=useState(null);
  const hacer=async(fn,args,msg)=>{sB(true);try{await q(sb.rpc(fn,args));toast(msg)}catch(e){toast('No se pudo. Puede que ya no haya lugar')}await load();sB(false)};
  if(!lista.length)return h`<section className="g"><h2>🚶 Caminatas abiertas</h2><p className="sm">Todavía no hay caminatas abiertas. Creá la primera y otras personas se suman.</p><button className="btn" onClick=${onCrear}>Crear caminata</button></section>`;
  return h`<div className="sec"><h3>🚶 Caminatas abiertas <small>${lista.length}</small></h3>
-  <div className="cm">${lista.map(c=>h`<div key=${c.id} className="uc cc"><span className="tag">${c.anotados} de ${c.cupo} lugares</span><b className="cl">${c.lugar}</b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
-   ${c.mi_solicitud?h`<button className="btn s" disabled=${b} onClick=${()=>confirm(c.mia?'¿Cancelar tu caminata?':'¿Bajarte de esta caminata?')&&hacer('pa_cancelar',{p_id:c.mi_solicitud},'Cancelado')}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
+  <div className="cm">${lista.map(c=>h`<div key=${c.id} className="uc cc"><span className="tag">${c.anotados} de ${c.cupo} lugares</span><b className="cl">${c.lat!=null&&c.lng!=null?h`<button type="button" className="ca-loc" title="Ver ubicación en el mapa" onClick=${()=>sLoc({lat:+c.lat,lng:+c.lng,nombre:c.lugar,cuando:c.cuando})}>${c.lugar}</button>`:c.lugar}</b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
+   <div className="cc-ac">${c.mi_solicitud?h`<button className="btn s" disabled=${b} onClick=${()=>confirm(c.mia?'¿Cancelar tu caminata?':'¿Bajarte de esta caminata?')&&hacer('pa_cancelar',{p_id:c.mi_solicitud},'Cancelado')}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
    :c.anotados>=c.cupo?h`<p className="sm">Completa</p>`
-   :h`<button className="btn" disabled=${b} onClick=${()=>{if(!yo)return onLogin();const e=yo.edad||+edad||+prompt('¿Cuántos años tenés?');if(!(e>=18))return toast('Tenés que tener 18 años o más para sumarte');hacer('pa_sumarse',{p_id:c.id,p_edad:e},'¡Te sumaste! 🚶')}}>Sumarme</button>`}${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div>`)}</div>
-  <p className="sm">Al sumarte aceptás recibir avisos por email y los <button className="lk in" onClick=${onTerminos}>términos y condiciones</button>.</p></div>`}
+   :h`<button className="tx-sum" disabled=${b} onClick=${()=>{if(!yo)return onLogin();const e=yo.edad||+edad||+prompt('¿Cuántos años tenés?');if(!(e>=18))return toast('Tenés que tener 18 años o más para sumarte');hacer('pa_sumarse',{p_id:c.id,p_edad:e},'¡Te sumaste! 🚶')}}>Sumarme</button>`}${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div></div>`)}</div>
+  <p className="sm">Al sumarte aceptás recibir avisos por email y los <button className="lk in" onClick=${onTerminos}>términos y condiciones</button>.</p>${loc?h`<${VerMapa} loc=${loc} onCerrar=${()=>sLoc(null)}/>`:null}</div>`}
 const PIN=L.divIcon({className:'pin',iconSize:[36,46],iconAnchor:[18,45],tooltipAnchor:[0,-40],html:'<svg viewBox="0 0 36 46" width="36" height="46" aria-hidden="true"><path d="M18 45S3 28.5 3 17.5a15 15 0 0 1 30 0C33 28.5 18 45 18 45z" fill="#E5533A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="17.5" r="6.2" fill="#fff"/></svg><i class="pin-s"></i>'});
 const urlMapa=(la,ln)=>'https://www.google.com/maps/search/?api=1&query='+la+','+ln;
 function Mapa({zona,onZona,ops,sel,onSel,radio=3000,grande,pista,toast}){
