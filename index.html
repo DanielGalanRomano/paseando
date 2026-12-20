@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#016621">
+<meta name="theme-color" content="#8FCE58">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pateando"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
@@ -20,7 +20,7 @@ body{font-family:'Open Sans',system-ui,sans-serif;color:var(--ink);background:va
 .app{position:relative;max-width:480px;height:100%;height:100dvh;margin:0 auto;background:#fff;overflow:hidden;display:flex;flex-direction:column}
 
 /* Header */
-header{background:#016621; flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:9px;padding:calc(env(safe-area-inset-top,0px) + 9px) 14.4px 7.2px}
+header{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:9px;padding:calc(env(safe-area-inset-top,0px) + 9px) 14.4px 7.2px}
 header .pts{justify-self:start}header .ib{justify-self:end}
 .logo{grid-column:2;display:inline-flex;align-items:flex-start;font-weight:800;font-size:23.4px;line-height:1;letter-spacing:-.05em;color:var(--on)}
 .logo .sp{width:.62em;height:.62em;margin:-.12em 0 0 .06em;flex:none}
@@ -76,7 +76,7 @@ p{margin:0;line-height:1.5}.mut{color:var(--mut);font-size:12.6px;font-weight:40
 .act{display:flex;gap:7.2px;padding-top:3.6px;border-top:1px solid var(--line2);padding-top:10.8px}
 
 /* Botones */
-.btn{display:flex;align-items:center;justify-content:center;gap:5.4px;min-height:26.6px;padding:0 16.2px;border:0;border-radius:10.8px;background:var(--c);color:var(--on);font:700 13.5px 'Open Sans';text-decoration:none;cursor:pointer;flex:1;box-shadow:none;transition:transform .15s var(--ease),background .2s}
+.btn{display:flex;align-items:center;justify-content:center;gap:5.4px;min-height:39.6px;padding:0 16.2px;border:0;border-radius:10.8px;background:var(--c);color:var(--on);font:700 13.5px 'Open Sans';text-decoration:none;cursor:pointer;flex:1;box-shadow:none;transition:transform .15s var(--ease),background .2s}
 .btn:hover{background:var(--cd)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:default}
 .btn.s{background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);flex:none}.btn.s:hover{background:var(--soft)}
 .btn.o{background:#fff;box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}.btn.o:hover{background:var(--soft)}
@@ -272,7 +272,7 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>.mapa{height:252px;border-radius:14.4px;z-index:0}.ops{display:flex;flex-wrap:wrap;gap:5.4px;margin:5.4px 0}.ops button{padding:8.1px 12.6px;border:1px solid var(--line);border-radius:89.1px;background:#fff}.ops [aria-pressed=true]{background:var(--c);border-color:var(--c2)}.ops :disabled{opacity:.35}.pasos{display:flex;gap:3.6px}.pasos button{flex:1;border:0;background:none;font-size:10.8px;color:var(--mut)}.pasos b{display:block;margin:auto;width:25.2px;height:25.2px;line-height:25.2px;border-radius:50%;background:var(--line2)}.pasos .now b,.pasos .ok b{background:var(--c);color:var(--on)}.app>main{overflow-y:auto;flex:1;padding:10.8px 14.4px 36px;display:flex;flex-direction:column;gap:10.8px}.app>main>*{flex:none}.rk{width:100%;font-size:11.7px;border-collapse:collapse}.rk td,.rk th{padding:5.4px 1.8px;text-align:right}.rk :first-child{text-align:left}.rk .yo{background:#E3F5C6;font-weight:700}.g:hover,.g:active{transform:none}.g h2{margin:0;font-size:18px}.g p{margin:0}.ib.entrar{width:auto;padding:0 10.8px;font-weight:700;grid-column:3}header .pts{grid-column:1}.intro img{width:100%;height:135px;object-fit:cover;border-radius:12.6px}.stepper .st:disabled{cursor:default}.ops button{font:600 12.6px "Open Sans",sans-serif;border-width:1.8px}.mapa{flex:none}.fila{display:grid;grid-template-columns:25.2px minmax(0,1fr) 39.6px 45px 61.2px;gap:3.6px;align-items:center;padding:7.2px 5.4px;border-bottom:1px solid var(--line2);font-size:11.7px;font-variant-numeric:tabular-nums}.fila span:nth-child(n+3){text-align:center}.fila span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fila.cab{font-size:10px;font-weight:700;color:var(--mut)}.fila.yo{background:#E3F5C6;border-radius:9px;font-weight:700}.acepto{display:flex;align-items:center;gap:9px;font-size:12.6px;cursor:pointer}.acepto input{flex:none;width:21.6px;height:21.6px;margin:0;padding:0;box-shadow:none;accent-color:#3F7A14}.portada{flex:none;display:block;width:100%;aspect-ratio:2231/617;object-fit:cover;object-position:top}.pts,.ib,.gb,.btn,.ops button,.stepper .n,.podio span,.podio .uno span{border-radius:9px!important}.modo button{flex:1}.velo{position:absolute;inset:0;z-index:1000;background:rgba(16,38,10,.45);display:flex;flex-direction:column;justify-content:flex-end}.hoja{max-height:85%;overflow-y:auto;background:#fff;border-radius:19.8px 19.8px 0 0;padding:10.8px 14.4px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:9px;animation:subir .35s ease-out}.hoja>*{flex:none}.hoja>.btn{align-self:flex-end}@keyframes subir{from{transform:translateY(100%)}to{transform:none}}@media(prefers-reduced-motion:reduce){.hoja{animation:none}}.logo .logo-img{display:block;height:52px;width:auto}.logo .marca{position:relative;z-index:0;display:inline-block;font:400 27px/1.2 "Lilita One",sans-serif;letter-spacing:.01em;color:#fff;transform:rotate(-4deg) skewX(-8deg);white-space:nowrap}.logo .marca::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;-webkit-text-stroke:6.3px #07662f;text-shadow:0 2.7px 0 #07662f}.cuando{display:flex;gap:9px}.cuando label{flex:1;display:flex;flex-direction:column;gap:3.6px;min-width:0}.al .btn{margin-top:7.2px;width:100%}</style>
+<style>.mapa{height:252px;border-radius:14.4px;z-index:0}.ops{display:flex;flex-wrap:wrap;gap:5.4px;margin:5.4px 0}.ops button{padding:8.1px 12.6px;border:1px solid var(--line);border-radius:89.1px;background:#fff}.ops [aria-pressed=true]{background:var(--c);border-color:var(--c2)}.ops :disabled{opacity:.35}.pasos{display:flex;gap:3.6px}.pasos button{flex:1;border:0;background:none;font-size:10.8px;color:var(--mut)}.pasos b{display:block;margin:auto;width:25.2px;height:25.2px;line-height:25.2px;border-radius:50%;background:var(--line2)}.pasos .now b,.pasos .ok b{background:var(--c);color:var(--on)}.app>main{overflow-y:auto;flex:1;padding:10.8px 14.4px 36px;display:flex;flex-direction:column;gap:10.8px}.app>main>*{flex:none}.rk{width:100%;font-size:11.7px;border-collapse:collapse}.rk td,.rk th{padding:5.4px 1.8px;text-align:right}.rk :first-child{text-align:left}.rk .yo{background:#E3F5C6;font-weight:700}.g:hover,.g:active{transform:none}.g h2{margin:0;font-size:18px}.g p{margin:0}.ib.entrar{width:auto;padding:0 10.8px;font-weight:700;grid-column:3}header .pts{grid-column:1}.intro img{width:100%;height:135px;object-fit:cover;border-radius:12.6px}.stepper .st:disabled{cursor:default}.ops button{font:600 12.6px "Open Sans",sans-serif;border-width:1.8px}.mapa{flex:none}.fila{display:grid;grid-template-columns:25.2px minmax(0,1fr) 39.6px 45px 61.2px;gap:3.6px;align-items:center;padding:7.2px 5.4px;border-bottom:1px solid var(--line2);font-size:11.7px;font-variant-numeric:tabular-nums}.fila span:nth-child(n+3){text-align:center}.fila span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fila.cab{font-size:10px;font-weight:700;color:var(--mut)}.fila.yo{background:#E3F5C6;border-radius:9px;font-weight:700}.acepto{display:flex;align-items:center;gap:9px;font-size:12.6px;cursor:pointer}.acepto input{flex:none;width:21.6px;height:21.6px;margin:0;padding:0;box-shadow:none;accent-color:#3F7A14}.portada{flex:none;display:block;width:100%;aspect-ratio:2231/617;object-fit:cover;object-position:top}.pts,.ib,.gb,.btn,.ops button,.stepper .n,.podio span,.podio .uno span{border-radius:9px!important}.modo button{flex:1}.velo{position:absolute;inset:0;z-index:1000;background:rgba(16,38,10,.45);display:flex;flex-direction:column;justify-content:flex-end}.hoja{max-height:85%;overflow-y:auto;background:#fff;border-radius:19.8px 19.8px 0 0;padding:10.8px 14.4px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:9px;animation:subir .35s ease-out}.hoja>*{flex:none}.hoja>.btn{align-self:flex-end}@keyframes subir{from{transform:translateY(100%)}to{transform:none}}@media(prefers-reduced-motion:reduce){.hoja{animation:none}}.logo .marca{position:relative;z-index:0;display:inline-block;font:400 27px/1.2 "Lilita One",sans-serif;letter-spacing:.01em;color:#fff;transform:rotate(-4deg) skewX(-8deg);white-space:nowrap}.logo .marca::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;-webkit-text-stroke:6.3px #07662f;text-shadow:0 2.7px 0 #07662f}.cuando{display:flex;gap:9px}.cuando label{flex:1;display:flex;flex-direction:column;gap:3.6px;min-width:0}.al .btn{margin-top:7.2px;width:100%}</style>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 /* Caminatas abiertas (carrusel) */
@@ -342,19 +342,19 @@ input:focus,select:focus{border-color:#6DB233;box-shadow:0 2.7px 0 #BFE09B}
 .mn{width:207px;background:#fff;border:1.8px solid #D8E8C2;border-radius:16.2px;box-shadow:0 4.5px 0 #D8E8C2,0 10.8px 27px rgba(0,0,0,.18);padding:3.6px 12.6px;animation:pop .16s var(--ease) both;transform-origin:top right}
 .mn .mi:last-child{border-bottom:0}
 .btn.pel{background:#E5533A;color:#fff;box-shadow:0 4.5px 0 #A93A25}.btn.pel:hover{background:#EC624A}.btn.pel:active{box-shadow:0 1px 0 #A93A25}
-.tx{display:flex;flex-direction:column;gap:9px;font-size:12.2px;line-height:1.5}.tx p{margin:0}.tx b{color:var(--on)}
+.tx{display:flex;flex-direction:column;gap:9px;font-size:12.2px;line-height:1.5;color:#333}.tx p{margin:0}.tx b{color:var(--on)}
 .tc summary{font:600 11.7px 'Open Sans';color:var(--c2);cursor:pointer;padding:5.4px 0}.tc .tx{padding-top:5.4px}
 .lk.in{min-height:0;padding:0;font:inherit;color:var(--c2);text-decoration:underline}
 </style>
 <style>
-.ca-card{flex-shrink:0;border-radius:22px;padding:10px 10px 8px;background: #ffc72d;color:#333;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 20px rgba(47,99,16,.25);font-family:'Fredoka','Open Sans',sans-serif}
-.ca-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.ca-top h2{color:#000;font-size:19px;margin:0}.ca-card p{margin:0}
-.ca-lk{background:none;border:0;color:#333;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
-.ca-lista{display:flex;flex-direction:column;gap:6px;max-height:min(calc(58dvh - 70px),350px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:auto}
-.ca-fila{display:flex;align-items:center;gap:10px;width:100%;flex-shrink:0;border:0;border-radius:16px;background:#f2f2f2;color:#10260A;padding:6px 8px;text-align:left;cursor:pointer;font-family:'Fredoka','Open Sans',sans-serif}
-.ca-av{width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#FFE08A;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.ca-card{flex-shrink:0;border-radius:22px;padding:16px;background:linear-gradient(145deg,#2F6310,#4E9419);color:#fff;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 20px rgba(47,99,16,.25);font-family:'Fredoka','Open Sans',sans-serif}
+.ca-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.ca-top h2{color:#fff;font-size:19px;margin:0}.ca-card p{margin:0}
+.ca-lk{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.ca-lista{display:flex;flex-direction:column;gap:8px;max-height:222px;overflow-y:auto}
+.ca-fila{display:flex;align-items:center;gap:10px;width:100%;flex-shrink:0;border:0;border-radius:16px;background:#fff;color:#10260A;padding:9px 10px;text-align:left;cursor:pointer;font-family:'Fredoka','Open Sans',sans-serif}
+.ca-av{width:40px;height:40px;flex-shrink:0;border-radius:50%;background:#FFE08A;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
 .ca-nom{flex:1;min-width:0;display:flex;flex-direction:column}.ca-nom small{color:#55664A;font-size:12px}.ca-nom .ca-cr{color:#3F7A14;font-weight:600}
-.ca-chip{position:relative;flex-shrink:0;background:none;border-radius:0;padding:7px 9px;font-size:14px;font-weight:600;color:#016621;text-decoration:underline;text-underline-offset:3px}
+.ca-chip{position:relative;flex-shrink:0;background:#8FCE58;border-radius:99px;padding:7px 11px;font-size:13px;font-weight:600}
 .ca-n{position:absolute;top:-6px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E5383B;color:#fff;font:700 12px/20px 'Open Sans';font-style:normal;text-align:center}
 .ca-fab{position:fixed;right:max(16px,calc(50vw - 224px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:60px;height:60px;border-radius:50%;border:3px solid #fff;background:#8FCE58;font-size:27px;cursor:pointer;z-index:1000;box-shadow:0 8px 22px rgba(0,0,0,.3)}
 .ca-win{position:fixed;right:max(12px,calc(50vw - 228px));bottom:calc(env(safe-area-inset-bottom,0px) + 90px);width:min(360px,calc(100vw - 24px));height:min(440px,calc(100dvh - 110px));display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;z-index:1000;box-shadow:0 14px 44px rgba(0,0,0,.3);font-family:'Fredoka','Open Sans',sans-serif}
@@ -446,27 +446,6 @@ html body button.fab-cr{width:auto;height:45px;min-height:45px;padding:0 22px;bo
 html body button.fab-cr:hover{background:#9AE456}
 html body button.fab-cr:active{transform:translateY(3.6px);box-shadow:0 1px 0 #4E9A1C,0 4px 8px rgba(0,0,0,.2)}
 </style>
-
-<style>
-.cc-ac{margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:8px}
-.cc-ac .btn{margin-top:0}
-html body button.tx-sum{align-self:center;background:none;border:0;box-shadow:none;padding:4px 8px;font:600 15.5px 'Fredoka','Open Sans',sans-serif;color:#2F7A12;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-html body button.tx-sum:hover{color:#1F5A0A}
-html body button.tx-sum:disabled{opacity:.5}
-.btn.w svg{flex:none}
-.cc .cl .ca-loc{font:inherit;text-align:left}
-</style>
-
-<style>
-.rk-yo{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(145deg,#4E9419,#2F6310);color:#fff;box-shadow:0 4.5px 0 #245008}
-.rk-yo .a{width:54px;height:54px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFD778;color:#10260A;border:2.5px solid #fff;font:700 25px 'Fredoka','Open Sans',sans-serif}
-.rk-yo .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.rk-yo .tx b{color: white; font:600 21px/1.15 'Fredoka','Open Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rk-yo small{font-size:11.5px;opacity:.92;color: white;}
-.rk-yo .pu{display:flex;flex-direction:column;align-items:flex-end;flex:none}
-.rk-yo .pu strong{font:700 28px/1 'Fredoka','Open Sans',sans-serif;color:#FFD778}
-.rk-yo .pu em{font-size:12px;font-style:normal;font-weight:700}
-</style>
 </head>
 <body>
 <div id="root"></div>
@@ -538,15 +517,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 body:has(.ca-fab) .fab-cr{right:max(86px,calc(50vw - 154px))}
 .fab-cr i{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:#8FCE58;color:#10260A;border:2.5px solid #fff;font:700 17px/19px 'Open Sans',sans-serif;font-style:normal;text-align:center}
 .rk-hoja{background:#FBFEF6;max-height:85%}.rk-hoja .rh{padding-right:40px}
-/* Header verde + botón Crear caminata flotando arriba a la derecha */
-html body button.hcr{width:100%;min-height:48px;padding:0 22px;border:0;border-radius:18px;background:#2d7b46;color:#fff;font:600 21px/1 'Fredoka','Open Sans',sans-serif;white-space:nowrap;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;box-shadow:0 5px 0 #4E9A1C,0 10px 18px rgba(0,0,0,.18);transition:transform .15s var(--ease),box-shadow .15s}
-html body button.hcr:hover{background:#9AE456}
-html body button.hcr:active{transform:translateY(4px);box-shadow:0 1px 0 #4E9A1C,0 3px 6px rgba(0,0,0,.2)}
-html body a.inv-w{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;flex:none;padding:4px 0;background:none;border:0;box-shadow:none;color:#21a753;font:700 15px 'Open Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-html body a.inv-w svg{width:20px;height:20px;flex:none;fill:#21a753}
-.cc-ac a.inv-w{align-self:center}
 </style>
-
 <script>
 (function(){
  // Aviso "Agregar a inicio" para iPhone/iPad en Safari
@@ -592,9 +563,9 @@ const salir=async()=>{
  location.replace(location.pathname);
 };
 const Spark=h`<svg className="sp" viewBox="0 0 40 40" fill="none" stroke="#6DB233" strokeWidth="5" strokeLinecap="round"><path d="M5 30 3 17M13 24 19 11M22 30 35 25"/></svg>`;
-const Logo=()=>h`<div className="logo"><img src="logo.png" alt="Pateando!" className="logo-img"/></div>`;
+const Logo=()=>h`<div className="logo"><span className="marca" data-t="PATEANDO!">PATEANDO!</span></div>`;
 const GIc=h`<svg width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
-const Q={tipo:['¿Qué caminata te gusta?',[['pareja','En pareja'],['mixta','Grupal']]],
+const Q={tipo:['¿Qué caminata te gusta?',[['pareja','En pareja'],['mixta','Mixta']]],
 tema:['¿De qué te gustaría hablar?',[['vida','La vida'],['trabajo','Trabajo'],['mascotas','Mascotas'],['deporte','Deporte'],['cultura','Cine y libros']]],
 dur:['¿Cuánto tiempo?',[[30,'30 min'],[60,'1 hora'],[90,'1 h 30']]],
 cupo:['¿Cuántas personas en total?',[[2,'2'],[4,'3 a 4'],[8,'5 a 8']]]};
@@ -630,18 +601,18 @@ const invitada=()=>{try{return localStorage.getItem('pa_invita')}catch(e){return
 function Invitar({id,lugar,cuando}){
  const url=location.origin+location.pathname+(id?'?c='+encodeURIComponent(id):'');
  const txt='¡Vení a caminar conmigo! 🚶\n'+(lugar?'📍 '+lugar+'\n':'')+(cuando?'🗓️ '+cuandoTx(cuando)+'\n':'')+'Sumate en Pateando!: '+url;
- return h`<a className="inv-w" href=${'https://wa.me/?text='+encodeURIComponent(txt)} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2zm0 18.1c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .9.9-2.9-.2-.3A8.1 8.1 0 1 1 12.04 20.1zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8c.1.2 2 3.1 4.9 4.3 1.8.8 2.5.8 3.4.7.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.4-.3z"/></svg>Invitar amigos</a>`}
+ return h`<a className="btn w" href=${'https://wa.me/?text='+encodeURIComponent(txt)} target="_blank" rel="noopener noreferrer">Invitar amigos</a>`}
 function Abiertas({lista:todas,yo,toast,load,onLogin,onCrear,onTerminos}){
  const ahora=useAhora(),inv=invitada(),lista=todas.filter(c=>new Date(c.cuando)>ahora).sort((a,b)=>(String(b.id)===inv)-(String(a.id)===inv));
- const[edad,sE]=useState(''),[b,sB]=useState(false),[loc,sLoc]=useState(null);
+ const[edad,sE]=useState(''),[b,sB]=useState(false);
  const hacer=async(fn,args,msg)=>{sB(true);try{await q(sb.rpc(fn,args));toast(msg)}catch(e){toast('No se pudo. Puede que ya no haya lugar')}await load();sB(false)};
  if(!lista.length)return h`<section className="g"><h2>🚶 Caminatas abiertas</h2><p className="sm">Todavía no hay caminatas abiertas. Creá la primera y otras personas se suman.</p><button className="btn" onClick=${onCrear}>Crear caminata</button></section>`;
  return h`<div className="sec"><h3>🚶 Caminatas abiertas <small>${lista.length}</small></h3>
-  <div className="cm">${lista.map(c=>h`<div key=${c.id} className="uc cc"><span className="tag">${c.anotados} de ${c.cupo} lugares</span><b className="cl">${c.lat!=null&&c.lng!=null?h`<button type="button" className="ca-loc" title="Ver ubicación en el mapa" onClick=${()=>sLoc({lat:+c.lat,lng:+c.lng,nombre:c.lugar,cuando:c.cuando})}>${c.lugar}</button>`:c.lugar}</b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
-   <div className="cc-ac">${c.mi_solicitud?h`<button className="btn s" disabled=${b} onClick=${()=>confirm(c.mia?'¿Cancelar tu caminata?':'¿Bajarte de esta caminata?')&&hacer('pa_cancelar',{p_id:c.mi_solicitud},'Cancelado')}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
+  <div className="cm">${lista.map(c=>h`<div key=${c.id} className="uc cc"><span className="tag">${c.anotados} de ${c.cupo} lugares</span><b className="cl">${c.lugar}</b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
+   ${c.mi_solicitud?h`<button className="btn s" disabled=${b} onClick=${()=>confirm(c.mia?'¿Cancelar tu caminata?':'¿Bajarte de esta caminata?')&&hacer('pa_cancelar',{p_id:c.mi_solicitud},'Cancelado')}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
    :c.anotados>=c.cupo?h`<p className="sm">Completa</p>`
-   :h`<button className="tx-sum" disabled=${b} onClick=${()=>{if(!yo)return onLogin();const e=yo.edad||+edad||+prompt('¿Cuántos años tenés?');if(!(e>=18))return toast('Tenés que tener 18 años o más para sumarte');hacer('pa_sumarse',{p_id:c.id,p_edad:e},'¡Te sumaste! 🚶')}}>Sumarme</button>`}${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div></div>`)}</div>
-  <p className="sm">Al sumarte aceptás recibir avisos por email y los <button className="lk in" onClick=${onTerminos}>términos y condiciones</button>.</p>${loc?h`<${VerMapa} loc=${loc} onCerrar=${()=>sLoc(null)}/>`:null}</div>`}
+   :h`<button className="btn" disabled=${b} onClick=${()=>{if(!yo)return onLogin();const e=yo.edad||+edad||+prompt('¿Cuántos años tenés?');if(!(e>=18))return toast('Tenés que tener 18 años o más para sumarte');hacer('pa_sumarse',{p_id:c.id,p_edad:e},'¡Te sumaste! 🚶')}}>Sumarme</button>`}${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div>`)}</div>
+  <p className="sm">Al sumarte aceptás recibir avisos por email y los <button className="lk in" onClick=${onTerminos}>términos y condiciones</button>.</p></div>`}
 const PIN=L.divIcon({className:'pin',iconSize:[36,46],iconAnchor:[18,45],tooltipAnchor:[0,-40],html:'<svg viewBox="0 0 36 46" width="36" height="46" aria-hidden="true"><path d="M18 45S3 28.5 3 17.5a15 15 0 0 1 30 0C33 28.5 18 45 18 45z" fill="#E5533A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="17.5" r="6.2" fill="#fff"/></svg><i class="pin-s"></i>'});
 const urlMapa=(la,ln)=>'https://www.google.com/maps/search/?api=1&query='+la+','+ln;
 function Mapa({zona,onZona,ops,sel,onSel,radio=3000,grande,pista,toast}){
@@ -702,11 +673,10 @@ function Filtros({yo,modo,onListo,toast,onLogin}){
    ${ops.filter(o=>o.id===sel).map(o=>h`<div key=${o.id} className="al"><b>${o.lugar}: ${o.match}% de match</b><br/>${nom('tipo',o.tipo)}, ${nom('tema',o.tema)}, ${nom('dur',o.dur)}<br/>${cuandoTx(o.cuando)}</div>`)}
    <button className="btn" disabled=${b||!zona} onClick=${pedir}>${yo?'Pedir caminata':'Ingresar con Google y pedir'}</button>`}
  </div>`}
-const Ranking=({r=[]})=>{const yo=r.find(x=>x.soy_yo);return h`<section className="g rnk"><div className="rh"><h2>🏆 Ranking</h2><span className="rs">${r.length} caminantes</span></div>
- ${yo?h`<div className="rk-yo"><span className="a">${(yo.nombre||'?')[0]}</span><div className="tx"><small>Tu lugar en el ranking</small><b>${yo.nombre}</b><small>🔥 ${yo.racha} de racha · ${yo.cumplidas} cumplidas</small></div><div className="pu"><strong>#${yo.puesto}</strong><em>${yo.puntos} pts</em></div></div>`:null}
+const Ranking=({r=[]})=>h`<section className="g rnk"><div className="rh"><h2>🏆 Ranking</h2><span className="rs">${r.length} caminantes</span></div>
  <div className="pd">${[1,0,2].map(i=>r[i]&&h`<div key=${i} className=${'pc p'+(i+1)}><span className="cr">${i===0?'👑':''}</span><span className="a">${(r[i].nombre||'?')[0]}</span><small>${r[i].nombre}</small><em>${r[i].puntos} pts</em><div className="pe">${i+1}</div></div>`)}</div>
  <div className="rt"><div className="rf ca"><span>#</span><span>Nombre</span><span>Racha</span><span>Puntos</span><span>Cumplidas</span></div>
- ${r.map(x=>h`<div key=${x.puesto} className=${'rf'+(x.puesto<=3?' t'+x.puesto:'')+(x.soy_yo?' yo':'')}><span className="pos">${x.puesto}</span><span className="nm">${x.nombre}${x.soy_yo?h`<i className="vos">vos</i>`:null}</span><span className="rc">🔥 ${x.racha}</span><span className="pt">${x.puntos}</span><span>${x.cumplidas}</span></div>`)}</div></section>`};
+ ${r.map(x=>h`<div key=${x.puesto} className=${'rf'+(x.puesto<=3?' t'+x.puesto:'')+(x.soy_yo?' yo':'')}><span className="pos">${x.puesto}</span><span className="nm">${x.nombre}${x.soy_yo?h`<i className="vos">vos</i>`:null}</span><span className="rc">🔥 ${x.racha}</span><span className="pt">${x.puntos}</span><span>${x.cumplidas}</span></div>`)}</div></section>`;
 const PREMIO='Premio sorpresa'; // cambiá acá el premio final
 const LV=[[0,'Novato'],[150,'Constante'],[400,'Imparable'],[1000,'🎁 '+PREMIO]];
 const INSIGNIAS=[['🌱','Primer paso','1 caminata cumplida',g=>g.c>=1],['🔥','Constante','Entraste 3 días',g=>g.dias>=3],['⚡','Imparable','Entraste 7 días',g=>g.dias>=7],['👑','Leyenda','Entraste 30 días',g=>g.dias>=30],['🎯','Caminante','10 caminatas cumplidas',g=>g.c>=10]];
@@ -759,7 +729,7 @@ function Caminantes({toast,yo,onLogin}){
  const fila=c=>h`<div key=${c.id} className="ca-fila" role="button" tabIndex="0" onClick=${()=>abrir(c)} onKeyDown=${e=>(e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget&&(e.preventDefault(),abrir(c))}>${Av(c)}
   <span className="ca-nom"><b>${c.nombre}</b><small>${c.nuevo?'es nuevo caminante! escribile!':'Caminante'}</small>${c.caminata?h`<small className="ca-cr">🚶 Creador de: ${c.caminata_lat!=null&&c.caminata_lng!=null?h`<button type="button" className="ca-loc" title="Ver ubicación en el mapa" onClick=${e=>{e.stopPropagation();sLoc({lat:+c.caminata_lat,lng:+c.caminata_lng,nombre:c.caminata,cuando:c.caminata_cuando})}}>${c.caminata}</button>`:c.caminata}</small>`:null}</span>
   <span className="ca-chip">💬 Chatear${c.sin_leer>0?h`<i className="ca-n">${c.sin_leer}</i>`:null}</span></div>`;
- const orden=[...gente].reverse().sort((x,y)=>y.sin_leer-x.sin_leer);
+ const orden=[...gente].sort((x,y)=>y.sin_leer-x.sin_leer);
  return h`<section className="ca-card">
    <div className="ca-top"><h2>👟 Nuevos caminantes</h2>${d.visible?h`<button className="ca-lk" onClick=${()=>ver(false)}>Ocultarme</button>`:null}</div>
    ${!d.visible?h`<p>Aparecé en la lista para chatear con otros caminantes.</p><button className="btn" onClick=${()=>ver(true)}>Aparecer en la lista</button>`
@@ -790,14 +760,12 @@ function App(){
  return h`<div className="app"><header><button className="pts" aria-label="Ver mis logros" onClick=${()=>sAb(true)}>🔥 <b>${yo?yo.racha:0}</b> ⭐ <b>${g.xp}</b></button><${Logo}/>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${()=>sMenu(true)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${google}>Entrar</button>`}</header>
   <main>
    ${yo?h`<h1 className="hola">Hola<span>${nombre?', '+nombre:''}</span> 👋</h1>`:null}
-   <button className="hcr" aria-label="Crear caminata" onClick=${()=>sPop('crear')}>Crear caminata</button>
-   <${Abiertas} lista=${ab} yo=${yo} toast=${toast} load=${load} onLogin=${google} onCrear=${()=>sPop('crear')} onTerminos=${()=>sPop('terminos')}/>
    <${Caminantes} toast=${toast} yo=${yo} onLogin=${google}/>
+   <${Abiertas} lista=${ab} yo=${yo} toast=${toast} load=${load} onLogin=${google} onCrear=${()=>sPop('crear')} onTerminos=${()=>sPop('terminos')}/>
    ${yo?null
      :h`<section className="g bienvenida"><h2>Salí a caminar acompañado</h2><p className="sm">Mirá todo sin registrarte. Entrás con Google solo para pedir tu caminata y sumar premios.</p><p className="sm">Al entrar aceptás los <button className="lk in" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p></section>`}
-   ${yo&&prox&&prox.anotados<prox.cupo?h`<article className="g"><b>⏰ Próxima caminata: ${prox.lugar}</b><p className="sm">¡Invitá amigos así más gente se suma!</p><${Invitar} id=${prox.id} lugar=${prox.lugar} cuando=${prox.cuando}/></article>`:null}
-   <${Ranking} r=${D?D.ranking:pub}/>
-  </main>${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className=${'modal'+(pop==='crear'?' crm':'')} role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="ib" aria-label="Cerrar" onClick=${()=>sPop(null)}>✕</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} modo=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{sPop(null);toast(r==='creada'?'Caminata creada. Te avisamos cuando alguien se sume':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>`}</div></div>`:null}${abierto?h`<div className="velo" onClick=${()=>sAb(false)}><div className="hoja lg-hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sAb(false)}>✕</button><${Logros} g=${g} racha=${yo?yo.racha:0}/></div></div>`:null}${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
+   ${yo&&prox&&prox.anotados<prox.cupo?h`<article className="g"><b>⏰ Está por comenzar “${prox.lugar}”</b><p className="sm">¡Invitá amigos así más gente se suma!</p><${Invitar} id=${prox.id} lugar=${prox.lugar} cuando=${prox.cuando}/></article>`:null}
+  </main><button className="fab-rk" aria-label="Ver ranking" onClick=${()=>sRk(true)}>🏆</button><button className="fab-cr" aria-label="Crear caminata" onClick=${()=>sPop('crear')}>Crear caminata</button>${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className=${'modal'+(pop==='crear'?' crm':'')} role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="ib" aria-label="Cerrar" onClick=${()=>sPop(null)}>✕</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} modo=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${async r=>{sPop(null);toast(r==='creada'?'Caminata creada. Te avisamos cuando alguien se sume':r?'¡Hay match! Caminata asignada':'Guardado. Te avisamos cuando haya match');await load()}}/>`}</div></div>`:null}${abierto?h`<div className="velo" onClick=${()=>sAb(false)}><div className="hoja lg-hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sAb(false)}>✕</button><${Logros} g=${g} racha=${yo?yo.racha:0}/></div></div>`:null}${rk?h`<div className="velo" onClick=${()=>sRk(false)}><div className="hoja lg-hoja rk-hoja" role="dialog" aria-label="Ranking" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sRk(false)}>✕</button><${Ranking} r=${D?D.ranking:pub}/></div></div>`:null}${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
 ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
 
 </script>
