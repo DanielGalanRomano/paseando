@@ -293,8 +293,7 @@ button.gps:active{transform:translateY(3px);box-shadow:none}
 
 /* ===== Inicio: bloque bajo el hero ===== */
 .bts{display:grid;grid-template-columns:1.1fr 1fr;gap:10px;margin:14px 14px 0}
-.bts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:8px 10px;border:2px solid #2E8B1F;border-radius:30px;background:#fff;color:var(--gx);font:600 16px/1.1 'Fredoka',sans-serif;text-align:left;cursor:pointer}
-.bts button.f{background:linear-gradient(180deg,#43A52C,#247A14);color:#fff}
+.bts .btn{padding:8px 10px;line-height:1.15;text-align:left}
 .bts svg{flex:none}
 .abc{display:grid;grid-template-columns:36% minmax(0,1fr);gap:12px;margin:8px 14px 0;padding:8px;border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 18px rgba(31,74,10,.1)}
 .abc>img{width:100%;height:100%;min-height:128px;object-fit:cover;border-radius:14px}
@@ -312,7 +311,7 @@ button.gps:active{transform:translateY(3px);box-shadow:none}
 .comp{margin:16px 14px 0;display:flex;flex-direction:column;gap:8px}
 .comp>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.8px solid var(--line);border-radius:16px}
 .comp .a{width:40px;height:40px;border-radius:50%;background:#E3F5C6;display:flex;align-items:center;justify-content:center;font:700 18px 'Fredoka',sans-serif}
-.comp b{flex:1;font:600 15px 'Fredoka',sans-serif}.comp small{color:var(--mut)}
+.comp .nm{flex:1;min-width:0;display:flex;flex-direction:column}.comp b{font:600 15px 'Fredoka',sans-serif}.comp .btn{flex:none;padding:0 10px}.comp small{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -414,7 +413,7 @@ function Terminos(){return h`<div className="tx">
  <p><b>4. Limitación de responsabilidad</b><br/>En la máxima medida que permite la ley, Pateando! y sus responsables no responden por daños, lesiones, pérdidas, robos, conflictos ni ningún otro problema que surja entre personas que se conocieron a través de la app.</p>
  <p><b>5. Cuidate</b><br/>Encontrate en lugares públicos y concurridos, de día, avisale a alguien de confianza adónde vas, no compartas datos sensibles y andate si algo te incomoda.</p>
  <p><b>6. Requisitos de uso</b><br/>Tenés que ser mayor de 18 años y dar información verdadera. Podemos suspender cuentas que incumplan estos términos o molesten a otras personas.</p>
- <p><b>7. Datos, ubicación y avisos</b><br/>Usamos tu email para avisarte de matches y caminatas. Con tu permiso, cada vez que entrás registramos la distancia que recorrés en el día para contar tus pasos; guardamos solo el total diario, no el trazado. Tu nombre y apellido (los de tu cuenta de Google) se muestran a otras personas usuarias en la actividad y en los chats de las caminatas. Podés borrar tu cuenta cuando quieras desde el menú.</p>
+ <p><b>7. Datos, ubicación y avisos</b><br/>Usamos tu email para avisarte de matches y caminatas. Con tu permiso, cada vez que entrás registramos la distancia que recorrés en el día para contar tus pasos; guardamos solo el total diario, no el trazado. Tu nombre y apellido (los de tu cuenta de Google) se muestran a otras personas usuarias en la actividad y en los chats de las caminatas. Al aceptar estos términos, aceptás que tu email quede visible para las demás personas registradas en Pateando, para que puedan contactarte. Podés borrar tu cuenta cuando quieras desde el menú.</p>
  <p><b>8. Cambios y ley aplicable</b><br/>Podemos actualizar estos términos. Se rigen por las leyes de la República Argentina.</p></div>`}
 function Borrar({onNo,toast}){const[b,sB]=useState(false);
  const ir=async()=>{sB(true);try{try{await sb.rpc('pa_borrar_mis_datos')}catch(e){}await q(sb.rpc('pa_borrar_cuenta'));await salir()}catch(e){toast('No se pudo borrar la cuenta. Probá de nuevo');sB(false)}};
@@ -478,7 +477,7 @@ function Filtros({yo,onListo,toast,onLogin}){
   ${p===0?h`${Object.entries(Q).map(([k,[t,o]])=>h`<div key=${k}><b>${t}</b><div className="ops">${o.map(([v,n])=>h`<button key=${v} aria-pressed=${f[k]===v} disabled=${k==='cupo'&&f.tipo==='pareja'&&v!==2} onClick=${()=>set(k,v)}>${n}</button>`)}</div></div>`)}
    <button className="btn" disabled=${!listo1} onClick=${()=>sP(1)}>Seguir</button>`
   :p===1?h`<input type="number" min="18" max="99" placeholder="Tu edad (18 o más)" value=${edad} onInput=${e=>sE(e.target.value)}/>
-     <div className="ops"><button type="button" aria-pressed=${ok} onClick=${()=>sOk(!ok)}>${ok?'✓ ':'○ '}Acepto recibir emails de la caminata y los términos y condiciones</button></div>
+     <div className="ops"><button type="button" aria-pressed=${ok} onClick=${()=>sOk(!ok)}>${ok?'✓ ':'○ '}Acepto los términos y condiciones, recibir emails de la caminata y que otros caminantes vean mi email</button></div>
    <details className="tc"><summary>Leer los términos y condiciones</summary><${Terminos}/></details>
    <button className="btn" disabled=${!listo2} onClick=${()=>sP(2)}>Seguir</button>`
   :h`<div className="cr">
@@ -616,7 +615,8 @@ function ChatCaminata({c,toast,onCerrar}){
 /* ---------- Inicio y compañeros ---------- */
 const FOTO='default.png';
 const GRUPO='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAA7ADsDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7ceRI0LOwAHc15d8WfihqHgPT7ObTtOjna4lMQ83+9wR3GBjPP0rwX4s/HPXPEnx8t/BnhKac6Zp10IVji+UXlwrfMzN/cVgQPoT3r2TUNTPijwvDb6ro1rcrCVkAWQZZgu1gNwO4cnnAzXBGrTjfn3FSw1St8CMX4cfGvxX4p1+10zWNLgC3UnkhrcGNkOM7iGPI9vf2r2i4uLi1sprqSSdkhjaVggySFGTj8q+YPH/xK1/wT4hgHhm0ttM0m5lXDxwIk4ZEQeWxIJA4yMHBB9jjq9T/AGk9Fn8FWkELSwau0SSzOF3RnD4ZDjB+ZRn8cVtTxdKMXzfkRVo8suWWhneM/i/8Q7Txjaajod4i6TDJtmgt41uIyp/56NtDAgAkjjGK9u8B+JNe13RJLvXLa2V/OKxtbAhXTAwep9cfhXyd4g+JfivxxcDwz4EsNLtJoFzdapLCsXlRtwE+XOSRzgf1rr/C+vfEP4WJBqd/4rk8Vaah231jcLjy0bjzIjkn5TyR6VmsRRctep2RwNSdL2kVofWiMrpuXmnV8m6Z+0Hc6X8Tm1eW0lj8P3Uwjv4XlL+RkhTIoxkY64Hv68fV8csc0KSxOHjdQysvIIPINZRqQm3ydDhlFrc+E/AHg+2TXLjUxfGSfDIJmUJIuWO8hujNtOM47mp28TfFbSvF2t3EMmlanoNrbSXKQgqjiNQdicDIfoPzNdvrGjaH4WT/AEDVpb6aIOG+0RhRuC4Urgn1Y/XFeSeJPEPhXTPB0twNUFq7uZZUkdmkSQ9QiZ5z0xyK8qE58zhU1Z9dgMOo0FOWj7p/mJe+I7X4p6fF/wAJDaXmgvYok80kzFVUAuPlfacn5jhfY812l78NPA8HwytbkeG9emsGt3nm1VmAZSOh2nllPJ+72rynWNc1XxZ4Y0K1s2htJLq+efN2QA6ooEat688n/eNdqfE/xhb4dLb3UugXlyb0WsNuJApaLYSfQdRgHFaJvaO3a4SwVOpN1KicvOx57rNp438JWlvd/Di6jn03UIvtD6izIowhK/xjC4G0Ec81u6XpmiH41ab4g8ReNJtXtJRG8ibN6eZswYzzwufbpxXO3WtaHb/s+65oPiLWlstZ0fVJntLJFMnnBsAxZB5Qktn0wDWPp/xIv/Efw6GkaVpS2ny+W87MDHbBeWK9wTgVtFVIw5vlc56DpK9GV7rZa/geo6vDD4kl1K+0u/ENtIGWM/fBKnaxyB83K19UfDT4hQWnwo0Sz1adrm7t4DA820jeEYqp6f3QK/P7wF8RNS8MJPaCXzbV2LmB/mUEnrg9/evsL4bR33in4X6Xr8OkEJdCRhgkDiV16fhSjRqUZNxaaZ4OJrRqzckYPxN0e+s9e1jTWtLmWWJozHMgC9RkH3BFfOXivwlNc6pDfXiTNCvyyAqeM88fkK/Rvxz4Mh8U6SDCwhv4h+6c9G/2W9vftXzJ4t8MXGk6pNBrthLaQW6l2Mq/I3GPlPRuM9K7PYRnP2l7M66OYSVL2TVzwfx94l+3eHtL07StHhsDoYSS1nx8854LE46jqPxrZ8S+KdO0j4Xxal/Z8/22IiVICMLuPffnOzJziuN+JmrwWHxAt7W3YQxy2IKuRnYzcg4/AGqPib4h23iL4Rxae9nDFqzP9mnZPu7FAJdV7ZyB+eK4FRm+XTS/9fke1HHUqcZ+900/r5nBeK7S8bw/bavJcLK9zJvmOfm3Nk5+mf5ioNKv9T0vw/faZaSIkF4q+YxX5l9dp7ZHBpbDTtb8Twy2UUnnR2MHnMWwMLkDHvz2+tb/AIY8C+L/ABf4m/4R3w5oN5qN6H8plgjJVP8AaZuijvk16aso8kj53EVp83tad0npf8xPCXh/VvEevaf4c0W3NzqWoTJDDGByWLDJPsACSfQV+tngrw1B4P8Ah7o/hi0wY9PtUg3D+JgPmb8Tk/jXjv7On7OFp8JrP+3/ABFJDf8AiqePYzoMx2in+CM9z6t3r6Dx7VLfM7nAl1EDBhwQfoaqajpWmaxp72Oq2Fte2z8NDcRiRT+BrYl0rT2O77MFJ/usV/kajOkafn/UN/38b/GtnQZryHlOrfs8/BfXtR+36t4B02e52hd4eROAMAYVgOlZv/DMHwI80sPh3YAH/pvN/wDF17SdH0/H+ob/AL+N/jTf7H0//ni3/fxv8afsZLS4OLZ5Vpn7PXwY0UudN8BabEXG19zSPuGc4O5jXeaLoGieHbAWWh6VZ6db8fu7WJYwccc461s/2Pp+f9Q3/fxv8aDo+ncfuG/7+N/jS9hrcbTas3oQ8UZHrVgaPp+P9Q3/AH8b/Gj+x9O/54N/38b/ABo9g+4uQ//Z';
-const Companeros=({r})=>h`<div className="comp">${r.length?r.map((x,i)=>h`<div key=${i}><span className="a">${(x.nombre||'?')[0]}</span><b>${x.nombre}${x.soy_yo?' (vos)':''}</b><small>Busca compañeros</small></div>`):h`<p className="sm">Todavía no hay usuarios registrados. ¡Sé el primero!</p>`}</div>`;
+const copiarEmail=(email,toast)=>navigator.clipboard.writeText(email).then(()=>toast('Email copiado: '+email)).catch(()=>toast('No se pudo copiar. El email es '+email));
+const Companeros=({r,toast})=>h`<div className="comp">${r.length?r.map((x,i)=>h`<div key=${i}><span className="a">${(x.nombre||'?')[0]}</span><div className="nm"><b>${x.nombre}${x.soy_yo?' (vos)':''}</b><small>Busca compañeros</small></div>${x.email&&!x.soy_yo?h`<button className="btn s sm2" aria-label=${'Copiar email de '+x.nombre} onClick=${()=>copiarEmail(x.email,toast)}>📋 Copiar email</button>`:null}</div>`):h`<p className="sm">Todavía no hay usuarios registrados. ¡Sé el primero!</p>`}</div>`;
 
 /* ---------- Ranking ---------- */
 const Ranking=({r=[]})=>h`<section className="rnk"><div className="rh"><h2>🏆 Ranking</h2><span className="rs">${r.length} caminantes</span></div>
@@ -681,7 +681,7 @@ function App(){
     <div className="kmrow"><div><span className="hk">Hoy caminaste:</span><div className="num"><b>${km(logueado?P.hoy:0)}</b><small>km</small></div></div>
     ${logueado?(P.gps==='on'?h`<span className="gps on">${gpsTxt}</span>`:h`<button className="gps" onClick=${()=>P.gps==='denegado'?toast('Habilitá la ubicación para este sitio en los ajustes del navegador'):sPop('gps')}>${gpsTxt}</button>`):null}</div>
    <//>
-   <div className="bts"><button className="f" onClick=${()=>sTab('caminatas')}>👥 Encontrar caminata ${Flecha}</button><button onClick=${crear}>🗓️ Crear caminata ${Flecha}</button></div>
+   <div className="bts"><button className="btn" onClick=${()=>sTab('caminatas')}>👥 Encontrar caminata ${Flecha}</button><button className="btn" onClick=${crear}>🗓️ Crear caminata ${Flecha}</button></div>
    <div className="sech c"><h2>🚶 Caminatas abiertas</h2><button className="lk" onClick=${()=>sTab('caminatas')}>Ver todas ›</button></div>
    <div className="abc"><img src=${FOTO} alt="Grupo de personas caminando en un parque"/><div>
      ${prox?h`<b><${NomMapa} c=${prox} pos=${coords[String(prox.id)]} onMapa=${sLoc} pre="Caminata por "/></b><span className="cup">👥 ${prox.anotados} / ${prox.cupo}</span><div className="dat"><span>📅 ${cuandoTx(prox.cuando)}</span><span>⏱️ ${nom('dur',prox.dur)}</span></div>
@@ -691,7 +691,7 @@ function App(){
    <button className="busc" onClick=${()=>sTab('ranking')}><img src=${GRUPO} alt=""/><span>${otros?h`<b>${otros} ${otros===1?'persona busca':'personas buscan'}</b> compañeros para caminar`:'Mirá quiénes buscan compañeros para caminar'}</span>${Flecha}</button>
    <div className="sech c"><h2>📊 Tus estadísticas</h2><button className="lk" onClick=${()=>sLogros(true)}>Ver más ›</button></div>
    <div className="stt"><div><i>👟</i><b>${km(logueado?P.hoy:0)} km</b>hoy</div><div><i>🗓️</i><b>${cump} caminatas</b>cumplidas</div><div><i>🏆</i><b>${g.xp} puntos</b>total</div></div>
-   <p className="sm" style=${{padding:'4px 18px 0'}}>Al sumarte aceptás recibir avisos por email y los <button className="lkin" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p>`
+   <p className="sm" style=${{padding:'4px 18px 0'}}>Al sumarte aceptás recibir avisos por email, que otros caminantes vean tu email y los <button className="lkin" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p>`
   :tab==='actividad'?h`<${Top} mini ...${top}><div className="htit"><h1>Actividad</h1><p>Cuentas nuevas, caminatas creadas y quién se suma.</p></div><//>
    ${!logueado?h`<div style=${{padding:'18px 14px 0'}}>${bienvenida}</div>`
     :h`<div className="sech"><div className="rng"><button className=${rango===7?'on':''} onClick=${()=>sRango(7)}>7 días</button><button className=${rango===30?'on':''} onClick=${()=>sRango(30)}>30 días</button></div></div><div className="gcard"><${Grafico} serie=${P.serie} extra=${P.extra} n=${rango}/></div>
@@ -702,7 +702,7 @@ function App(){
    ${logueado?h`<div className="chips2"><button className=${filtro==='todas'?'on':''} onClick=${()=>sFiltro('todas')}>Todas · ${futuras.length}</button><button className=${filtro==='mias'?'on':''} onClick=${()=>sFiltro('mias')}>Mis caminatas · ${mias.length}</button></div>`:null}
    ${(filtro==='mias'&&logueado?mias:futuras).length?h`<div className="wl">${(filtro==='mias'&&logueado?mias:futuras).map(card)}</div>`:h`<div className="nada"><b>${filtro==='mias'?'No tenés caminatas todavía':'Todavía no hay caminatas abiertas'}</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
   :h`<${Top} mini ...${top}><div className="htit"><h1>Compañeros</h1><p>Personas que buscan con quién caminar.</p></div><//>
-   <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div><${Companeros} r=${gente}/>`;
+   <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div><${Companeros} r=${gente} toast=${toast}/>`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
   <${Nav} tab=${tab} onTab=${t=>{sTab(t);if(t==='actividad'&&logueado)evs()}}/>
   ${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}
