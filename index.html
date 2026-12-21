@@ -288,6 +288,7 @@ input:focus,select:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 2px #C
 button.gps{background:#fff;color:var(--gx);border:2px solid var(--gx);border-radius:12px;padding:7px 12px;font:700 13.5px 'Fredoka',sans-serif;box-shadow:0 3px 0 var(--gx)}
 button.gps:active{transform:translateY(3px);box-shadow:none}
 .crc{margin-top:-16px;padding:6px 12px;border-radius:18px}.crc .ic{height:44px;zoom:.85}
+.crc{width:calc((100% - 28px)/2);height:52px;margin:-16px auto 0;gap:7px;justify-content:center;padding:6px 16px;border:2.5px solid var(--gx);border-radius:99px;background:#fff;box-shadow:0 3px 0 var(--gx);transition:transform .1s,box-shadow .1s}.crc div{flex:none}.crc b{color:var(--gx);font:700 15px/1.05 'Fredoka',sans-serif}.crc svg{width:20px;height:20px;color:var(--gx)}.crc:active{transform:translateY(3px);box-shadow:none}
 .act{margin-top:16px;padding:0;gap:7px}.act h2{font-size:20px}.act .it{padding:4px 10px}.act .it span{font-size:16px}.act .pill{padding:6px 14px;font-size:14px}
 </style>
 </head>
@@ -644,7 +645,7 @@ function App(){
     <div className="kmrow"><div><span className="hk">Hoy caminaste:</span><div className="num"><b>${km(logueado?P.hoy:0)}</b><small>km</small></div></div>
     ${logueado?(P.gps==='on'?h`<span className="gps on">${gpsTxt}</span>`:h`<button className="gps" onClick=${()=>P.gps==='denegado'?toast('Habilitá la ubicación para este sitio en los ajustes del navegador'):sPop('gps')}>${gpsTxt}</button>`):null}</div>
    <//>
-   <button className="crc" onClick=${crear}><span className="ic" aria-hidden="true"><span>🚶</span><span>👟</span><span>🌳</span></span><div><b>Crear caminata</b><small>Salí a caminar acompañado</small></div>${Flecha}</button>
+   <button className="crc" onClick=${crear}><div><b>Crear caminata</b></div>${Flecha}</button>
    ${logueado?h`<section className="act"><div className="ah"><span className="k">ESTADO DE ACTIVIDAD</span></div><h2>Lo que está pasando</h2>
      ${items.length?items.slice(0,3).map(e=>h`<div key=${e.id} className="it"><span>${EV_IC[e.tipo]}</span><div>${textoEv(e)} · <small>${hace(e.t)}</small></div></div>`):h`<div className="it"><span>🌱</span><div>Todavía no hay actividad. ¡Creá la primera caminata!</div></div>`}
      <button className="pill" onClick=${()=>sTab('actividad')}>Ver más →</button></section>`
