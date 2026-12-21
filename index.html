@@ -306,6 +306,7 @@ button.gps:active{transform:translateY(3px);box-shadow:none}
 .busc img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}.busc span{flex:1}.busc svg{color:var(--gd);flex:none}
 .stt{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 14px 0;text-align:center}
 .stt div{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut)}.stt div+div{border-left:1px solid var(--line)}
+.nm-mapa{font:inherit!important;color:inherit;text-align:left;padding:0;text-decoration:underline}
 .stt i{font-style:normal;font-size:22px}.stt b{font:700 17px 'Fredoka',sans-serif;color:var(--ink)}
 .sech.c{margin-top:18px}
 .comp{margin:16px 14px 0;display:flex;flex-direction:column;gap:8px}
@@ -423,6 +424,12 @@ function Borrar({onNo,toast}){const[b,sB]=useState(false);
 /* ---------- Invitar por WhatsApp ---------- */
 try{const i=new URLSearchParams(location.search).get('c');if(i)localStorage.setItem('pa_invita',i)}catch(e){}
 const invitada=()=>{try{return localStorage.getItem('pa_invita')}catch(e){return null}};
+const invitarTodos=async(id,lat,lng)=>{
+ try{const n=await q(sb.rpc('pa_invitar_todos',{p_caminata:String(id),p_lat:lat==null?null:+lat,p_lng:lng==null?null:+lng}));return 'Caminata creada. Invitaciones enviadas: '+n}
+ catch(e){return 'Caminata creada, pero no salieron las invitaciones: '+(e.message||'error')}};
+const NomMapa=({c,pos,onMapa,pre=''})=>pos?h`<button className="lkin nm-mapa" onClick=${()=>onMapa({lat:+pos[0],lng:+pos[1],nombre:c.lugar,cuando:c.cuando})}>${pre+c.lugar} 📍</button>`
+ :h`<a className="nm-mapa" href=${'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.lugar)} target="_blank" rel="noopener noreferrer">${pre+c.lugar} 📍</a>`;
+const tokenBaja=new URLSearchParams(location.search).get('baja');
 function Invitar({id,lugar,cuando}){
  const url=location.origin+location.pathname+(id?'?c='+encodeURIComponent(id):'');
  const txt='¡Vení a caminar conmigo! 🚶\n'+(lugar?'📍 '+lugar+'\n':'')+(cuando?'🗓️ '+cuandoTx(cuando)+'\n':'')+'Sumate en Pateando!: '+url;
@@ -586,7 +593,7 @@ function useAcciones({yo,toast,load,onLogin,onEv}){
  return{b,sumar,cancelar}}
 function Caminata({c,A,pos,onChat,onMapa}){
  const inv=String(c.id)===invitada();
- return h`<div className="wc"><span className=${'tag'+(inv?' y':'')}>${inv?'⭐ Te invitaron · ':''}${c.anotados} de ${c.cupo} lugares</span><b className="cl">${c.lugar}</b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
+ return h`<div className="wc"><span className=${'tag'+(inv?' y':'')}>${inv?'⭐ Te invitaron · ':''}${c.anotados} de ${c.cupo} lugares</span><b className="cl"><${NomMapa} c=${c} pos=${pos} onMapa=${onMapa}/></b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
   <div className="row2">
    ${c.mi_solicitud?h`<button className="btn sm2 g2" onClick=${()=>onChat(c)}>💬 Chat</button>`:null}
    ${c.mi_solicitud?h`<button className="btn s sm2" disabled=${A.b} onClick=${()=>A.cancelar(c)}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
@@ -666,7 +673,7 @@ function App(){
  const crear=()=>sPop('crear');
  const onListo=async(r,d)=>{sPop(null);toast('Caminata creada. Te avisamos cuando alguien se sume');await load();
   if(r==='creada'&&d){const l=await abiertas(),m=l.find(c=>c.mia&&c.lugar===d.lugar&&Math.abs(new Date(c.cuando)-new Date(d.cuando))<6e4);
-   if(m){Promise.resolve(sb.rpc('pa_evento',{p_tipo:'creo',p_caminata:String(m.id),p_lugar:d.lugar,p_lat:d.lat,p_lng:d.lng,p_cuando:d.cuando})).then(()=>evs()).catch(()=>{})}}};
+   if(m){Promise.resolve(sb.rpc('pa_evento',{p_tipo:'creo',p_caminata:String(m.id),p_lugar:d.lugar,p_lat:d.lat,p_lng:d.lng,p_cuando:d.cuando})).then(()=>evs()).catch(()=>{});toast(await invitarTodos(m.id,d.lat,d.lng))}}};
  const gpsTxt=P.gps==='on'?'Registrando tu recorrido':P.gps==='denegado'?'Permiso denegado · activalo en tu navegador':P.gps==='nosoporta'?'Tu navegador no tiene GPS':'📍 Activar registro de pasos';
  const bienvenida=h`<div className="vacio"><b style=${{fontFamily:'Fredoka',fontSize:18}}>Registrá tus pasos y sumá premios</b><p className="sm">Entrá con Google para ver tu gráfico, la actividad de la comunidad y chatear en tus caminatas.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
@@ -677,7 +684,7 @@ function App(){
    <div className="bts"><button className="f" onClick=${()=>sTab('caminatas')}>👥 Encontrar caminata ${Flecha}</button><button onClick=${crear}>🗓️ Crear caminata ${Flecha}</button></div>
    <div className="sech c"><h2>🚶 Caminatas abiertas</h2><button className="lk" onClick=${()=>sTab('caminatas')}>Ver todas ›</button></div>
    <div className="abc"><img src=${FOTO} alt="Grupo de personas caminando en un parque"/><div>
-     ${prox?h`<b>Caminata por ${prox.lugar}</b><span className="cup">👥 ${prox.anotados} / ${prox.cupo}</span><div className="dat"><span>📅 ${cuandoTx(prox.cuando)}</span><span>⏱️ ${nom('dur',prox.dur)}</span></div>
+     ${prox?h`<b><${NomMapa} c=${prox} pos=${coords[String(prox.id)]} onMapa=${sLoc} pre="Caminata por "/></b><span className="cup">👥 ${prox.anotados} / ${prox.cupo}</span><div className="dat"><span>📅 ${cuandoTx(prox.cuando)}</span><span>⏱️ ${nom('dur',prox.dur)}</span></div>
        ${prox.mi_solicitud?h`<button className="btn" onClick=${()=>sChat(prox)}>Ver chat ›</button>`:prox.anotados>=prox.cupo?h`<span className="sm">Completa</span>`:h`<button className="btn" disabled=${A.b} onClick=${()=>A.sumar(prox)}>Me sumo ›</button>`}`
      :h`<b>Todavía no hay caminatas abiertas</b><button className="btn" onClick=${crear}>Crear la primera ›</button>`}</div></div>
    <div className="sech c"><h2>📣 Estado de actividad</h2></div>
@@ -704,6 +711,7 @@ function App(){
   ${chat?h`<${ChatCaminata} c=${chat} toast=${toast} onCerrar=${()=>sChat(null)}/>`:null}
   ${loc?h`<${VerMapa} loc=${loc} onCerrar=${()=>sLoc(null)}/>`:null}
   ${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
+if(tokenBaja)q(sb.rpc('pa_baja',{p_token:tokenBaja})).then(()=>alert('Listo, no te vamos a mandar más invitaciones.')).catch(()=>alert('No pudimos darte de baja. Probá de nuevo.'));
 ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
 </script>
 </body>
