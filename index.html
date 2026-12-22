@@ -476,6 +476,17 @@ html body .hero,html body .hero:not(.mini){background:linear-gradient(180deg,#B9
 .hero .hk,.hero .num small,.hero .que,.hero .sem .d{color:#3E4C56}
 .hero .sem .d.hoy{color:var(--ink)}
 .hero .sem{border-top-color:#A9C7DA}
+/* Card compacta de la próxima caminata */
+.hp.compacta{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin:8px 14px;padding:12px;background:#fff;border:1px solid var(--brd);border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.hp.compacta>*{grid-column:1/-1;min-width:0}
+.hp.compacta .kmrow{margin:0}
+.hp.compacta .kmrow>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;width:100%}
+.hp.compacta .num b,.hp.compacta .num b.l{font-size:24px;font-weight:600}
+.hp.compacta .num small{padding:0;align-self:baseline}
+.hp.compacta .num{align-items:baseline}
+.hp.compacta .grp{margin:0;gap:4px}.hp.compacta .pbar{height:6px}
+.hp.compacta>.btn{grid-column:auto;min-height:38px;margin:0;padding-top:6px;padding-bottom:6px}
+.hp.compacta>button.btn:last-child{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -825,7 +836,7 @@ function App(){
     <p className="que">Encontrá gente de tu zona para salir a caminar acompañado.</p>
     <button className="btn buscar" onClick=${()=>sTab('caminatas')}>👥 Encontrar caminata ${Flecha}</button>
     <${Social}/>
-    ${hc?h`<div className="hp"><div className="kmrow"><div><span className="hk">${hc.cupo>=CUPO_GENERAL?(hc.mi_solicitud?'Tu caminata general empieza en:':'🌟 Caminata general en:'):hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
+    ${hc?h`<div className="hp compacta"><div className="kmrow"><div><span className="hk">${hc.cupo>=CUPO_GENERAL?(hc.mi_solicitud?'Tu caminata general empieza en:':'🌟 Caminata general en:'):hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
      <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">📅 ${cuandoTx(hc.cuando)}</span></div>
      <${Lugares} c=${hc}/>
      ${hc.mi_solicitud?h`<button className="btn" onClick=${()=>sChat(hc)}>Ver chat ›</button>`:hc.anotados>=hc.cupo?h`<span className="sm">Completa</span>`:h`<button className="btn" disabled=${A.b} onClick=${()=>A.sumar(hc)}>Me sumo ›</button>`}
