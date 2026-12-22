@@ -670,6 +670,21 @@ button:active:not(:disabled){transform:scale(.96)}
 .fnota{display:block;margin:0 14px 8px;font-size:12px}
 .rk2{margin:12px 14px}
 .rk2f{display:grid;grid-template-columns:30px 1fr 50px 80px;gap:6px;padding:10px 4px;border-bottom:1px solid #D7DEE2}
+/* impacto y animaciones */
+@keyframes sube{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes brillo{0%,65%{background-position:-150% 0,0 0}100%{background-position:250% 0,0 0}}
+@keyframes salta{40%{transform:translateY(-6px) scale(1.18)}}
+@media (prefers-reduced-motion:no-preference){
+ .hp,.wc,.caja,.gente article,.rk2f,.htit{animation:sube .45s cubic-bezier(.2,.8,.2,1) backwards}
+ .wc:nth-child(2),.rk2f:nth-child(2),.gente article:nth-child(2){animation-delay:.08s}
+ .wc:nth-child(3),.rk2f:nth-child(3),.gente article:nth-child(3){animation-delay:.16s}
+ .wc:nth-child(n+4),.rk2f:nth-child(n+4){animation-delay:.22s}
+ .hp .btn{background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%),linear-gradient(135deg,#1C85C6,#145F8E)!important;background-size:60% 100%,100% 100%;background-repeat:no-repeat;color:#fff!important;animation:brillo 3.5s infinite}
+ .nav button.on>:first-child{animation:salta .4s ease}
+ .btn,.wc{transition:transform .15s,box-shadow .2s}
+}
+.wc{border-radius:20px;box-shadow:0 6px 18px rgba(20,95,142,.12)}
+.sech h2::after{content:"";display:block;width:28px;height:4px;border-radius:4px;margin-top:3px;background:linear-gradient(90deg,#1C85C6,#F2A33A)}
 </style>
 </head>
 <body>
@@ -932,7 +947,7 @@ function Fijas({toast,logueado,entrar,max,onVer}){
     <div className="row2">${yo?h`<button className="btn anot" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button>
       <button className="lk2" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir</button>`
     :h`<button className="btn anot" onClick=${()=>logueado?rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'}):entrar()}>Sumarme</button>`}</div>
-    ${yo?g.filter(x=>!x.yo).map(p=>h`<button className="lk2" key=${p.id} onClick=${()=>sCh(p)}>${p.va===f?'✓ ':''}${p.nombre} · chatear</button>`):null}</div>`})}</div>
+    ${yo?g.filter(x=>!x.yo).map(p=>h`<button className="lk2" key=${p.id} disabled=${!p.chat} onClick=${()=>sCh(p)}>${p.va===f?'✓ ':''}${p.nombre}${p.chat?' · chatear':''}</button>`):null}</div>`})}</div>
   ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
 function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros,onPremios}){
  const[g,sG]=useState([]);
@@ -1081,7 +1096,7 @@ const Premios=({puntos,onLogros,onCaminatas,onVolver})=>h`<div className="res">
  <button className="caja" style=${{background:'#CFE6F8',textAlign:'left',cursor:'pointer'}} onClick=${onCaminatas}><b>${I('walk')} Sumate a la comunidad</b><span>Más caminatas, más amigos ›</span></button></div>`;
 
 /* ---------- Estructura ---------- */
-const TABS=[['ranking','Explorar'],['inicio','Inicio'],['caminatas','Caminatas'],['premios','Ranking']];
+const TABS=[['inicio','Inicio'],['ranking','Explorar'],['caminatas','Caminatas'],['premios','Ranking']];
 const IcoNav={ranking:I('users'),inicio:I('home'),caminatas:I('pin'),premios:I('gift')};
 const Nav=({tab,onTab})=>{const nl=useSinLeer(),punto={ranking:nl()};return h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${(tab===k?'on':'')+(punto[k]?' nl':'')} data-n=${punto[k]} aria-label=${n+(punto[k]?', '+punto[k]+' mensajes sin leer':'')} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${k==='premios'?h`<b aria-hidden="true">🏆</b>`:IcoNav[k]}<span>${n}</span></button>`)}</nav>`};
 const Top=({yo,xp,racha,onLogros,onMenu,onEntrar,mini,children})=>h`<section className=${'hero'+(mini?' mini':'')}><div className="tbar"><button className="pts" aria-label="Ver mis logros" onClick=${onLogros}><i>${I('flame')} ${racha}</i><i>${I('star')} ${xp}</i></button><${Logo}/>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${onMenu}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${onEntrar}>Entrar</button>`}</div>${children}</section>`;
@@ -1094,7 +1109,7 @@ function Semana({racha,logueado}){
 const Flecha=h`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
 const TIT={crear:'Crear caminata',terminos:'Términos y condiciones',borrar:'Borrar cuenta'};
 function App(){
- const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('ranking'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('todas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null);
+ const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('todas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null);
  useEffect(()=>{if(ready)q(sb.rpc('pa_companeros')).then(sReales).catch(()=>{})},[ready]);
  const limRef=useRef(30);limRef.current=lim;
  const yo=D&&D.yo,logueado=!!yo;
@@ -1158,9 +1173,9 @@ function App(){
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
    <${Fijas} toast=${toast} logueado=${logueado} entrar=${google}/>
    ${futuras.length?h`<div className="wl">${futuras.map(card)}</div>`:h`<div className="nada"><b>Todavía no hay caminatas abiertas</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
-  :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días seguidos entrando y caminatas hechas.</p></div><//>
+  :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y caminatas hechas.</p></div><//>
    <div className="rk2"><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Caminatas</b></div>
-   ${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.racha-a.racha).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}</span><span>${x.racha}</span><span>${x.cumplidas}</span></div>`)}
+   ${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}</span><span>${x.dias}</span><span>${x.cumplidas}</span></div>`)}
    ${D&&D.ranking.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}</div>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
