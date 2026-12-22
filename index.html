@@ -692,6 +692,12 @@ button:active:not(:disabled){transform:scale(.96)}
 .cgm div.mio{align-self:flex-end;background:#DCEEFA}
 .cgm div button{border:0;background:none;font-size:10px;color:#727E86;align-self:flex-end;padding:2px 0}
 .cgf input{flex:1;min-width:0;height:44px;border:1px solid #D7DEE2;border-radius:22px;padding:0 14px;font-size:16px}
+.cg{box-sizing:border-box;height:100%;height:100dvh;bottom:auto}
+.cgm{min-height:0}
+.cgf{flex:none}
+.cgf .btn{width:auto;flex:none}
+.cgp{flex:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-height:84px;overflow-y:auto;padding-bottom:8px;border-bottom:1px solid #D7DEE2}
+.cgp span{font-size:12px;background:#EEF2F4;border-radius:12px;padding:3px 9px}
 </style>
 </head>
 <body>
@@ -936,16 +942,17 @@ function Lugares({c}){
 /* Solo comercios con acuerdo real: [{nombre:'...',beneficio:'15% de descuento',puntos:500}] */
 const COMERCIOS=[];
 const SHOPPINGS=['Abasto (Balvanera)','Alto Palermo','Paseo Alcorta (Palermo)','Patio Bullrich (Recoleta)','Galerías Pacífico (Centro)','DOT (Saavedra)','Caballito Shopping','Devoto Shopping','Distrito Arcos (Palermo)','Unicenter (Martínez)','Alto Avellaneda','Plaza Oeste (Morón)','San Justo Shopping','Soleil (Boulogne)','Tortugas Open Mall (Pilar)','Terrazas de Mayo (Malvinas Argentinas)','Portal Lomas (Lomas de Zamora)','Parque Brown (Villa Lugano)'];
-function ChatGrupo({lugar,onCerrar}){
+function ChatGrupo({lugar,gente,onCerrar}){
  const[ms,sM]=useState([]),[tx,sT]=useState(''),[err,sE]=useState('');
  const rpc=async(f,a)=>{try{sM(await q(sb.rpc(f,{p_lugar:lugar,...a})));sE('');return true}catch(e){sE(e.message);return false}};
  useEffect(()=>{rpc('pa_fijo_msg_leer');const i=setInterval(()=>rpc('pa_fijo_msg_leer'),4000);return()=>clearInterval(i)},[lugar]);
  const enviar=async()=>{if(tx.trim()&&await rpc('pa_fijo_msg_enviar',{p_texto:tx}))sT('')};
  const reportar=async m=>{if(!confirm('¿Reportar a '+m.nombre+'? No van a ver más sus mensajes entre ustedes.'))return;try{await q(sb.rpc('pa_reaccionar',{p_para:m.usuario,p_gusta:false,p_reportar:true}));rpc('pa_fijo_msg_leer')}catch(e){sE(e.message)}};
- return h`<div className="cg" role="dialog" aria-label=${'Chat '+lugar}><div className="cgh"><b>${lugar}</b><button className="lk2" onClick=${onCerrar}>Cerrar</button></div>
+ return ReactDOM.createPortal(h`<div className="cg" role="dialog" aria-label=${'Chat '+lugar}><div className="cgh"><b>${lugar}</b><button className="lk2" onClick=${onCerrar}>Cerrar</button></div>
+  <div className="cgp"><small>En el grupo (${gente.length}):</small>${gente.map(p=>h`<span key=${p.id}>${p.yo?'Vos':p.nombre}${p.va?' ✓':''}</span>`)}</div>
   <div className="cgm">${ms.length?ms.map(m=>h`<div key=${m.id} className=${m.yo?'mio':''}><b>${m.yo?'Vos':m.nombre}</b><span>${m.texto}</span>${m.yo?null:h`<button onClick=${()=>reportar(m)}>Reportar</button>`}</div>`):h`<p>Todavía no hay mensajes.</p>`}</div>
   ${err?h`<small role="alert">${err}</small>`:null}
-  <div className="cgf"><input aria-label="Mensaje" maxLength="500" value=${tx} onInput=${e=>sT(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&enviar()} placeholder="Escribí al grupo"/><button className="btn" onClick=${enviar}>Enviar</button></div></div>`}
+  <div className="cgf"><input aria-label="Mensaje" maxLength="500" value=${tx} onInput=${e=>sT(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&enviar()} placeholder="Escribí al grupo"/><button className="btn" onClick=${enviar}>Enviar</button></div></div>`,document.body)}
 function Fijas({toast,logueado,entrar,max,onVer}){
  const[l,sL]=useState([]),[err,sE]=useState(''),[ch,sCh]=useState(null),[gr,sG]=useState(null);
  const rpc=async(f,a)=>{try{sL(await q(sb.rpc(f,a)));sE('')}catch(e){sE(e.message)}};
@@ -967,7 +974,7 @@ function Fijas({toast,logueado,entrar,max,onVer}){
     ${yo?h`<button className="btn" onClick=${()=>sG(n)}>Chat del grupo</button>`:null}
     ${yo?g.filter(x=>!x.yo).map(p=>h`<button className="lk2" key=${p.id} disabled=${!p.chat} onClick=${()=>sCh(p)}>${p.va===f?'✓ ':''}${p.nombre}${p.chat?' · chatear':''}</button>`):null}</div>`})}</div>
   ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}
-  ${gr?h`<${ChatGrupo} lugar=${gr} onCerrar=${()=>sG(null)}/>`:null}</div>`}
+  ${gr?h`<${ChatGrupo} lugar=${gr} gente=${l.filter(x=>x.lugar===gr).map(x=>({...x,va:x.va===f}))} onCerrar=${()=>sG(null)}/>`:null}</div>`}
 function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros,onPremios}){
  const[g,sG]=useState([]);
  useEffect(()=>{q(sb.rpc('pa_descubrir')).then(r=>sG((r||[]).slice(0,3))).catch(()=>{})},[]);
