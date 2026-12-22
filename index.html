@@ -698,6 +698,7 @@ button:active:not(:disabled){transform:scale(.96)}
 .cgf .btn{width:auto;flex:none}
 .cgp{flex:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-height:84px;overflow-y:auto;padding-bottom:8px;border-bottom:1px solid #D7DEE2}
 .cgp span{font-size:12px;background:#EEF2F4;border-radius:12px;padding:3px 9px}
+.wc .row2 .btn.anot.voy{background:#1B7F4B!important;background-image:none!important;border-color:#1B7F4B!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -968,7 +969,7 @@ function Fijas({toast,logueado,entrar,max,onVer}){
   ${err?h`<small className="fnota" role="alert">${err}</small>`:null}
   <div className="wl">${ver.map(n=>{const g=n_(n),yo=g.find(x=>x.yo),voy=yo&&yo.va===f;
    return h`<div className="wc" key=${n}><span className="tag y">${I('star')} Caminata fija</span><b className="cl">${n}</b><span className="m">${cuando}</span><span className="g1">${g.length} en el grupo, ${g.filter(x=>x.va===f).length} confirmados</span>
-    <div className="row2">${yo?h`<button className="btn anot" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button>
+    <div className="row2">${yo?h`<button className=${'btn anot'+(voy?' voy':'')} aria-pressed=${!!voy} onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button>
       <button className="lk2" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir</button>`
     :h`<button className="btn anot" onClick=${()=>logueado?rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'}):entrar()}>Sumarme</button>`}</div>
     ${yo?h`<button className="btn" onClick=${()=>sG(n)}>Chat del grupo</button>`:null}
