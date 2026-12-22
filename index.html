@@ -667,6 +667,9 @@ button:active:not(:disabled){transform:scale(.96)}
 .nav button.on{background:#E4F1FA!important;color:#145F8E!important}
 .caja{border-radius:18px;box-shadow:0 2px 10px rgba(16,32,46,.07)}
 .sale select{min-height:44px;border:1px solid #D7DEE2;border-radius:12px;padding:0 10px;font:inherit;background:#fff;color:#10202E}
+.fnota{display:block;margin:0 14px 8px;font-size:12px}
+.rk2{margin:12px 14px}
+.rk2f{display:grid;grid-template-columns:30px 1fr 50px 80px;gap:6px;padding:10px 4px;border-bottom:1px solid #D7DEE2}
 </style>
 </head>
 <body>
@@ -910,44 +913,26 @@ function Lugares({c}){
  return h`<div className="grp"><div className="slots" role="img" aria-label=${c.anotados+' de '+c.cupo+' lugares ocupados'}>${Array.from({length:n},(_,i)=>h`<span key=${i} className=${'sl'+(i<c.anotados?' f':i===c.anotados?' nx':'')}>${i<c.anotados?(nn[i]?String(nn[i]).charAt(0).toUpperCase():I('user')):'?'}</span>`)}${c.cupo>n?h`<span className="sl mas">+${c.cupo-n}</span>`:null}</div><span className=${'fq'+(falta<=1?' hot':'')}>${head}</span></div>`}
 /* Solo comercios con acuerdo real: [{nombre:'...',beneficio:'15% de descuento',puntos:500}] */
 const COMERCIOS=[];
-function Sale({toast,onPerfil}){
- const[l,sL]=useState(null),[yo,sYo]=useState(undefined),[err,sE]=useState(''),[ch,sCh]=useState(null);
- const rpc=async(f,a)=>{try{sL(await q(sb.rpc(f,a)));sE('')}catch(e){sE(e.message)}};
- useEffect(()=>{q(sb.rpc('pa_perfil_mio')).then(sYo).catch(e=>sE(e.message));rpc('pa_sale_leer');const i=setInterval(()=>rpc('pa_sale_leer'),10000);return()=>clearInterval(i)},[]);
- if(!l||yo===undefined)return h`<p className="caja sale" role="status">${err||'Cargando…'}</p>`;
- const mio=l.find(x=>x.yo),zona=yo&&yo.zona,cerca=p=>zona&&p.zona.split(',')[0].trim().toLowerCase()===zona.split(',')[0].trim().toLowerCase()?0:1;
- const marcar=m=>rpc('pa_sale_marcar',{p_momento:m,p_zona:zona,p_nombre:yo.nombre,p_foto:yo.foto||null});
- const ocultar=p=>confirm('¿Reportar y ocultar a '+p.nombre+'?')&&(async()=>{try{await q(sb.rpc('pa_reaccionar',{p_para:p.id,p_gusta:false,p_reportar:true}))}catch(e){}rpc('pa_sale_ocultar',{p_otro:p.id})})();
- const otros=l.filter(x=>!x.yo).sort((a,b)=>cerca(a)-cerca(b));
- return h`<div className="sale"><div className="caja">
-   ${zona?h`<b>${mio?'Salís hoy a la '+mio.momento:'¿Cuándo salís?'}</b><span>Tu zona: ${zona}</span>
-     <div className="mom">${['mañana','tarde','noche'].map(m=>h`<button key=${m} className="btn" aria-pressed=${!!mio&&mio.momento===m} onClick=${()=>marcar(m)}>${m}</button>`)}</div>
-     ${mio?h`<button className="lk2" onClick=${()=>marcar(null)}>Hoy no salgo</button>`:null}`
-   :h`<b>Falta tu zona</b><span>Completá tu perfil en Explorar para anotarte.</span><button className="btn" onClick=${onPerfil}>Ir a Explorar</button>`}
-   ${err?h`<small role="alert">${err}</small>`:null}</div>
-  <b>${otros.length===1?'1 persona sale hoy':otros.length+' personas salen hoy'}</b>
-  ${otros.map(p=>h`<div className="caja" key=${p.id}><b>${p.nombre}</b><span>A la ${p.momento} · ${p.zona}${cerca(p)?'':' · tu zona'}</span><button className="btn" onClick=${()=>sCh(p)}>Coordinar por chat</button><button className="lk2" onClick=${()=>ocultar(p)}>Reportar</button></div>`)}
-  ${otros.length?h`<small>Encontrate siempre en un lugar público.</small>`:null}
-  ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
 const SHOPPINGS=['Abasto (Balvanera)','Alto Palermo','Paseo Alcorta (Palermo)','Patio Bullrich (Recoleta)','Galerías Pacífico (Centro)','DOT (Saavedra)','Caballito Shopping','Devoto Shopping','Distrito Arcos (Palermo)','Unicenter (Martínez)','Alto Avellaneda','Plaza Oeste (Morón)','San Justo Shopping','Soleil (Boulogne)','Tortugas Open Mall (Pilar)','Terrazas de Mayo (Malvinas Argentinas)','Portal Lomas (Lomas de Zamora)','Parque Brown (Villa Lugano)'];
-function Grupos({toast}){
- const[l,sL]=useState([]),[sel,sS]=useState(''),[err,sE]=useState(''),[ch,sCh]=useState(null);
+function Fijas({toast,logueado,entrar,max,onVer}){
+ const[l,sL]=useState([]),[err,sE]=useState(''),[ch,sCh]=useState(null);
  const rpc=async(f,a)=>{try{sL(await q(sb.rpc(f,a)));sE('')}catch(e){sE(e.message)}};
- useEffect(()=>{rpc('pa_fijo_leer');const i=setInterval(()=>rpc('pa_fijo_leer'),15000);return()=>clearInterval(i)},[]);
+ useEffect(()=>{if(!logueado)return;rpc('pa_fijo_leer');const i=setInterval(()=>rpc('pa_fijo_leer'),15000);return()=>clearInterval(i)},[logueado]);
  // próxima salida: martes y jueves 18 h, sábado 10 h (hora del celular)
  const prox=()=>{for(let i=0;i<8;i++){const d=new Date();d.setDate(d.getDate()+i);const h={2:18,4:18,6:10}[d.getDay()];d.setHours(h||0,0,0,0);if(h&&d>new Date())return d}};
  const d=prox(),f=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
  const cuando=d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'})+' a las '+d.getHours()+' h';
- const mios=l.filter(x=>x.yo).map(x=>x.lugar),ver=[...new Set([...mios,sel].filter(Boolean))];
- return h`<div className="sale"><b>Grupos fijos en shoppings</b><small>Martes y jueves 18 h, sábados 10 h, en la entrada principal.</small>
-  <select aria-label="Elegí un shopping" value=${sel} onChange=${e=>sS(e.target.value)}><option value="">Elegí un shopping…</option>${SHOPPINGS.map(n=>h`<option key=${n} value=${n}>${n} · ${l.filter(x=>x.lugar===n).length} anotados</option>`)}</select>
-  ${err?h`<small role="alert">${err}</small>`:null}
-  ${ver.map(n=>{const g=l.filter(x=>x.lugar===n),yo=g.find(x=>x.yo),voy=yo&&yo.va===f;
-   return h`<div className="caja" key=${n}><b>${n}</b><span>Próxima: ${cuando}. Confirmados: ${g.filter(x=>x.va===f).length} de ${g.length}</span>
-    ${yo?h`<button className="btn" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy (tocá para bajarte)':'Confirmo que voy'}</button>
-      ${g.filter(x=>!x.yo).map(p=>h`<button className="lk2" key=${p.id} onClick=${()=>sCh(p)}>${p.va===f?'✓ ':''}${p.nombre} · chatear</button>`)}
-      <button className="lk2" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir del grupo</button>`
-    :h`<button className="btn" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'})}>Sumarme al grupo</button>`}</div>`})}
+ const n_=n=>l.filter(x=>x.lugar===n),orden=[...SHOPPINGS].sort((a,b)=>!!n_(b).find(x=>x.yo)-!!n_(a).find(x=>x.yo)||n_(b).length-n_(a).length);
+ const ver=max?orden.slice(0,max):orden;
+ return h`<div><div className="sech"><h2>Caminatas fijas en shopping</h2>${max?h`<button className="lk" onClick=${onVer}>Ver más ›</button>`:null}</div>
+  <p className="fnota">Martes y jueves 18 h, sábados 10 h, en la entrada principal.</p>
+  ${err?h`<small className="fnota" role="alert">${err}</small>`:null}
+  <div className="wl">${ver.map(n=>{const g=n_(n),yo=g.find(x=>x.yo),voy=yo&&yo.va===f;
+   return h`<div className="wc" key=${n}><span className="tag y">${I('star')} Caminata fija</span><b className="cl">${n}</b><span className="m">${cuando}</span><span className="g1">${g.length} en el grupo, ${g.filter(x=>x.va===f).length} confirmados</span>
+    <div className="row2">${yo?h`<button className="btn anot" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button>
+      <button className="lk2" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir</button>`
+    :h`<button className="btn anot" onClick=${()=>logueado?rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'}):entrar()}>Sumarme</button>`}</div>
+    ${yo?g.filter(x=>!x.yo).map(p=>h`<button className="lk2" key=${p.id} onClick=${()=>sCh(p)}>${p.va===f?'✓ ':''}${p.nombre} · chatear</button>`):null}</div>`})}</div>
   ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
 function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros,onPremios}){
  const[g,sG]=useState([]);
@@ -1096,9 +1081,9 @@ const Premios=({puntos,onLogros,onCaminatas,onVolver})=>h`<div className="res">
  <button className="caja" style=${{background:'#CFE6F8',textAlign:'left',cursor:'pointer'}} onClick=${onCaminatas}><b>${I('walk')} Sumate a la comunidad</b><span>Más caminatas, más amigos ›</span></button></div>`;
 
 /* ---------- Estructura ---------- */
-const TABS=[['ranking','Explorar'],['inicio','Inicio'],['caminatas','Caminatas'],['premios','Salgo hoy']];
+const TABS=[['ranking','Explorar'],['inicio','Inicio'],['caminatas','Caminatas'],['premios','Ranking']];
 const IcoNav={ranking:I('users'),inicio:I('home'),caminatas:I('pin'),premios:I('gift')};
-const Nav=({tab,onTab})=>{const nl=useSinLeer(),punto={ranking:nl()};return h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${(tab===k?'on':'')+(punto[k]?' nl':'')} data-n=${punto[k]} aria-label=${n+(punto[k]?', '+punto[k]+' mensajes sin leer':'')} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${k==='premios'?h`<b aria-hidden="true">🚶</b>`:IcoNav[k]}<span>${n}</span></button>`)}</nav>`};
+const Nav=({tab,onTab})=>{const nl=useSinLeer(),punto={ranking:nl()};return h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${(tab===k?'on':'')+(punto[k]?' nl':'')} data-n=${punto[k]} aria-label=${n+(punto[k]?', '+punto[k]+' mensajes sin leer':'')} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${k==='premios'?h`<b aria-hidden="true">🏆</b>`:IcoNav[k]}<span>${n}</span></button>`)}</nav>`};
 const Top=({yo,xp,racha,onLogros,onMenu,onEntrar,mini,children})=>h`<section className=${'hero'+(mini?' mini':'')}><div className="tbar"><button className="pts" aria-label="Ver mis logros" onClick=${onLogros}><i>${I('flame')} ${racha}</i><i>${I('star')} ${xp}</i></button><${Logo}/>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${onMenu}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${onEntrar}>Entrar</button>`}</div>${children}</section>`;
 /* ---------- Hero de inicio: cuenta regresiva + racha ---------- */
 const partesCuenta=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),d=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return d>0?[[d,d===1?'día':'días'],[hh,'h']]:hh>0?[[hh,'h'],[mm,'min']]:m>0?[[m,'min']]:null};
@@ -1158,6 +1143,7 @@ function App(){
     ${otraMia?h`<button className="hmine" onClick=${()=>sChat(otraMia)}><span>${I('users')} Tu próxima caminata: <b>${otraMia.lugar}</b> · ${cuandoTx(otraMia.cuando)}</span><span>Ver chat ›</span></button>`:null}
     <//>
    <div className="bts"><button className="btn" onClick=${crear}>${I('cal')} Crear caminata ${Flecha}</button></div>
+   <${Fijas} toast=${toast} logueado=${logueado} entrar=${google} max=${3} onVer=${()=>sTab('caminatas')}/>
    <div className="sech c"><h2>${I('users')} Explorar</h2><button className="lk" onClick=${()=>sTab('ranking')}>Ver todos ›</button></div>
    ${logueado?h`<${PerfilesMini} onVer=${()=>sTab('ranking')}/>`:h`<p className="sm mini-vacio">Entrá con Google para ver perfiles.</p>`}
    ${FOTOS_CAMINATAS.length?h`<div className="sech c"><h2>${I('camera')} Últimas caminatas</h2></div><div className="fotos">${FOTOS_CAMINATAS.map(f=>h`<img key=${f} src=${f} alt="Foto de una caminata anterior" loading="lazy"/>`)}</div>`:null}
@@ -1170,9 +1156,12 @@ function App(){
     :h`<div className="nada"><b>Todavía no hay actividad</b><p className="sm">Cuando alguien cree una caminata o se sume, lo vas a ver acá.</p></div>`}`}`
   :tab==='caminatas'?h`<${Top} mini ...${top}><div className="htit"><h1>Caminatas</h1><p>Sumate a una o creá la tuya.</p></div><//>
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
+   <${Fijas} toast=${toast} logueado=${logueado} entrar=${google}/>
    ${futuras.length?h`<div className="wl">${futuras.map(card)}</div>`:h`<div className="nada"><b>Todavía no hay caminatas abiertas</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
-  :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>¿Quién sale hoy?</h1><p>Anotate y coordiná una caminata.</p></div><//>
-   ${logueado?h`<div><${Sale} toast=${toast} onPerfil=${()=>sTab('ranking')}/><${Grupos} toast=${toast}/></div>`:h`<div className="desc"><p>Entrá con Google para anotarte.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`
+  :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días seguidos entrando y caminatas hechas.</p></div><//>
+   <div className="rk2"><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Caminatas</b></div>
+   ${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.racha-a.racha).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}</span><span>${x.racha}</span><span>${x.cumplidas}</span></div>`)}
+   ${D&&D.ranking.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}</div>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
   ${ready&&!logueado&&!invitada()?h`<${Bienvenida} onEntrar=${google}/>`:null}
