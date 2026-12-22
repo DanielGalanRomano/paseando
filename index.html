@@ -699,7 +699,10 @@ button:active:not(:disabled){transform:scale(.96)}
 .cgp{flex:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-height:84px;overflow-y:auto;padding-bottom:8px;border-bottom:1px solid #D7DEE2}
 .cgp span{font-size:12px;background:#EEF2F4;border-radius:12px;padding:3px 9px}
 .wc .row2 .btn.anot.voy{background:#1B7F4B!important;background-image:none!important;border-color:#1B7F4B!important;color:#fff!important}
-.vip{display:inline-flex;align-items:center;justify-content:center;width:30px;height:16px;margin-left:5px;border-radius:4px;vertical-align:middle;background:linear-gradient(135deg,#F9E7A0,#D4A62A 60%,#B8860B);color:#4A3300;font:800 11px/16px Nunito,sans-serif;font-style:normal;letter-spacing:0;-webkit-text-fill-color:#4A3300;text-shadow:none}
+.vip{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:16px;padding:0 4px;box-sizing:border-box;margin-left:5px;border-radius:4px;vertical-align:middle;background:linear-gradient(135deg,#F9E7A0,#D4A62A 60%,#B8860B);color:#4A3300;font:800 11px/16px Nunito,sans-serif;font-style:normal;letter-spacing:0;-webkit-text-fill-color:#4A3300;text-shadow:none}
+.vip.n-platinum{background:linear-gradient(135deg,#F1F3F5,#AEB6BD 60%,#8C959D);color:#20262B;-webkit-text-fill-color:#20262B}
+.vip.n-black{background:linear-gradient(135deg,#444,#000);color:#fff;-webkit-text-fill-color:#fff}
+.vip.n-partner{background:linear-gradient(135deg,#C9ECFF,#5CC3F5);color:#063A57;-webkit-text-fill-color:#063A57}
 </style>
 </head>
 <body>
@@ -776,10 +779,11 @@ const salir=async()=>{
  location.replace(location.pathname);
 };
 let VIPS=null;
-function useVips(){const[v,sV]=useState({ids:[],yo:false});
- useEffect(()=>{let ok=true;const ir=()=>{if(!VIPS)VIPS=q(sb.rpc('pa_vips')).catch(()=>{VIPS=null;return null});VIPS.then(r=>ok&&r&&sV(r))};ir();const i=setInterval(ir,5000);return()=>{ok=false;clearInterval(i)}},[]);return v}
-const Vip=()=>h`<i className="vip">VIP</i>`;
-const Logo=()=>{const v=useVips();return h`<div className="logo"><span className="marca" data-t="PATEANDO!">PATEANDO!</span>${v.yo?h`<${Vip}/>`:null}</div>`};
+function useVips(){const[v,sV]=useState({dias:{},yo:0});
+ useEffect(()=>{let ok=true;const ir=()=>{if(!VIPS)VIPS=q(sb.rpc('pa_vips')).catch(()=>{VIPS=null;return null});VIPS.then(r=>ok&&r&&r.dias&&sV(r))};ir();const i=setInterval(ir,5000);return()=>{ok=false;clearInterval(i)}},[]);return v}
+const Vip=({d})=>{const n=d>=50?'partner':d>20?'black':d>10?'platinum':d>=5?'vip':null;
+ return n?h`<i className=${'vip n-'+n}>${n.toUpperCase()}</i>`:null};
+const Logo=()=>{const v=useVips();return h`<div className="logo"><span className="marca" data-t="PATEANDO!">PATEANDO!</span><${Vip} d=${v.yo}/></div>`};
 const Q={tipo:['¿Qué caminata te gusta?',[['pareja','En pareja'],['mixta','Mixta']]],
 tema:['¿De qué te gustaría hablar?',[['vida','La vida'],['trabajo','Trabajo'],['mascotas','Mascotas'],['deporte','Deporte'],['cultura','Cine y libros']]],
 dur:['¿Cuánto tiempo?',[[30,'30 min'],[60,'1 hora'],[90,'1 h 30']]],
@@ -1079,9 +1083,9 @@ function Descubrir({toast}){
   <p className="sm">Tu foto, nombre, edad y zona los verán otras personas registradas.</p>
   <button className="btn" disabled=${b||!listo} onClick=${guardar}>Continuar</button>
   ${yo?h`<button className="lk2" disabled=${b} onClick=${borrar}>Borrar mi perfil</button>`:null}</div>`;
- return h`<div className="disc"><header><h1>Explorar${vips.yo?h`<${Vip}/>`:null}</h1><span>Gente para salir a caminar</span><button aria-label="Editar mi perfil" onClick=${()=>sEd(true)}>${I('settings')}</button></header>
+ return h`<div className="disc"><header><h1>Explorar<${Vip} d=${vips.yo}/></h1><span>Gente para salir a caminar</span><button aria-label="Editar mi perfil" onClick=${()=>sEd(true)}>${I('settings')}</button></header>
   <${Matches} toast=${toast}/>
-  ${l.length?h`<div className="gente">${l.map(p=>h`<article key=${p.id}><img src=${p.foto||FOTO} alt=${'Foto de '+p.nombre} loading="lazy"/><button className="rep" aria-label=${'Reportar a '+p.nombre} onClick=${()=>reportar(p)}>${I('flag')}</button><div><h2>${p.nombre}${p.edad?', '+p.edad:''}${vips.ids.includes(p.id)?h`<${Vip}/>`:null}</h2>${p.zona?h`<span>${I('pin')} ${p.zona}</span>`:null}<button className=${'btn'+(nl(p.id)?' nl':'')} data-n=${nl(p.id)} onClick=${()=>sCh(p)}>${I('chat')} Chatear</button></div></article>`)}</div>`:h`<p className="pant">No hay más personas por ahora. Volvé pronto.</p>`}
+  ${l.length?h`<div className="gente">${l.map(p=>h`<article key=${p.id}><img src=${p.foto||FOTO} alt=${'Foto de '+p.nombre} loading="lazy"/><button className="rep" aria-label=${'Reportar a '+p.nombre} onClick=${()=>reportar(p)}>${I('flag')}</button><div><h2>${p.nombre}${p.edad?', '+p.edad:''}<${Vip} d=${vips.dias[p.id]}/></h2>${p.zona?h`<span>${I('pin')} ${p.zona}</span>`:null}<button className=${'btn'+(nl(p.id)?' nl':'')} data-n=${nl(p.id)} onClick=${()=>sCh(p)}>${I('chat')} Chatear</button></div></article>`)}</div>`:h`<p className="pant">No hay más personas por ahora. Volvé pronto.</p>`}
   ${ch?h`<${ChatDM} c=${ch} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
 function Bienvenida({onEntrar}){
  const[ver,sV]=useState(true);
@@ -1208,7 +1212,7 @@ function App(){
    ${futuras.length?h`<div className="wl">${futuras.map(card)}</div>`:h`<div className="nada"><b>Todavía no hay caminatas abiertas</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
   :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y caminatas hechas.</p></div><//>
    <div className="rk2"><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Caminatas</b></div>
-   ${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}${x.dias>5?h`<${Vip}/>`:null}</span><span>${x.dias}</span><span>${x.cumplidas}</span></div>`)}
+   ${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}<${Vip} d=${x.dias}/></span><span>${x.dias}</span><span>${x.cumplidas}</span></div>`)}
    ${D&&D.ranking.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}</div>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
