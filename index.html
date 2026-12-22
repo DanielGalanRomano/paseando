@@ -623,6 +623,18 @@ h1,h2,h3,button,.btn,.nav button,.hk,.saludo,.fq,.tag,.caja>b,.wc .cl,.chat .ch 
 .btn,.btn:not(.s):not(.w):not(.pel),.btn.g2,.btn.w,.btn.s,.btn.pel,.hero .btn.s,.hero .btn.buscar,.wc .row2 .btn.anot,.chat .cp button,.pill,button.gps{background:#A6DCFC!important;color:#0B3A66!important;border-color:#A6DCFC!important}
 .btn.pel{color:#8A1F15!important}
 .lkin,.nm-mapa,.tx button{font-style:normal!important;text-transform:none}
+/* ===== Ajustes ===== */
+.btn,.btn:not(.s):not(.w):not(.pel),.btn.g2,.btn.w,.btn.s,.hero .btn.s,.hero .btn.buscar,.wc .row2 .btn.anot,.chat .cp button,.pill,button.gps{background:#1F5FA8!important;color:#fff!important;border-color:#1F5FA8!important}
+.btn.pel{background:#A32D22!important;color:#fff!important;border-color:#A32D22!important}
+.velo:has(>.chat){bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
+.chat .cp{padding-bottom:12px}
+.caja.sumando{background:#F4A91C;color:#0E1A22}.caja.sumando>b{color:#0E1A22}
+.lk.act-top{align-self:center;margin:10px 0;text-decoration:underline;text-underline-offset:3px;text-transform:none!important;font-size:15px}
+.mini-gente{display:flex;gap:12px;overflow-x:auto;padding:12px 18px 4px}
+.mini-gente button{flex:0 0 72px;min-width:0;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
+.mini-gente img{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover}
+.mini-gente span{display:block;margin-top:5px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none}
+.mini-vacio{padding:8px 18px 0}
 </style>
 </head>
 <body>
@@ -919,6 +931,12 @@ function Matches({toast}){
  const[l,sL]=useState([]),[c,sC]=useState(null);
  useEffect(()=>{const t=async()=>{try{sL((await q(sb.rpc('pa_matches')))||[])}catch(e){}};t();const i=setInterval(t,10000);return()=>clearInterval(i)},[]);
  return h`${l.length?h`<div className="matches">${l.map(m=>h`<button key=${m.id} onClick=${()=>sC(m)}><img src=${m.foto} alt=""/>${m.nombre}</button>`)}</div>`:null}${c?h`<${ChatDM} c=${c} toast=${toast} onCerrar=${()=>sC(null)}/>`:null}`}
+function PerfilesMini({onVer}){
+ const[l,sL]=useState(null);
+ useEffect(()=>{q(sb.rpc('pa_descubrir')).then(r=>sL(r||[])).catch(()=>sL([]))},[]);
+ if(!l)return null;
+ if(!l.length)return h`<p className="sm mini-vacio">No hay más personas por ahora.</p>`;
+ return h`<div className="mini-gente">${l.map(p=>h`<button key=${p.id} onClick=${onVer}><img src=${p.foto||FOTO} alt="" loading="lazy"/><span>${p.nombre}${p.edad?', '+p.edad:''}</span></button>`)}</div>`}
 function Descubrir({toast}){
  const[ch,sCh]=useState(null);
  const[yo,sYo]=useState(undefined),[l,sL]=useState([]),[ed,sEd]=useState(false),[f,sF]=useState({nombre:'',edad:'',zona:'',busca:'Conocer gente',foto:''}),[b,sB]=useState(false);
@@ -986,7 +1004,7 @@ const Ranking=({r=[]})=>h`<section className="rnk"><div className="rh"><h2>${I('
 /* ---------- Recompensas y comercios ---------- */
 const Premios=({puntos,onLogros,onCaminatas,onVolver})=>h`<div className="res">
  <button className="lk" style=${{alignSelf:'flex-start'}} onClick=${onVolver}>‹ Volver</button>
- <div className="caja" style=${{background:'#5B3FD1',color:'#fff'}}><b style=${{fontSize:21}}>¡Seguís sumando! ${I('gift')}</b><span>Cada caminata y cada día que entrás te dan puntos.</span></div>
+ <div className="caja sumando"><b style=${{fontSize:21}}>¡Seguís sumando! ${I('gift')}</b><span>Cada caminata y cada día que entrás te dan puntos.</span></div>
  <div className="caja"><b>${I('star')} Tus puntos</b><b style=${{fontSize:30}}>${nfmt(puntos)}</b><button className="lk2" onClick=${onLogros}>Ver premios ›</button></div>
  <div className="caja"><b>Comercios aliados</b>${COMERCIOS.length?COMERCIOS.map(x=>h`<span key=${x.nombre}><b>${x.nombre}</b> · ${x.beneficio}</span>`):h`<span>${I('coffee')} Próximamente. Todavía no hay comercios adheridos.</span>`}</div>
  <button className="caja" style=${{background:'#CFE6F8',textAlign:'left',cursor:'pointer'}} onClick=${onCaminatas}><b>${I('walk')} Sumate a la comunidad</b><span>Más caminatas, más amigos ›</span></button></div>`;
@@ -1034,7 +1052,6 @@ function App(){
  const futuras=ab.filter(c=>new Date(c.cuando)>ahora).sort((a,b)=>(String(b.id)===invitada())-(String(a.id)===invitada())||new Date(a.cuando)-new Date(b.cuando));
  const mias=futuras.filter(c=>c.mi_solicitud);
  const gente=reales||(D?D.ranking:pub)||[],otros=gente.filter(x=>!x.soy_yo).length,prox=futuras[0],gen=futuras.filter(c=>c.cupo>=CUPO_GENERAL).sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0],hc=gen||(mias.length?[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]:prox),otraMia=gen&&mias.filter(c=>c.id!==gen.id).sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0];
- const grupos=futuras.filter(c=>!c.mi_solicitud&&c.anotados<c.cupo&&!(hc&&c.id===hc.id)).sort((a,b)=>(a.cupo-a.anotados)-(b.cupo-b.anotados)||new Date(a.cuando)-new Date(b.cuando)).slice(0,3);
  const top={yo,xp:g.xp,racha,onLogros:()=>sLogros(true),onMenu:()=>sMenu(true),onEntrar:google};
  const card=c=>h`<${Caminata} key=${c.id} c=${c} A=${A} pos=${coords[String(c.id)]} onChat=${sChat} onMapa=${sLoc}/>`;
  const crear=()=>sPop('crear');
@@ -1044,7 +1061,7 @@ function App(){
  const bienvenida=h`<div className="vacio"><b style=${{fontSize:14.4,fontWeight:600}}>Sumate a caminatas y ganá premios</b><p className="sm">Entrá con Google para ver la actividad de la comunidad, sumarte a caminatas y chatear.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
     <p className="saludo">Bienvenido${logueado&&nombre?', '+nombre:''}</p>
-    <button className="btn buscar" onClick=${()=>sTab('caminatas')}>${I('users')} Encontrar caminata ${Flecha}</button>
+    <button className="lk act-top" onClick=${()=>{sTab('actividad');if(logueado)evs()}}>Ver actividad de la comunidad</button>
     ${hc?h`<div className="hp compacta"><div className="kmrow"><div><span className="hk">${hc.cupo>=CUPO_GENERAL?(hc.mi_solicitud?'Tu caminata general empieza en:':'Caminata general en:'):hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
      <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">${I('cal')} ${cuandoTx(hc.cuando)}</span></div>
      <${Lugares} c=${hc}/>
@@ -1054,10 +1071,9 @@ function App(){
     ${otraMia?h`<button className="hmine" onClick=${()=>sChat(otraMia)}><span>${I('users')} Tu próxima caminata: <b>${otraMia.lugar}</b> · ${cuandoTx(otraMia.cuando)}</span><span>Ver chat ›</span></button>`:null}
     <//>
    <div className="bts"><button className="btn" onClick=${crear}>${I('cal')} Crear caminata ${Flecha}</button></div>
-   <div className="sech c"><h2>${I('users')} Grupos por armarse</h2><button className="lk" onClick=${()=>sTab('caminatas')}>Ver todas ›</button></div>
-   ${grupos.length?h`<div className="wl gh">${grupos.map(card)}</div>`:h`<div className="nada"><b>${hc?'Ya sos parte del próximo grupo':'Todavía no hay caminatas abiertas'}</b><p className="sm">${hc?'Invitá amigos para que se complete antes.':'Creá una y otras personas se suman.'}</p>${hc?null:h`<button className="btn" onClick=${crear}>Crear la primera ›</button>`}</div>`}
+   <div className="sech c"><h2>${I('users')} Explorar</h2><button className="lk" onClick=${()=>sTab('ranking')}>Ver todos ›</button></div>
+   ${logueado?h`<${PerfilesMini} onVer=${()=>sTab('ranking')}/>`:h`<p className="sm mini-vacio">Entrá con Google para ver perfiles.</p>`}
    ${FOTOS_CAMINATAS.length?h`<div className="sech c"><h2>${I('camera')} Últimas caminatas</h2></div><div className="fotos">${FOTOS_CAMINATAS.map(f=>h`<img key=${f} src=${f} alt="Foto de una caminata anterior" loading="lazy"/>`)}</div>`:null}
-   <div className="sech c"><button className="lk" onClick=${()=>sTab('actividad')}>Ver tu actividad ›</button></div>
    <p className="sm" style=${{padding:'4px 18px 0'}}>Al sumarte aceptás recibir avisos por email y los <button className="lkin" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p>`
   :tab==='actividad'?h`<${Top} mini ...${top}><div className="htit"><h1>Actividad</h1><p>Tu racha, tus planes y la comunidad.</p></div><//>
    ${!logueado?h`<div style=${{padding:'18px 14px 0'}}>${bienvenida}</div>`
