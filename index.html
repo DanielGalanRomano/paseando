@@ -664,7 +664,7 @@ button,.nav{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button:active:not(:disabled){transform:scale(.96)}
 .nav button,.nav button.on{flex:1!important;flex-direction:column;gap:2px}
 .nav button span{display:block!important;font-size:10px;line-height:1.1;white-space:nowrap}
-.nav button.on{background:#E4F1FA!important;color:#145F8E!important}
+.nav button.on{background:none!important;color:#145F8E!important}
 .caja{border-radius:18px;box-shadow:0 2px 10px rgba(16,32,46,.07)}
 .sale select{min-height:44px;border:1px solid #D7DEE2;border-radius:12px;padding:0 10px;font:inherit;background:#fff;color:#10202E}
 .fnota{display:block;margin:0 14px 8px;font-size:12px}
@@ -685,6 +685,13 @@ button:active:not(:disabled){transform:scale(.96)}
 }
 .wc{border-radius:20px;box-shadow:0 6px 18px rgba(20,95,142,.12)}
 .sech h2::after{content:"";display:block;width:28px;height:4px;border-radius:4px;margin-top:3px;background:linear-gradient(90deg,#1C85C6,#F2A33A)}
+.cg{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#fff;color:#10202E;padding:env(safe-area-inset-top,0px) 14px env(safe-area-inset-bottom,0px)}
+.cgh,.cgf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0}
+.cgm{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.cgm div{align-self:flex-start;max-width:80%;background:#EEF2F4;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.cgm div.mio{align-self:flex-end;background:#DCEEFA}
+.cgm div button{border:0;background:none;font-size:10px;color:#727E86;align-self:flex-end;padding:2px 0}
+.cgf input{flex:1;min-width:0;height:44px;border:1px solid #D7DEE2;border-radius:22px;padding:0 14px;font-size:16px}
 </style>
 </head>
 <body>
@@ -929,8 +936,18 @@ function Lugares({c}){
 /* Solo comercios con acuerdo real: [{nombre:'...',beneficio:'15% de descuento',puntos:500}] */
 const COMERCIOS=[];
 const SHOPPINGS=['Abasto (Balvanera)','Alto Palermo','Paseo Alcorta (Palermo)','Patio Bullrich (Recoleta)','Galerías Pacífico (Centro)','DOT (Saavedra)','Caballito Shopping','Devoto Shopping','Distrito Arcos (Palermo)','Unicenter (Martínez)','Alto Avellaneda','Plaza Oeste (Morón)','San Justo Shopping','Soleil (Boulogne)','Tortugas Open Mall (Pilar)','Terrazas de Mayo (Malvinas Argentinas)','Portal Lomas (Lomas de Zamora)','Parque Brown (Villa Lugano)'];
+function ChatGrupo({lugar,onCerrar}){
+ const[ms,sM]=useState([]),[tx,sT]=useState(''),[err,sE]=useState('');
+ const rpc=async(f,a)=>{try{sM(await q(sb.rpc(f,{p_lugar:lugar,...a})));sE('');return true}catch(e){sE(e.message);return false}};
+ useEffect(()=>{rpc('pa_fijo_msg_leer');const i=setInterval(()=>rpc('pa_fijo_msg_leer'),4000);return()=>clearInterval(i)},[lugar]);
+ const enviar=async()=>{if(tx.trim()&&await rpc('pa_fijo_msg_enviar',{p_texto:tx}))sT('')};
+ const reportar=async m=>{if(!confirm('¿Reportar a '+m.nombre+'? No van a ver más sus mensajes entre ustedes.'))return;try{await q(sb.rpc('pa_reaccionar',{p_para:m.usuario,p_gusta:false,p_reportar:true}));rpc('pa_fijo_msg_leer')}catch(e){sE(e.message)}};
+ return h`<div className="cg" role="dialog" aria-label=${'Chat '+lugar}><div className="cgh"><b>${lugar}</b><button className="lk2" onClick=${onCerrar}>Cerrar</button></div>
+  <div className="cgm">${ms.length?ms.map(m=>h`<div key=${m.id} className=${m.yo?'mio':''}><b>${m.yo?'Vos':m.nombre}</b><span>${m.texto}</span>${m.yo?null:h`<button onClick=${()=>reportar(m)}>Reportar</button>`}</div>`):h`<p>Todavía no hay mensajes.</p>`}</div>
+  ${err?h`<small role="alert">${err}</small>`:null}
+  <div className="cgf"><input aria-label="Mensaje" maxLength="500" value=${tx} onInput=${e=>sT(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&enviar()} placeholder="Escribí al grupo"/><button className="btn" onClick=${enviar}>Enviar</button></div></div>`}
 function Fijas({toast,logueado,entrar,max,onVer}){
- const[l,sL]=useState([]),[err,sE]=useState(''),[ch,sCh]=useState(null);
+ const[l,sL]=useState([]),[err,sE]=useState(''),[ch,sCh]=useState(null),[gr,sG]=useState(null);
  const rpc=async(f,a)=>{try{sL(await q(sb.rpc(f,a)));sE('')}catch(e){sE(e.message)}};
  useEffect(()=>{if(!logueado)return;rpc('pa_fijo_leer');const i=setInterval(()=>rpc('pa_fijo_leer'),15000);return()=>clearInterval(i)},[logueado]);
  // próxima salida: martes y jueves 18 h, sábado 10 h (hora del celular)
@@ -947,8 +964,10 @@ function Fijas({toast,logueado,entrar,max,onVer}){
     <div className="row2">${yo?h`<button className="btn anot" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button>
       <button className="lk2" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir</button>`
     :h`<button className="btn anot" onClick=${()=>logueado?rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'}):entrar()}>Sumarme</button>`}</div>
+    ${yo?h`<button className="btn" onClick=${()=>sG(n)}>Chat del grupo</button>`:null}
     ${yo?g.filter(x=>!x.yo).map(p=>h`<button className="lk2" key=${p.id} disabled=${!p.chat} onClick=${()=>sCh(p)}>${p.va===f?'✓ ':''}${p.nombre}${p.chat?' · chatear':''}</button>`):null}</div>`})}</div>
-  ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
+  ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}
+  ${gr?h`<${ChatGrupo} lugar=${gr} onCerrar=${()=>sG(null)}/>`:null}</div>`}
 function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros,onPremios}){
  const[g,sG]=useState([]);
  useEffect(()=>{q(sb.rpc('pa_descubrir')).then(r=>sG((r||[]).slice(0,3))).catch(()=>{})},[]);
