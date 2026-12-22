@@ -459,6 +459,10 @@ body{background:#F6F8F9}
 @keyframes slat{0%,100%{box-shadow:0 0 0 0 rgba(47,111,143,.4)}50%{box-shadow:0 0 0 6px rgba(47,111,143,0)}}
 @media (prefers-reduced-motion:reduce){.sl.f,.sl.nx{animation:none}}
 .gh{padding-top:8px}
+.pbar{height:9px;border-radius:99px;background:var(--soft);border:1px solid var(--brd);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F4A91C,#D4A017);transition:width .6s var(--ease)}
+.hmine{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:10px;padding:9px 12px;border:1px solid var(--brd);border-radius:14px;background:#fff;font:600 11.5px/1.3 var(--f);color:var(--ink);text-align:left;cursor:pointer}
+.hmine span:last-child{color:var(--g);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -537,6 +541,7 @@ const Q={tipo:['¿Qué caminata te gusta?',[['pareja','En pareja'],['mixta','Mix
 tema:['¿De qué te gustaría hablar?',[['vida','La vida'],['trabajo','Trabajo'],['mascotas','Mascotas'],['deporte','Deporte'],['cultura','Cine y libros']]],
 dur:['¿Cuánto tiempo?',[[30,'30 min'],[60,'1 hora'],[90,'1 h 30']]],
 cupo:['¿Cuántas personas en total?',[[2,'2'],[4,'3 a 4'],[8,'5 a 8']]]};
+const CUPO_GENERAL=50; /* caminata general: cupo de 50 */
 const nom=(k,v)=>{const o=Q[k][1].find(o=>o[0]==v);return o?o[1]:v};
 const cuandoTx=c=>new Date(c).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const hora=t=>new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
@@ -693,11 +698,12 @@ function useAcciones({yo,toast,load,onLogin,onEv}){
  return{b,sumar,cancelar}}
 function Lugares({c}){
  const falta=Math.max(0,c.cupo-c.anotados),nn=c.nombres||[],n=Math.min(c.cupo,12);
+ if(c.cupo>12)return h`<div className="grp"><div className="pbar" role="img" aria-label=${c.anotados+' de '+c.cupo+' lugares ocupados'}><i style=${{width:Math.min(100,c.anotados/c.cupo*100)+'%'}}></i></div><span className=${'fq'+(falta<=10?' hot':'')}>${falta===0?'🎉 ¡Caminata completa!':'👥 '+c.anotados+' anotados · quedan '+falta+' lugares'}</span></div>`;
  const head=falta===0?'🎉 ¡Grupo completo!':falta===1?'🔥 Falta 1 para que salga':'Faltan '+falta+' para armar el grupo';
  return h`<div className="grp"><div className="slots" role="img" aria-label=${c.anotados+' de '+c.cupo+' lugares ocupados'}>${Array.from({length:n},(_,i)=>h`<span key=${i} className=${'sl'+(i<c.anotados?' f':i===c.anotados?' nx':'')}>${i<c.anotados?(nn[i]?String(nn[i]).charAt(0).toUpperCase():'👤'):'?'}</span>`)}${c.cupo>n?h`<span className="sl mas">+${c.cupo-n}</span>`:null}</div><span className=${'fq'+(falta<=1?' hot':'')}>${head}</span></div>`}
 function Caminata({c,A,pos,onChat,onMapa}){
  const inv=String(c.id)===invitada();
- return h`<div className="wc">${inv?h`<span className="tag y">⭐ Te invitaron</span>`:null}<${Lugares} c=${c}/><b className="cl"><${NomMapa} c=${c} pos=${pos} onMapa=${onMapa}/></b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
+ return h`<div className="wc">${c.cupo>=CUPO_GENERAL?h`<span className="tag y">🌟 Caminata general</span>`:inv?h`<span className="tag y">⭐ Te invitaron</span>`:null}<${Lugares} c=${c}/><b className="cl"><${NomMapa} c=${c} pos=${pos} onMapa=${onMapa}/></b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
   <div className="row2">
    ${c.mi_solicitud?h`<button className="btn sm2 g2" onClick=${()=>onChat(c)}>💬 Chat</button>`:null}
    ${c.mi_solicitud?h`<button className="btn s sm2" disabled=${A.b} onClick=${()=>A.cancelar(c)}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
@@ -781,7 +787,7 @@ function App(){
  const{coords,items}=armarActividad(ev,ab,ahora);
  const futuras=ab.filter(c=>new Date(c.cuando)>ahora).sort((a,b)=>(String(b.id)===invitada())-(String(a.id)===invitada())||new Date(a.cuando)-new Date(b.cuando));
  const mias=futuras.filter(c=>c.mi_solicitud);
- const gente=reales||(D?D.ranking:pub)||[],otros=gente.filter(x=>!x.soy_yo).length,prox=futuras[0],hc=mias.length?[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]:prox;
+ const gente=reales||(D?D.ranking:pub)||[],otros=gente.filter(x=>!x.soy_yo).length,prox=futuras[0],gen=futuras.filter(c=>c.cupo>=CUPO_GENERAL).sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0],hc=gen||(mias.length?[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]:prox),otraMia=gen&&mias.filter(c=>c.id!==gen.id).sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0];
  const grupos=futuras.filter(c=>!c.mi_solicitud&&c.anotados<c.cupo&&!(hc&&c.id===hc.id)).sort((a,b)=>(a.cupo-a.anotados)-(b.cupo-b.anotados)||new Date(a.cuando)-new Date(b.cuando)).slice(0,3);
  const top={yo,xp:g.xp,racha,onLogros:()=>sLogros(true),onMenu:()=>sMenu(true),onEntrar:google};
  const card=c=>h`<${Caminata} key=${c.id} c=${c} A=${A} pos=${coords[String(c.id)]} onChat=${sChat} onMapa=${sLoc}/>`;
@@ -793,10 +799,13 @@ function App(){
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
     <p className="saludo">Bienvenido${logueado&&nombre?', '+nombre:''}</p>
     <p className="que">Pateando te conecta con gente de tu zona para salir a caminar acompañado: sumate a una caminata o creá la tuya, chateá con el grupo y ganá premios.</p>
-    ${hc?h`<div className="hp"><div className="kmrow"><div><span className="hk">${hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
-     <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">👥 ${hc.anotados} / ${hc.cupo}${hc.cupo-hc.anotados>0?' · falta '+(hc.cupo-hc.anotados):''}</span></div>
-     ${hc.mi_solicitud?h`<button className="btn" onClick=${()=>sChat(hc)}>Ver chat ›</button>`:hc.anotados>=hc.cupo?h`<span className="sm">Completa</span>`:h`<button className="btn" disabled=${A.b} onClick=${()=>A.sumar(hc)}>Me sumo ›</button>`}</div>`
+    ${hc?h`<div className="hp"><div className="kmrow"><div><span className="hk">${hc.cupo>=CUPO_GENERAL?(hc.mi_solicitud?'Tu caminata general empieza en:':'🌟 Caminata general en:'):hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
+     <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">📅 ${cuandoTx(hc.cuando)}</span></div>
+     <${Lugares} c=${hc}/>
+     ${hc.mi_solicitud?h`<button className="btn" onClick=${()=>sChat(hc)}>Ver chat ›</button>`:hc.anotados>=hc.cupo?h`<span className="sm">Completa</span>`:h`<button className="btn" disabled=${A.b} onClick=${()=>A.sumar(hc)}>Me sumo ›</button>`}
+     ${hc.anotados<hc.cupo?h`<${Invitar} id=${hc.id} lugar=${hc.lugar} cuando=${hc.cuando}/>`:null}</div>`
      :h`<div className="hp"><span className="hk">Próxima caminata</span><b className="hv">Todavía no hay caminatas abiertas</b><button className="btn" onClick=${crear}>Crear la primera ›</button></div>`}
+    ${otraMia?h`<button className="hmine" onClick=${()=>sChat(otraMia)}><span>👥 Tu próxima caminata: <b>${otraMia.lugar}</b> · ${cuandoTx(otraMia.cuando)}</span><span>Ver chat ›</span></button>`:null}
     <${Semana} racha=${racha} logueado=${logueado}/>
     <//>
    <div className="bts"><button className="btn" onClick=${()=>sTab('caminatas')}>👥 Encontrar caminata ${Flecha}</button><button className="btn" onClick=${crear}>🗓️ Crear caminata ${Flecha}</button></div>
