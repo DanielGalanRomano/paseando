@@ -445,6 +445,7 @@ body{background:#F6F8F9}
 .sem .d.on i{background:#F4A91C;border-color:#D4A017}
 .sem .d.hoy{color:var(--ink)}
 .sem>b{font:700 12.5px/1.2 var(--f);color:var(--ink);text-align:right}
+.que{font:400 11.5px/1.4 var(--f);color:var(--mut);margin:3px 0 2px;max-width:34em}
 </style>
 </head>
 <body>
@@ -771,6 +772,7 @@ function App(){
  const bienvenida=h`<div className="vacio"><b style=${{fontSize:14.4,fontWeight:600}}>Sumate a caminatas y ganá premios</b><p className="sm">Entrá con Google para ver la actividad de la comunidad, sumarte a caminatas y chatear.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
     <p className="saludo">Bienvenido${logueado&&nombre?', '+nombre:''}</p>
+    <p className="que">Pateando te conecta con gente de tu zona para salir a caminar acompañado: sumate a una caminata o creá la tuya, chateá con el grupo y ganá premios.</p>
     ${hc?h`<div className="hp"><div className="kmrow"><div><span className="hk">${hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
      <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">👥 ${hc.anotados} / ${hc.cupo}</span></div>
      ${hc.mi_solicitud?h`<button className="btn" onClick=${()=>sChat(hc)}>Ver chat ›</button>`:hc.anotados>=hc.cupo?h`<span className="sm">Completa</span>`:h`<button className="btn" disabled=${A.b} onClick=${()=>A.sumar(hc)}>Me sumo ›</button>`}</div>`
