@@ -666,6 +666,7 @@ button:active:not(:disabled){transform:scale(.96)}
 .nav button span{display:block!important;font-size:10px;line-height:1.1;white-space:nowrap}
 .nav button.on{background:#E4F1FA!important;color:#145F8E!important}
 .caja{border-radius:18px;box-shadow:0 2px 10px rgba(16,32,46,.07)}
+.sale select{min-height:44px;border:1px solid #D7DEE2;border-radius:12px;padding:0 10px;font:inherit;background:#fff;color:#10202E}
 </style>
 </head>
 <body>
@@ -928,6 +929,26 @@ function Sale({toast,onPerfil}){
   ${otros.map(p=>h`<div className="caja" key=${p.id}><b>${p.nombre}</b><span>A la ${p.momento} · ${p.zona}${cerca(p)?'':' · tu zona'}</span><button className="btn" onClick=${()=>sCh(p)}>Coordinar por chat</button><button className="lk2" onClick=${()=>ocultar(p)}>Reportar</button></div>`)}
   ${otros.length?h`<small>Encontrate siempre en un lugar público.</small>`:null}
   ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
+const SHOPPINGS=['Abasto (Balvanera)','Alto Palermo','Paseo Alcorta (Palermo)','Patio Bullrich (Recoleta)','Galerías Pacífico (Centro)','DOT (Saavedra)','Caballito Shopping','Devoto Shopping','Distrito Arcos (Palermo)','Unicenter (Martínez)','Alto Avellaneda','Plaza Oeste (Morón)','San Justo Shopping','Soleil (Boulogne)','Tortugas Open Mall (Pilar)','Terrazas de Mayo (Malvinas Argentinas)','Portal Lomas (Lomas de Zamora)','Parque Brown (Villa Lugano)'];
+function Grupos({toast}){
+ const[l,sL]=useState([]),[sel,sS]=useState(''),[err,sE]=useState(''),[ch,sCh]=useState(null);
+ const rpc=async(f,a)=>{try{sL(await q(sb.rpc(f,a)));sE('')}catch(e){sE(e.message)}};
+ useEffect(()=>{rpc('pa_fijo_leer');const i=setInterval(()=>rpc('pa_fijo_leer'),15000);return()=>clearInterval(i)},[]);
+ // próxima salida: martes y jueves 18 h, sábado 10 h (hora del celular)
+ const prox=()=>{for(let i=0;i<8;i++){const d=new Date();d.setDate(d.getDate()+i);const h={2:18,4:18,6:10}[d.getDay()];d.setHours(h||0,0,0,0);if(h&&d>new Date())return d}};
+ const d=prox(),f=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+ const cuando=d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'})+' a las '+d.getHours()+' h';
+ const mios=l.filter(x=>x.yo).map(x=>x.lugar),ver=[...new Set([...mios,sel].filter(Boolean))];
+ return h`<div className="sale"><b>Grupos fijos en shoppings</b><small>Martes y jueves 18 h, sábados 10 h, en la entrada principal.</small>
+  <select aria-label="Elegí un shopping" value=${sel} onChange=${e=>sS(e.target.value)}><option value="">Elegí un shopping…</option>${SHOPPINGS.map(n=>h`<option key=${n} value=${n}>${n} · ${l.filter(x=>x.lugar===n).length} anotados</option>`)}</select>
+  ${err?h`<small role="alert">${err}</small>`:null}
+  ${ver.map(n=>{const g=l.filter(x=>x.lugar===n),yo=g.find(x=>x.yo),voy=yo&&yo.va===f;
+   return h`<div className="caja" key=${n}><b>${n}</b><span>Próxima: ${cuando}. Confirmados: ${g.filter(x=>x.va===f).length} de ${g.length}</span>
+    ${yo?h`<button className="btn" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy (tocá para bajarte)':'Confirmo que voy'}</button>
+      ${g.filter(x=>!x.yo).map(p=>h`<button className="lk2" key=${p.id} onClick=${()=>sCh(p)}>${p.va===f?'✓ ':''}${p.nombre} · chatear</button>`)}
+      <button className="lk2" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir del grupo</button>`
+    :h`<button className="btn" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'})}>Sumarme al grupo</button>`}</div>`})}
+  ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
 function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros,onPremios}){
  const[g,sG]=useState([]);
  useEffect(()=>{q(sb.rpc('pa_descubrir')).then(r=>sG((r||[]).slice(0,3))).catch(()=>{})},[]);
@@ -1151,7 +1172,7 @@ function App(){
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
    ${futuras.length?h`<div className="wl">${futuras.map(card)}</div>`:h`<div className="nada"><b>Todavía no hay caminatas abiertas</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
   :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>¿Quién sale hoy?</h1><p>Anotate y coordiná una caminata.</p></div><//>
-   ${logueado?h`<${Sale} toast=${toast} onPerfil=${()=>sTab('ranking')}/>`:h`<div className="desc"><p>Entrá con Google para anotarte.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`
+   ${logueado?h`<div><${Sale} toast=${toast} onPerfil=${()=>sTab('ranking')}/><${Grupos} toast=${toast}/></div>`:h`<div className="desc"><p>Entrá con Google para anotarte.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
   ${ready&&!logueado&&!invitada()?h`<${Bienvenida} onEntrar=${google}/>`:null}
