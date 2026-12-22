@@ -561,6 +561,38 @@ html body .hero,html body .hero:not(.mini){background:linear-gradient(180deg,#B9
 .disc article em{align-self:flex-start;background:#EAF0FA}
 .caja,.wc{border-radius:16px;box-shadow:0 2px 10px rgba(14,26,34,.07)}
 .chips2 button.on{background:#fff;border-color:#12753F;color:#12753F}
+/* 1. Bienvenida */
+.bienv{max-width:480px;margin:0 auto;padding:0;background:#DCEEFB}
+.bienv:before{content:"";position:absolute;left:0;right:0;top:24%;bottom:210px;background:url(bienvenida.jpg) center top/cover;-webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%)}
+.bienv>div{position:relative}
+.bienv>div:first-child{padding:calc(env(safe-area-inset-top,0px) + 44px) 20px 0}
+.bienv h1{font:italic 800 40px/1.1 var(--f);letter-spacing:-.01em;margin-bottom:14px}
+.bienv h2{font:700 21px/1.35 var(--f)}
+.bienv>div:last-child{background:#fff;padding:10px 26px calc(env(safe-area-inset-bottom,0px) + 18px);min-height:230px}
+.bienv>div:last-child:before{content:"";position:absolute;left:0;right:0;top:-36px;height:72px;border-radius:50%;background:#fff;z-index:-1}
+.bienv>div:last-child p{font-size:16px}
+.bienv .lk2{border:0;background:none;color:#12753F;font:700 14px var(--f);padding:8px}
+.bienv .btn{font-size:16px;min-height:50px}
+/* 2. Cuenta */
+.pant h1{font:800 23px var(--f)}
+.pant>label{font-size:13px;color:var(--ink);gap:3px}
+.pant input{height:42px;border:1.5px solid #D7DEE2;border-radius:14px;font-size:16px}
+.pant>b{font-size:15px}
+.pant .btn{min-height:50px;font-size:16px;border-radius:16px}
+/* 5. Propuesta */
+.fiesta .pant{align-items:center;gap:18px;padding:28px}
+.fiesta .pant h1{font-size:28px;line-height:1.15;max-width:260px}
+.fiesta .caja{width:100%;text-align:left;gap:18px;padding:20px;font-size:15px}
+.fiesta .caja b{font-weight:600}
+.fiesta .btn{flex:none;width:100%;min-height:50px;font-size:16px;border-radius:16px}
+.zapa{font-size:64px}
+/* 6. Caminatas */
+.chips2{gap:0;margin:14px 14px 0;padding:0;background:#F1F3F5;border-radius:99px}
+.chips2 button{flex:1;border:1.5px solid transparent;background:none;font-weight:700;min-height:40px}
+.chips2 button.on{border-color:#12753F}
+.wl .wc{border:1px solid #E3E7EA;box-shadow:0 3px 12px rgba(14,26,34,.08);gap:7px}
+.wc .cl{font-weight:800;font-size:17px}
+.wc .row2 .btn.anot{flex:1 0 100%;order:-1;background:#fff;color:#12753F;border:1.5px solid #12753F;min-height:42px;font-size:14px}
 </style>
 </head>
 <body>
@@ -818,7 +850,7 @@ function Caminata({c,A,pos,onChat,onMapa}){
    ${c.mi_solicitud?h`<button className="btn sm2 g2" onClick=${()=>onChat(c)}>💬 Chat</button>`:null}
    ${c.mi_solicitud?h`<button className="btn s sm2" disabled=${A.b} onClick=${()=>A.cancelar(c)}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
     :c.anotados>=c.cupo?h`<span className="sm">Completa</span>`
-    :h`<button className="btn sm2" disabled=${A.b} onClick=${()=>A.sumar(c)}>Anotarme</button>`}
+    :h`<button className="btn sm2 anot" disabled=${A.b} onClick=${()=>A.sumar(c)}>Anotarme</button>`}
    ${pos?h`<button className="btn s sm2" onClick=${()=>onMapa({lat:+pos[0],lng:+pos[1],nombre:c.lugar,cuando:c.cuando})}>📍 Mapa</button>`:null}
    ${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div></div>`}
 /* Fotos reales de caminatas (con permiso de quienes aparecen): ['foto1.jpg','foto2.jpg'] */
