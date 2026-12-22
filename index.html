@@ -446,6 +446,19 @@ body{background:#F6F8F9}
 .sem .d.hoy{color:var(--ink)}
 .sem>b{font:700 12.5px/1.2 var(--f);color:var(--ink);text-align:right}
 .que{font:400 11.5px/1.4 var(--f);color:var(--mut);margin:3px 0 2px;max-width:34em}
+/* Grupos a medio formar */
+.grp{display:flex;flex-direction:column;gap:6px;margin:2px 0}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.sl{width:30px;height:30px;border-radius:50%;border:2px dashed var(--brd);display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--f);color:var(--mut);background:#fff}
+.sl.f{border:2px solid #D4A017;background:#F4A91C;color:#fff;font-size:14px;animation:slpop .45s var(--ease) both}
+.sl.nx{border-color:var(--g);color:var(--g);animation:slat 1.8s ease-in-out infinite}
+.sl.mas{border-style:solid;font-size:11px}
+.fq{font:700 12.5px/1.2 var(--f);color:var(--ink)}
+.fq.hot{color:#B9492A}
+@keyframes slpop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes slat{0%,100%{box-shadow:0 0 0 0 rgba(47,111,143,.4)}50%{box-shadow:0 0 0 6px rgba(47,111,143,0)}}
+@media (prefers-reduced-motion:reduce){.sl.f,.sl.nx{animation:none}}
+.gh{padding-top:8px}
 </style>
 </head>
 <body>
@@ -678,9 +691,13 @@ function useAcciones({yo,toast,load,onLogin,onEv}){
  const sumar=async c=>{if(!yo)return onLogin();const e=yo.edad||+prompt('¿Cuántos años tenés?');if(!(e>=18))return toast('Tenés que tener 18 años o más para sumarte');if(await hacer('pa_sumarse',{p_id:c.id,p_edad:e},'¡Te sumaste! 🚶'))onEv('sumo',c)};
  const cancelar=async c=>{if(!confirm(c.mia?'¿Cancelar tu caminata?':'¿Bajarte de esta caminata?'))return;await hacer('pa_cancelar',{p_id:c.mi_solicitud},'Cancelado')};
  return{b,sumar,cancelar}}
+function Lugares({c}){
+ const falta=Math.max(0,c.cupo-c.anotados),nn=c.nombres||[],n=Math.min(c.cupo,12);
+ const head=falta===0?'🎉 ¡Grupo completo!':falta===1?'🔥 Falta 1 para que salga':'Faltan '+falta+' para armar el grupo';
+ return h`<div className="grp"><div className="slots" role="img" aria-label=${c.anotados+' de '+c.cupo+' lugares ocupados'}>${Array.from({length:n},(_,i)=>h`<span key=${i} className=${'sl'+(i<c.anotados?' f':i===c.anotados?' nx':'')}>${i<c.anotados?(nn[i]?String(nn[i]).charAt(0).toUpperCase():'👤'):'?'}</span>`)}${c.cupo>n?h`<span className="sl mas">+${c.cupo-n}</span>`:null}</div><span className=${'fq'+(falta<=1?' hot':'')}>${head}</span></div>`}
 function Caminata({c,A,pos,onChat,onMapa}){
  const inv=String(c.id)===invitada();
- return h`<div className="wc"><span className=${'tag'+(inv?' y':'')}>${inv?'⭐ Te invitaron · ':''}${c.anotados} de ${c.cupo} lugares</span><b className="cl"><${NomMapa} c=${c} pos=${pos} onMapa=${onMapa}/></b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
+ return h`<div className="wc">${inv?h`<span className="tag y">⭐ Te invitaron</span>`:null}<${Lugares} c=${c}/><b className="cl"><${NomMapa} c=${c} pos=${pos} onMapa=${onMapa}/></b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
   <div className="row2">
    ${c.mi_solicitud?h`<button className="btn sm2 g2" onClick=${()=>onChat(c)}>💬 Chat</button>`:null}
    ${c.mi_solicitud?h`<button className="btn s sm2" disabled=${A.b} onClick=${()=>A.cancelar(c)}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
@@ -757,12 +774,15 @@ function App(){
  useEffect(()=>{if(!logueado)return;const i=setInterval(()=>{abiertas();evs()},30000);return()=>clearInterval(i)},[logueado]);
  useEffect(()=>{if(logueado)evs()},[lim]);
  const ahora=useAhora();
+ const prevG=useRef({});
+ useEffect(()=>{const p=prevG.current,n={};ab.forEach(c=>{if(!c.mi_solicitud)return;n[c.id]=c.anotados;const a=p[c.id];if(a!==undefined&&c.anotados>a)toast(c.anotados>=c.cupo?'🎉 ¡Se completó el grupo de “'+c.lugar+'”!':'🙌 Alguien se sumó a “'+c.lugar+'” · faltan '+(c.cupo-c.anotados))});prevG.current=n},[ab]);
  if(!ready)return h`<div className="app"><div className="sk"></div></div>`;
  const mio=D&&D.ranking.find(r=>r.soy_yo),cump=mio?mio.cumplidas:0,dias=yo?yo.premio/10:0,g={c:cump,dias,xp:yo?yo.premio+50*cump:0},racha=yo?yo.racha:0;
  const{coords,items}=armarActividad(ev,ab,ahora);
  const futuras=ab.filter(c=>new Date(c.cuando)>ahora).sort((a,b)=>(String(b.id)===invitada())-(String(a.id)===invitada())||new Date(a.cuando)-new Date(b.cuando));
  const mias=futuras.filter(c=>c.mi_solicitud);
  const gente=reales||(D?D.ranking:pub)||[],otros=gente.filter(x=>!x.soy_yo).length,prox=futuras[0],hc=mias.length?[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]:prox;
+ const grupos=futuras.filter(c=>!c.mi_solicitud&&c.anotados<c.cupo&&!(hc&&c.id===hc.id)).sort((a,b)=>(a.cupo-a.anotados)-(b.cupo-b.anotados)||new Date(a.cuando)-new Date(b.cuando)).slice(0,3);
  const top={yo,xp:g.xp,racha,onLogros:()=>sLogros(true),onMenu:()=>sMenu(true),onEntrar:google};
  const card=c=>h`<${Caminata} key=${c.id} c=${c} A=${A} pos=${coords[String(c.id)]} onChat=${sChat} onMapa=${sLoc}/>`;
  const crear=()=>sPop('crear');
@@ -774,17 +794,14 @@ function App(){
     <p className="saludo">Bienvenido${logueado&&nombre?', '+nombre:''}</p>
     <p className="que">Pateando te conecta con gente de tu zona para salir a caminar acompañado: sumate a una caminata o creá la tuya, chateá con el grupo y ganá premios.</p>
     ${hc?h`<div className="hp"><div className="kmrow"><div><span className="hk">${hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
-     <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">👥 ${hc.anotados} / ${hc.cupo}</span></div>
+     <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">👥 ${hc.anotados} / ${hc.cupo}${hc.cupo-hc.anotados>0?' · falta '+(hc.cupo-hc.anotados):''}</span></div>
      ${hc.mi_solicitud?h`<button className="btn" onClick=${()=>sChat(hc)}>Ver chat ›</button>`:hc.anotados>=hc.cupo?h`<span className="sm">Completa</span>`:h`<button className="btn" disabled=${A.b} onClick=${()=>A.sumar(hc)}>Me sumo ›</button>`}</div>`
      :h`<div className="hp"><span className="hk">Próxima caminata</span><b className="hv">Todavía no hay caminatas abiertas</b><button className="btn" onClick=${crear}>Crear la primera ›</button></div>`}
     <${Semana} racha=${racha} logueado=${logueado}/>
     <//>
    <div className="bts"><button className="btn" onClick=${()=>sTab('caminatas')}>👥 Encontrar caminata ${Flecha}</button><button className="btn" onClick=${crear}>🗓️ Crear caminata ${Flecha}</button></div>
-   <div className="sech c"><h2>🚶 Caminatas abiertas</h2><button className="lk" onClick=${()=>sTab('caminatas')}>Ver todas ›</button></div>
-   <div className="abc"><img src=${FOTO} alt="Grupo de personas caminando en un parque"/><div>
-     ${prox?h`<b><${NomMapa} c=${prox} pos=${coords[String(prox.id)]} onMapa=${sLoc} pre="Caminata por "/></b><span className="cup">👥 ${prox.anotados} / ${prox.cupo}</span><div className="dat"><span>📅 ${cuandoTx(prox.cuando)}</span><span>⏱️ ${nom('dur',prox.dur)}</span></div>
-       ${prox.mi_solicitud?h`<button className="btn" onClick=${()=>sChat(prox)}>Ver chat ›</button>`:prox.anotados>=prox.cupo?h`<span className="sm">Completa</span>`:h`<button className="btn" disabled=${A.b} onClick=${()=>A.sumar(prox)}>Me sumo ›</button>`}`
-     :h`<b>Todavía no hay caminatas abiertas</b><button className="btn" onClick=${crear}>Crear la primera ›</button>`}</div></div>
+   <div className="sech c"><h2>🧩 Grupos por armarse</h2><button className="lk" onClick=${()=>sTab('caminatas')}>Ver todas ›</button></div>
+   ${grupos.length?h`<div className="wl gh">${grupos.map(card)}</div>`:h`<div className="nada"><b>${hc?'Ya sos parte del próximo grupo 🎉':'Todavía no hay caminatas abiertas'}</b><p className="sm">${hc?'Invitá amigos para que se complete antes.':'Creá una y otras personas se suman.'}</p>${hc?null:h`<button className="btn" onClick=${crear}>Crear la primera ›</button>`}</div>`}
    <div className="sech c"><h2>📣 Estado de actividad</h2></div>
    <button className="busc" onClick=${()=>sTab('ranking')}><img src=${GRUPO} alt=""/><span>${otros?h`<b>${otros} ${otros===1?'persona busca':'personas buscan'}</b> compañeros para caminar`:'Mirá quiénes buscan compañeros para caminar'}</span>${Flecha}</button>
    <div className="sech c"><h2>📊 Tus estadísticas</h2><button className="lk" onClick=${()=>sLogros(true)}>Ver más ›</button></div>
