@@ -500,6 +500,21 @@ html body .hero,html body .hero:not(.mini){background:linear-gradient(180deg,#B9
 .hp.compacta .hl,.hp.compacta .hl .nm-mapa{font-size:14.5px}
 .hp.compacta .pbar{height:8px}.hp.compacta .fq{font-size:14.5px}
 .hp.compacta>.btn{min-height:46px}
+/* Diseño nuevo */
+:root{--g:#12753F;--gd:#0E6234;--gx:#10202E;--co:#12753F}
+.btn,.chat .cp button{background:#12753F;color:#fff;border:0;border-radius:99px;box-shadow:none}
+.btn.s,.hero .btn.s{background:#fff;color:#12753F;border:1.5px solid #12753F}.btn.w{background:#fff;color:#12753F;border:1.5px solid #25D366}
+.nav button.on{background:#10202E;border-color:#10202E}
+.hero,.hero:not(.mini){background:linear-gradient(180deg,#DCEEFB,#fff)}
+.hero .hp.compacta,.hero .hmine{border:1px solid var(--brd);box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.bienv{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:40px 24px calc(env(safe-area-inset-bottom,0px) + 20px);background:linear-gradient(180deg,#DCEEFB 0%,rgba(220,238,251,0) 45%,#fff 78%),url(bienvenida.jpg) center/cover,#DCEEFB}
+.bienv h1{font-size:34px;font-style:italic;font-weight:800;margin:0 0 8px}.bienv h2{font-size:19px;margin:0}
+.bienv .btn{width:100%;min-height:48px;margin:14px 0 6px}
+.lk2{background:none;border:0;color:#12753F;font-weight:700;padding:8px;cursor:pointer}
+.desc{margin:14px;padding:14px;background:#fff;border:1px solid var(--brd);border-radius:22px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.desc img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px}.desc img.av{width:110px;aspect-ratio:1;border-radius:50%;margin:auto}
+.desc input,.desc select{width:100%;height:44px;border:1px solid var(--brd);border-radius:12px;padding:0 12px;background:#fff}
+.desc .dos{display:flex;gap:12px}.desc .dos .btn{flex:1;min-height:48px;font-size:20px}
 </style>
 </head>
 <body>
@@ -755,6 +770,34 @@ function Social(){
  const[n,sN]=useState(0);
  useEffect(()=>{(async()=>{try{sN(Number(await q(sb.rpc('pa_participantes')))||0)}catch(e){}})()},[]);
  return n>0?h`<p className="social">🚶 ${n===1?'1 persona ya participó':nfmt(n)+' personas ya participaron'} en caminatas anteriores</p>`:null}
+const achicar=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const c=document.createElement('canvas');c.width=480;c.height=600;const k=Math.max(480/i.width,600/i.height);c.getContext('2d').drawImage(i,(480-i.width*k)/2,(600-i.height*k)/2,i.width*k,i.height*k);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};i.onerror=no;i.src=u});
+function Descubrir({toast}){
+ const[yo,sYo]=useState(undefined),[l,sL]=useState([]),[ed,sEd]=useState(false),[f,sF]=useState({nombre:'',edad:'',zona:'',busca:'Conocer gente',foto:''}),[b,sB]=useState(false);
+ const traer=async()=>sL((await q(sb.rpc('pa_descubrir')))||[]);
+ useEffect(()=>{(async()=>{try{const m=await q(sb.rpc('pa_perfil_mio'));sYo(m);if(m){sF(m);await traer()}}catch(e){sYo(false)}})()},[]);
+ const run=async fn=>{sB(true);try{await fn()}catch(e){toast('No se pudo. Probá de nuevo')}sB(false)};
+ const campo=k=>e=>{const v=e.target.value;sF(a=>({...a,[k]:v}))};
+ const listo=f.foto&&f.nombre.trim().length>1&&f.edad>=18&&f.edad<=99&&f.zona.trim().length>1;
+ const guardar=()=>run(async()=>{await q(sb.rpc('pa_perfil_guardar',{p_nombre:f.nombre,p_edad:+f.edad,p_zona:f.zona,p_busca:f.busca,p_foto:f.foto}));sYo(f);sEd(false);await traer()});
+ const borrar=()=>run(async()=>{await q(sb.rpc('pa_perfil_borrar'));sYo(null);sEd(false);sL([]);sF({nombre:'',edad:'',zona:'',busca:'Conocer gente',foto:''})});
+ const votar=(gusta,rep)=>run(async()=>{const p=l[0];const match=await q(sb.rpc('pa_reaccionar',{p_para:p.id,p_gusta:gusta,p_reportar:!!rep}));if(match)toast('¡Se gustaron con '+p.nombre+'! 💚');if(rep)toast('Gracias, lo vamos a revisar');if(l.length>1)sL(l.slice(1));else await traer()});
+ if(yo===undefined||yo===false)return yo===false?h`<p className="sm desc">Los perfiles todavía no están disponibles.</p>`:null;
+ if(!yo||ed)return h`<div className="desc"><h2>${yo?'Editá tu perfil':'Creá tu perfil'}</h2>${f.foto?h`<img className="av" src=${f.foto} alt="Tu foto"/>`:null}
+  <label className="lk2">📷 Elegir foto<input type="file" accept="image/*" hidden onChange=${async e=>{const a=e.target.files[0];if(!a)return;try{const foto=await achicar(a);sF(v=>({...v,foto}))}catch(x){toast('No pudimos leer esa foto')}}}/></label>
+  <input aria-label="Nombre" placeholder="Nombre" maxLength="30" value=${f.nombre} onInput=${campo('nombre')}/>
+  <input aria-label="Edad" placeholder="Edad (18 o más)" type="number" min="18" max="99" value=${f.edad} onInput=${campo('edad')}/>
+  <input aria-label="Zona" placeholder="Zona, por ejemplo Belgrano" maxLength="40" value=${f.zona} onInput=${campo('zona')}/>
+  <select aria-label="Qué buscás" value=${f.busca} onChange=${campo('busca')}>${['Citas','Amistades','Conocer gente'].map(o=>h`<option key=${o}>${o}</option>`)}</select>
+  <p className="sm">Tu foto, nombre, edad y zona los verán otras personas registradas.</p>
+  <button className="btn" disabled=${b||!listo} onClick=${guardar}>Guardar perfil</button>
+  ${yo?h`<button className="lk2" disabled=${b} onClick=${borrar}>Borrar mi perfil</button>`:null}</div>`;
+ const p=l[0];
+ return h`<div className="desc">${p?h`<img src=${p.foto} alt=${'Foto de '+p.nombre}/><h2>${p.nombre}, ${p.edad}</h2><span>📍 ${p.zona} · ${p.busca}</span>
+  <div className="dos"><button className="btn s" aria-label="Pasar" disabled=${b} onClick=${()=>votar(false)}>✕</button><button className="btn" aria-label="Me gusta" disabled=${b} onClick=${()=>votar(true)}>♥</button></div>
+  <button className="lk2" disabled=${b} onClick=${()=>votar(false,true)}>Reportar perfil</button>`:h`<p>No hay más personas por ahora. Volvé pronto.</p>`}<button className="lk2" onClick=${()=>sEd(true)}>Editar mi perfil</button></div>`}
+function Bienvenida({onEntrar}){
+ const[ver,sV]=useState(true);
+ return ver?h`<div className="bienv"><div><h1>PATEANDO!</h1><h2>Conocé personas.<br/>Conectá caminando.</h2></div><div><p>Las mejores conexiones empiezan dando un paso.</p><button className="btn" onClick=${()=>sV(false)}>Comenzar</button><button className="lk2" onClick=${onEntrar}>Iniciar sesión</button></div></div>`:null}
 function ChatCaminata({c,toast,onCerrar}){
  const[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false),fin=useRef();
  const[an,sAn]=useState(null);
@@ -795,7 +838,7 @@ const Ico={
  actividad:h`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>`,
  caminatas:h`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>`,
  ranking:h`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>`};
-const TABS=[['inicio','Inicio'],['actividad','Actividad'],['caminatas','Caminatas'],['ranking','Compañeros']];
+const TABS=[['inicio','Inicio'],['actividad','Actividad'],['caminatas','Caminatas'],['ranking','Personas']];
 const Nav=({tab,onTab})=>h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${tab===k?'on':''} aria-label=${n} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${Ico[k]}<span>${n}</span></button>`)}</nav>`;
 const Top=({yo,xp,racha,onLogros,onMenu,onEntrar,mini,children})=>h`<section className=${'hero'+(mini?' mini':'')}><div className="tbar"><button className="pts" aria-label="Ver mis logros" onClick=${onLogros}><i>🔥 ${racha}</i><i>⭐ ${xp}</i></button><${Logo}/>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${onMenu}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${onEntrar}>Entrar</button>`}</div>${children}</section>`;
 /* ---------- Hero de inicio: cuenta regresiva + racha ---------- */
@@ -876,9 +919,10 @@ function App(){
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
    ${logueado?h`<div className="chips2"><button className=${filtro==='todas'?'on':''} onClick=${()=>sFiltro('todas')}>Todas · ${futuras.length}</button><button className=${filtro==='mias'?'on':''} onClick=${()=>sFiltro('mias')}>Mis caminatas · ${mias.length}</button></div>`:null}
    ${(filtro==='mias'&&logueado?mias:futuras).length?h`<div className="wl">${(filtro==='mias'&&logueado?mias:futuras).map(card)}</div>`:h`<div className="nada"><b>${filtro==='mias'?'No tenés caminatas todavía':'Todavía no hay caminatas abiertas'}</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
-  :h`<${Top} mini ...${top}><div className="htit"><h1>Compañeros</h1><p>Personas que buscan con quién caminar.</p></div><//>
-   <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div><${Companeros} r=${gente} toast=${toast}/>`;
+  :h`<${Top} mini ...${top}><div className="htit"><h1>Personas</h1><p>Descubrí gente para salir a caminar.</p></div><//>
+   <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
+  ${ready&&!logueado&&!invitada()?h`<${Bienvenida} onEntrar=${google}/>`:null}
   <${Nav} tab=${tab} onTab=${t=>{sTab(t);if(t==='actividad'&&logueado)evs()}}/>
   ${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}
   ${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className="modal" role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="x" aria-label="Cerrar" onClick=${()=>sPop(null)}>✕</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${onListo}/>`}</div></div>`:null}
