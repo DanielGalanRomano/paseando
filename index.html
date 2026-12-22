@@ -703,6 +703,27 @@ button:active:not(:disabled){transform:scale(.96)}
 .vip.n-platinum{background:linear-gradient(135deg,#F1F3F5,#AEB6BD 60%,#8C959D);color:#20262B;-webkit-text-fill-color:#20262B}
 .vip.n-black{background:linear-gradient(135deg,#444,#000);color:#fff;-webkit-text-fill-color:#fff}
 .vip.n-partner{background:linear-gradient(135deg,#C9ECFF,#5CC3F5);color:#063A57;-webkit-text-fill-color:#063A57}
+/* diseño con imágenes */
+.hero .hp{background:linear-gradient(180deg,rgba(8,30,70,.05),rgba(8,30,70,.92) 70%),url(img/hero.jpg) center/cover!important;color:#fff!important;padding-top:130px;border-radius:24px}
+.hero .hp *:not(.btn):not(.btn *){color:#fff!important}
+.hero .hp .btn{background:#F5BE3C!important;animation:none;color:#10202E!important}
+.wc{overflow:hidden}
+.wc:not(.fija)::before{content:"";display:block;height:110px;margin-bottom:8px;border-radius:14px;background:url(img/parque.jpg) center/cover}
+.wc.fija{background:linear-gradient(180deg,rgba(10,25,45,.05),rgba(10,25,45,.93) 62%),url(img/shopping.jpg) top/cover!important;color:#fff;padding-top:110px}
+.wc.fija :is(.cl,.m,.g1,.lk2){color:#fff!important}
+.disc .gente{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.disc .gente h2{font-size:15px}
+.disc .gente .btn{min-height:36px;font-size:13px;border-radius:18px}
+.disc .gente .btn svg{display:inline}
+.nav button.on{position:relative}
+.nav button.on::after{content:"";position:absolute;bottom:2px;left:22%;right:22%;height:3px;border-radius:3px;background:#F5BE3C}
+.podio{display:flex;align-items:flex-end;gap:8px;text-align:center;margin-bottom:14px}
+.podio>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:16px 16px 6px 6px;background:#E6EDF5;overflow-wrap:anywhere}
+.podio .p1{order:2;padding-bottom:36px;background:linear-gradient(#FBE7A6,#F0C04A)}
+.podio .p2{order:1;padding-bottom:20px}
+.podio .p3{order:3;background:#F6DCC4}
+.podio i{width:52px;height:52px;border-radius:50%;background:#1F5FA8;color:#fff;display:flex;align-items:center;justify-content:center;font:800 22px var(--f)}
+.podio em{font-weight:800}
 </style>
 </head>
 <body>
@@ -977,7 +998,7 @@ function Fijas({toast,logueado,entrar,max,onVer}){
   <p className="fnota">Martes y jueves 18 h, sábados 10 h, en la entrada principal.</p>
   ${err?h`<small className="fnota" role="alert">${err}</small>`:null}
   <div className="wl">${ver.map(n=>{const g=n_(n),yo=g.find(x=>x.yo),voy=yo&&yo.va===f;
-   return h`<div className="wc" key=${n}><span className="tag y">${I('star')} Caminata fija</span><b className="cl">${n}</b><span className="m">${cuando}</span><span className="g1">${g.length} en el grupo, ${g.filter(x=>x.va===f).length} confirmados</span>
+   return h`<div className="wc fija" key=${n}><span className="tag y">${I('star')} Caminata fija</span><b className="cl">${n}</b><span className="m">${cuando}</span><span className="g1">${g.length} en el grupo, ${g.filter(x=>x.va===f).length} confirmados</span>
     <div className="row2">${yo?h`<button className=${'btn anot'+(voy?' voy':'')} aria-pressed=${!!voy} onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button>
       <button className="lk2" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir</button>`
     :h`<button className="btn anot" onClick=${()=>logueado?rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'}):entrar()}>Sumarme</button>`}</div>
@@ -1211,7 +1232,7 @@ function App(){
    <${Fijas} toast=${toast} logueado=${logueado} entrar=${google}/>
    ${futuras.length?h`<div className="wl">${futuras.map(card)}</div>`:h`<div className="nada"><b>Todavía no hay caminatas abiertas</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
   :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y caminatas hechas.</p></div><//>
-   <div className="rk2"><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Caminatas</b></div>
+   <div className="rk2"><div className="podio">${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).slice(0,3).map((x,i)=>h`<div key=${x.puesto} className=${'p'+(i+1)}><i>${(x.nombre||'?')[0]}</i><em>${i+1}</em><b>${x.nombre}</b><small>${x.cumplidas} caminatas</small></div>`)}</div><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Caminatas</b></div>
    ${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}<${Vip} d=${x.dias}/></span><span>${x.dias}</span><span>${x.cumplidas}</span></div>`)}
    ${D&&D.ranking.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}</div>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
