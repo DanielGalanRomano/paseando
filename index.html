@@ -786,7 +786,7 @@ function Lugares({c}){
  return h`<div className="grp"><div className="slots" role="img" aria-label=${c.anotados+' de '+c.cupo+' lugares ocupados'}>${Array.from({length:n},(_,i)=>h`<span key=${i} className=${'sl'+(i<c.anotados?' f':i===c.anotados?' nx':'')}>${i<c.anotados?(nn[i]?String(nn[i]).charAt(0).toUpperCase():'👤'):'?'}</span>`)}${c.cupo>n?h`<span className="sl mas">+${c.cupo-n}</span>`:null}</div><span className=${'fq'+(falta<=1?' hot':'')}>${head}</span></div>`}
 /* Solo comercios con acuerdo real: [{nombre:'...',beneficio:'15% de descuento',puntos:500}] */
 const COMERCIOS=[];
-function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros}){
+function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros,onPremios}){
  const[g,sG]=useState([]);
  useEffect(()=>{q(sb.rpc('pa_descubrir')).then(r=>sG((r||[]).slice(0,3))).catch(()=>{})},[]);
  return h`<div className="res">
@@ -794,7 +794,7 @@ function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros}){
   <div className="caja"><b>🗓️ Tu próxima caminata</b>${prox?h`<span>${cuandoTx(prox.cuando)}</span><span>📍 ${prox.lugar}</span>`:h`<span>Todavía no tenés ninguna.</span>`}<button className="lk2" onClick=${onCaminatas}>${prox?'Ver detalles ›':'Buscar una ›'}</button></div>
   ${g.length?h`<div className="caja"><b>Personas para conocer</b><div className="matches">${g.map(p=>h`<button key=${p.id} onClick=${onPersonas}><img src=${p.foto} alt=""/>${p.nombre}<small>${p.edad} años</small></button>`)}</div></div>`:null}
   <div className="caja"><b>🏆 Tus logros</b><span>${cump} ${cump===1?'caminata cumplida':'caminatas cumplidas'} · ${puntos} puntos</span><button className="lk2" onClick=${onLogros}>Ver todos ›</button></div>
-  ${COMERCIOS.length?h`<div className="caja"><b>🎁 Comercios aliados</b>${COMERCIOS.map(x=>h`<span key=${x.nombre}><b>${x.nombre}</b> · ${x.beneficio} · ${puntos>=x.puntos?'ya lo alcanzaste':'te faltan '+(x.puntos-puntos)+' puntos'}</span>`)}</div>`:null}</div>`}
+  <div className="caja"><b>🎁 Recompensas y comercios</b><span>Mirá tus puntos y lo que se viene.</span><button className="lk2" onClick=${onPremios}>Ver premios ›</button></div></div>`}
 function Caminata({c,A,pos,onChat,onMapa}){
  const inv=String(c.id)===invitada();
  return h`<div className="wc">${c.anotados<c.cupo&&c.anotados/c.cupo>=.7?h`<span className="tag lleno">Se llena rápido</span>`:null}${c.cupo>=CUPO_GENERAL?h`<span className="tag y">🌟 Caminata general</span>`:inv?h`<span className="tag y">⭐ Te invitaron</span>`:null}<${Lugares} c=${c}/><b className="cl"><${NomMapa} c=${c} pos=${pos} onMapa=${onMapa}/></b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
@@ -902,6 +902,14 @@ const Ranking=({r=[]})=>h`<section className="rnk"><div className="rh"><h2>🏆 
  <div className="rt"><div className="rf ca"><span>#</span><span>Nombre</span><span>Racha</span><span>Puntos</span><span>Cumplidas</span></div>
  ${r.map(x=>h`<div key=${x.puesto} className=${'rf'+(x.puesto<=3?' t'+x.puesto:'')+(x.soy_yo?' yo':'')}><span className="pos">${x.puesto}</span><span className="nm">${x.nombre}${x.soy_yo?h`<i className="vos">vos</i>`:null}</span><span>🔥 ${x.racha}</span><span className="pt">${x.puntos}</span><span>${x.cumplidas}</span></div>`)}</div></section>`;
 
+/* ---------- Recompensas y comercios ---------- */
+const Premios=({puntos,onLogros,onCaminatas,onVolver})=>h`<div className="res">
+ <button className="lk" style=${{alignSelf:'flex-start'}} onClick=${onVolver}>‹ Volver</button>
+ <div className="caja" style=${{background:'#5B3FD1',color:'#fff'}}><b style=${{fontSize:21}}>¡Seguís sumando! 🎁</b><span>Cada caminata y cada día que entrás te dan puntos.</span></div>
+ <div className="caja"><b>⭐ Tus puntos</b><b style=${{fontSize:30}}>${nfmt(puntos)}</b><button className="lk2" onClick=${onLogros}>Ver premios ›</button></div>
+ <div className="caja"><b>Comercios aliados</b>${COMERCIOS.length?COMERCIOS.map(x=>h`<span key=${x.nombre}><b>${x.nombre}</b> · ${x.beneficio}</span>`):h`<span>☕ Próximamente. Todavía no hay comercios adheridos.</span>`}</div>
+ <button className="caja" style=${{background:'#CFE6F8',textAlign:'left',cursor:'pointer'}} onClick=${onCaminatas}><b>🚶 Sumate a la comunidad</b><span>Más caminatas, más amigos ›</span></button></div>`;
+
 /* ---------- Estructura ---------- */
 const Ico={
  inicio:h`<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8 3 10.4V20a1.2 1.2 0 0 0 1.2 1.2H9v-6h6v6h4.8A1.2 1.2 0 0 0 21 20v-9.6z"/></svg>`,
@@ -982,7 +990,7 @@ function App(){
    <p className="sm" style=${{padding:'4px 18px 0'}}>Al sumarte aceptás recibir avisos por email y los <button className="lkin" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p>`
   :tab==='actividad'?h`<${Top} mini ...${top}><div className="htit"><h1>Actividad</h1><p>Tu racha, tus planes y la comunidad.</p></div><//>
    ${!logueado?h`<div style=${{padding:'18px 14px 0'}}>${bienvenida}</div>`
-    :h`<${Resumen} racha=${racha} puntos=${g.xp} cump=${cump} prox=${[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]} onCaminatas=${()=>{sFiltro(mias.length?'mias':'todas');sTab('caminatas')}} onPersonas=${()=>sTab('ranking')} onLogros=${()=>sLogros(true)}/>
+    :h`<${Resumen} racha=${racha} puntos=${g.xp} cump=${cump} prox=${[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]} onCaminatas=${()=>{sFiltro(mias.length?'mias':'todas');sTab('caminatas')}} onPersonas=${()=>sTab('ranking')} onLogros=${()=>sLogros(true)} onPremios=${()=>sTab('premios')}/>
     <div className="sech"><h2>📣 Lo que pasa en la comunidad</h2></div>
     ${items.length?h`<div className="fd">${items.map(e=>h`<${Evento} key=${e.id} e=${e} onMapa=${sLoc}/>`)}</div>${ev.length>=lim?h`<div className="top-act"><button className="btn s" onClick=${()=>sLim(lim+30)}>Ver más</button></div>`:null}`
     :h`<div className="nada"><b>Todavía no hay actividad</b><p className="sm">Cuando alguien cree una caminata o se sume, lo vas a ver acá.</p></div>`}`}`
@@ -990,6 +998,8 @@ function App(){
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
    ${logueado?h`<div className="chips2"><button className=${filtro==='todas'?'on':''} onClick=${()=>sFiltro('todas')}>Todas · ${futuras.length}</button><button className=${filtro==='mias'?'on':''} onClick=${()=>sFiltro('mias')}>Mis caminatas · ${mias.length}</button></div>`:null}
    ${(filtro==='mias'&&logueado?mias:futuras).length?h`<div className="wl">${(filtro==='mias'&&logueado?mias:futuras).map(card)}</div>`:h`<div className="nada"><b>${filtro==='mias'?'No tenés caminatas todavía':'Todavía no hay caminatas abiertas'}</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
+  :tab==='premios'&&logueado?h`<${Top} mini ...${top}><div className="htit"><h1>Recompensas</h1><p>Tus puntos y comercios.</p></div><//>
+   <${Premios} puntos=${g.xp} onLogros=${()=>sLogros(true)} onCaminatas=${()=>sTab('caminatas')} onVolver=${()=>sTab('actividad')}/>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
   ${ready&&!logueado&&!invitada()?h`<${Bienvenida} onEntrar=${google}/>`:null}
