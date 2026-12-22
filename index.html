@@ -521,6 +521,30 @@ html body .hero,html body .hero:not(.mini){background:linear-gradient(180deg,#B9
 .caja{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid var(--brd);border-radius:18px;padding:14px}
 .caja>.lk2{align-self:flex-start;padding:2px 0}.caja.racha{background:#CFE6F8;text-align:center}.caja .matches{padding:6px 0 0}
 .wc{border-radius:18px}.tag.lleno{background:#D8F5E3;color:#0E6234}
+.pant{display:flex;flex-direction:column;gap:12px;padding:22px 22px 30px;background:#fff;min-height:100%;overflow-y:auto}
+.pant h1{text-align:center;font-size:21px;margin:0}.pant>label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.pant input{height:44px;border:1px solid var(--brd);border-radius:12px;padding:0 12px;background:#fff}
+.pant>label.foto{align-self:center;position:relative;cursor:pointer}.foto img,.foto span{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#DCEEFB;display:grid;place-items:center;font-size:54px}
+.foto i{position:absolute;right:0;bottom:0;background:#CFE6F8;border-radius:50%;padding:7px;font-style:normal}
+.chips{display:flex;gap:6px}.chips button{flex:1;border:1px solid var(--brd);background:#fff;border-radius:99px;padding:8px 4px;font-size:11.5px;font-weight:700}
+.chips button.on{border-color:#12753F;background:#E3F6E9}.pant .btn{flex:none;width:100%;min-height:46px}
+.disc{background:linear-gradient(#DCEEFB,#fff 40%);min-height:100%;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 20px}
+.disc header{position:relative;text-align:center;font-weight:700}.disc header h1{margin:0;font-style:italic;font-weight:800;font-size:24px}
+.disc header button{position:absolute;right:0;top:4px;background:none;border:0;font-size:20px}
+.disc article{margin-top:12px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.disc article>img{display:block;width:100%;aspect-ratio:4/5;max-height:46vh;object-fit:cover}
+.disc article>div{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px 16px}.disc h2{margin:0;font-size:21px}
+.disc em{font-style:normal;font-size:11px;border:1px solid var(--brd);background:var(--soft);border-radius:99px;padding:3px 10px}
+.disc nav{align-self:center;display:flex;gap:34px;margin-top:8px}.disc nav button{width:60px;height:60px;border-radius:50%;border:1px solid var(--brd);background:#fff;font-size:24px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.disc nav button.si{background:#12753F;color:#fff}.disc article .lk2{align-self:center;font-size:11px;color:var(--mut)}
+.hoja.chat.dm{height:100%;max-height:100%;width:100%;border-radius:0}
+.chat.dm .ch{flex-direction:row;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px}
+.chat.dm .ch img{width:42px;height:42px;border-radius:50%;object-fit:cover}.chat.dm .ch b{flex:1}
+.atras{background:none;border:0;font-size:32px;line-height:1}.chat.dm .cb{background:#fff}
+.chat.dm .cmsg{background:#EEF0F2;border-radius:16px;padding:10px 14px;font-size:13.5px}.chat.dm .cmsg.yo{background:#CFE6F8}
+.chat.dm .cmsg .btn{margin-top:8px;width:100%}
+.velo.fiesta{padding:0;align-items:stretch}.fiesta .pant{width:100%;height:100%;justify-content:center;text-align:center}.zapa{font-size:52px}
+.nav{background:#fff!important}.nav button span{display:none}.nav button.on{background:none!important;border-color:transparent!important;color:#10202E!important;box-shadow:none}.nav button{color:#8A949B}
 </style>
 </head>
 <body>
@@ -790,7 +814,7 @@ function Social(){
 const achicar=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const c=document.createElement('canvas');c.width=480;c.height=600;const k=Math.max(480/i.width,600/i.height);c.getContext('2d').drawImage(i,(480-i.width*k)/2,(600-i.height*k)/2,i.width*k,i.height*k);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};i.onerror=no;i.src=u});
 try{const p=new URLSearchParams(location.search).get('plan');if(p)localStorage.setItem('pa_plan',p)}catch(e){}
 const invitarPlan=p=>h`<a className="btn w" target="_blank" rel="noopener noreferrer" href=${'https://wa.me/?text='+encodeURIComponent('¡Vení a caminar con nosotros! 🚶\n📍 '+p.lugar+'\n🗓️ '+cuandoTx(p.cuando)+'\n'+location.origin+location.pathname+'?plan='+p.id)}>Invitar amigos</a>`;
-const Plan=({p,onVoy,onCerrar})=>h`<div className="velo centro" onClick=${onCerrar}><div className="desc" onClick=${e=>e.stopPropagation()}><h2>${p.voy?'👟 ¡Tienen un plan!':'Te invitaron a caminar'}</h2><b>📅 ${cuandoTx(p.cuando)}</b><b>📍 ${p.lugar}</b><span>Van: ${p.van||'—'}</span>${p.voy?invitarPlan(p):h`<button className="btn" onClick=${onVoy}>Confirmar asistencia</button>`}<button className="lk2" onClick=${onCerrar}>Cerrar</button></div></div>`;
+const Plan=({p,onVoy,onCerrar})=>h`<div className="velo centro fiesta" onClick=${onCerrar}><div className="pant" onClick=${e=>e.stopPropagation()}><span className="zapa">🎉👟🎊</span><h1>${p.voy?'¡Encontraron un plan juntos!':'Te invitaron a caminar'}</h1><span>Van: ${p.van||'—'}</span><div className="caja"><b>📅 ${cuandoTx(p.cuando)}</b><b>📍 ${p.lugar}</b></div>${p.voy?invitarPlan(p):h`<button className="btn" onClick=${onVoy}>Confirmar asistencia</button>`}<button className="lk2" onClick=${onCerrar}>Cerrar</button></div></div>`;
 function PlanInvitado({toast}){
  const[p,sP]=useState(null);let id=null;try{id=localStorage.getItem('pa_plan')}catch(e){}
  useEffect(()=>{if(id)q(sb.rpc('pa_plan_ver',{p_plan:id})).then(sP).catch(()=>{})},[]);
@@ -805,8 +829,8 @@ function ChatDM({c,toast,onCerrar}){
  const enviar=()=>tx.trim()&&!b&&run(async()=>{await q(sb.rpc('pa_dm_enviar',{p_para:c.id,p_texto:tx}));sTx('')});
  const proponer=()=>run(async()=>{await q(sb.rpc('pa_dm_enviar',{p_para:c.id,p_texto:'Propuesta de caminata',p_lugar:lugar,p_cuando:new Date(fecha).toISOString()}));sPr(false)});
  const voy=p=>run(async()=>{await q(sb.rpc('pa_plan_confirmar',{p_plan:p.id}));sV(await q(sb.rpc('pa_plan_ver',{p_plan:p.id})))});
- return h`<div className="velo" onClick=${onCerrar}><div className="hoja chat" role="dialog" aria-label=${'Chat con '+c.nombre} onClick=${e=>e.stopPropagation()}>
-  <button className="x2" aria-label="Cerrar" onClick=${onCerrar}>✕</button><div className="ch"><b>${c.nombre}</b><button className="lk2" onClick=${()=>sPr(!prop)}>🚶 Proponer caminata</button></div>
+ return h`<div className="velo" onClick=${onCerrar}><div className="hoja chat dm" role="dialog" aria-label=${'Chat con '+c.nombre} onClick=${e=>e.stopPropagation()}>
+  <div className="ch"><button className="atras" aria-label="Volver" onClick=${onCerrar}>‹</button><img src=${c.foto} alt=""/><b>${c.nombre}</b><button className="lk2" onClick=${()=>sPr(!prop)}>🚶 Proponer caminata</button></div>
   ${prop?h`<div className="desc"><input aria-label="Lugar" placeholder="Lugar de encuentro" maxLength="60" value=${lugar} onInput=${e=>sL(e.target.value)}/><input aria-label="Día y hora" type="datetime-local" value=${fecha} onInput=${e=>sF(e.target.value)}/><button className="btn" disabled=${b||lugar.trim().length<3||!fecha} onClick=${proponer}>Enviar propuesta</button></div>`:null}
   <div className="cb">${ms.map(m=>h`<div key=${m.id} className=${'cmsg'+(m.mio?' yo':'')}>${m.plan?h`<b>${m.texto}</b><br/>📅 ${cuandoTx(m.plan.cuando)}<br/>📍 ${m.plan.lugar}<br/><button className="btn" onClick=${()=>m.plan.voy?sV(m.plan):voy(m.plan)}>${m.plan.voy?'Ver detalles':'Confirmar asistencia'}</button>`:m.texto}</div>`)}</div>
   <div className="cp"><input maxLength="500" aria-label="Mensaje" placeholder="Escribí un mensaje" value=${tx} onInput=${e=>sTx(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&enviar()}/><button aria-label="Enviar" disabled=${b||!tx.trim()} onClick=${enviar}>➤</button></div></div>
@@ -826,19 +850,21 @@ function Descubrir({toast}){
  const borrar=()=>run(async()=>{await q(sb.rpc('pa_perfil_borrar'));sYo(null);sEd(false);sL([]);sF({nombre:'',edad:'',zona:'',busca:'Conocer gente',foto:''})});
  const votar=(gusta,rep)=>run(async()=>{const p=l[0];const match=await q(sb.rpc('pa_reaccionar',{p_para:p.id,p_gusta:gusta,p_reportar:!!rep}));if(match)toast('¡Se gustaron con '+p.nombre+'! 💚');if(rep)toast('Gracias, lo vamos a revisar');if(l.length>1)sL(l.slice(1));else await traer()});
  if(yo===undefined||yo===false)return yo===false?h`<p className="sm desc">Los perfiles todavía no están disponibles.</p>`:null;
- if(!yo||ed)return h`<div className="desc"><h2>${yo?'Editá tu perfil':'Creá tu perfil'}</h2>${f.foto?h`<img className="av" src=${f.foto} alt="Tu foto"/>`:null}
-  <label className="lk2">📷 Elegir foto<input type="file" accept="image/*" hidden onChange=${async e=>{const a=e.target.files[0];if(!a)return;try{const foto=await achicar(a);sF(v=>({...v,foto}))}catch(x){toast('No pudimos leer esa foto')}}}/></label>
-  <input aria-label="Nombre" placeholder="Nombre" maxLength="30" value=${f.nombre} onInput=${campo('nombre')}/>
-  <input aria-label="Edad" placeholder="Edad (18 o más)" type="number" min="18" max="99" value=${f.edad} onInput=${campo('edad')}/>
-  <input aria-label="Zona" placeholder="Zona, por ejemplo Belgrano" maxLength="40" value=${f.zona} onInput=${campo('zona')}/>
-  <select aria-label="Qué buscás" value=${f.busca} onChange=${campo('busca')}>${['Citas','Amistades','Conocer gente'].map(o=>h`<option key=${o}>${o}</option>`)}</select>
+ if(!yo||ed)return h`<div className="pant"><h1>${yo?'Editá tu perfil':'Creá tu cuenta'}</h1>
+  <label className="foto">${f.foto?h`<img src=${f.foto} alt="Tu foto"/>`:h`<span>🙂</span>`}<i>📷</i><input type="file" accept="image/*" aria-label="Elegir foto" hidden onChange=${async e=>{const a=e.target.files[0];if(!a)return;try{const foto=await achicar(a);sF(v=>({...v,foto}))}catch(x){toast('No pudimos leer esa foto')}}}/></label>
+  <label>Nombre<input maxLength="30" value=${f.nombre} onInput=${campo('nombre')}/></label>
+  <label>Edad<input type="number" min="18" max="99" placeholder="18 o más" value=${f.edad} onInput=${campo('edad')}/></label>
+  <label>Zona<input maxLength="40" placeholder="Belgrano, CABA" value=${f.zona} onInput=${campo('zona')}/></label>
+  <b>¿Qué buscás?</b><div className="chips">${[['Citas','🖤'],['Amistades','👥'],['Conocer gente','★']].map(([o,i])=>h`<button key=${o} className=${f.busca===o?'on':''} aria-pressed=${f.busca===o} onClick=${()=>sF(a=>({...a,busca:o}))}>${i} ${o}</button>`)}</div>
   <p className="sm">Tu foto, nombre, edad y zona los verán otras personas registradas.</p>
-  <button className="btn" disabled=${b||!listo} onClick=${guardar}>Guardar perfil</button>
+  <button className="btn" disabled=${b||!listo} onClick=${guardar}>Continuar</button>
   ${yo?h`<button className="lk2" disabled=${b} onClick=${borrar}>Borrar mi perfil</button>`:null}</div>`;
  const p=l[0];
- return h`<${Matches} toast=${toast}/><div className="desc">${p?h`<img src=${p.foto} alt=${'Foto de '+p.nombre}/><h2>${p.nombre}, ${p.edad}</h2><span>📍 ${p.zona} · ${p.busca}</span>
-  <div className="dos"><button className="btn s" aria-label="Pasar" disabled=${b} onClick=${()=>votar(false)}>✕</button><button className="btn" aria-label="Me gusta" disabled=${b} onClick=${()=>votar(true)}>♥</button></div>
-  <button className="lk2" disabled=${b} onClick=${()=>votar(false,true)}>Reportar perfil</button>`:h`<p>No hay más personas por ahora. Volvé pronto.</p>`}<button className="lk2" onClick=${()=>sEd(true)}>Editar mi perfil</button></div>`}
+ return h`<div className="disc"><header><h1>PATEANDO!</h1><span>Personas para conocer</span><button aria-label="Editar mi perfil" onClick=${()=>sEd(true)}>⚙️</button></header>
+  <${Matches} toast=${toast}/>
+  ${p?h`<article><img src=${p.foto} alt=${'Foto de '+p.nombre}/><div><h2>${p.nombre}, ${p.edad}</h2><span>📍 ${p.zona}</span><em>${p.busca}</em>
+  <nav><button aria-label="Pasar" disabled=${b} onClick=${()=>votar(false)}>✕</button><button className="si" aria-label="Me gusta" disabled=${b} onClick=${()=>votar(true)}>♥</button></nav>
+  <button className="lk2" disabled=${b} onClick=${()=>votar(false,true)}>Reportar perfil</button></div></article>`:h`<p className="pant">No hay más personas por ahora. Volvé pronto.</p>`}</div>`}
 function Bienvenida({onEntrar}){
  const[ver,sV]=useState(true);
  return ver?h`<div className="bienv"><div><h1>PATEANDO!</h1><h2>Conocé personas.<br/>Conectá caminando.</h2></div><div><p>Las mejores conexiones empiezan dando un paso.</p><button className="btn" onClick=${()=>sV(false)}>Comenzar</button><button className="lk2" onClick=${onEntrar}>Iniciar sesión</button></div></div>`:null}
@@ -964,8 +990,7 @@ function App(){
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
    ${logueado?h`<div className="chips2"><button className=${filtro==='todas'?'on':''} onClick=${()=>sFiltro('todas')}>Todas · ${futuras.length}</button><button className=${filtro==='mias'?'on':''} onClick=${()=>sFiltro('mias')}>Mis caminatas · ${mias.length}</button></div>`:null}
    ${(filtro==='mias'&&logueado?mias:futuras).length?h`<div className="wl">${(filtro==='mias'&&logueado?mias:futuras).map(card)}</div>`:h`<div className="nada"><b>${filtro==='mias'?'No tenés caminatas todavía':'Todavía no hay caminatas abiertas'}</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
-  :h`<${Top} mini ...${top}><div className="htit"><h1>Personas</h1><p>Descubrí gente para salir a caminar.</p></div><//>
-   <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
+  :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
   ${ready&&!logueado&&!invitada()?h`<${Bienvenida} onEntrar=${google}/>`:null}
   ${logueado?h`<${PlanInvitado} toast=${toast}/>`:null}
