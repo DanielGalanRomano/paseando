@@ -545,6 +545,22 @@ html body .hero,html body .hero:not(.mini){background:linear-gradient(180deg,#B9
 .chat.dm .cmsg .btn{margin-top:8px;width:100%}
 .velo.fiesta{padding:0;align-items:stretch}.fiesta .pant{width:100%;height:100%;justify-content:center;text-align:center}.zapa{font-size:52px}
 .nav{background:#fff!important}.nav button span{display:none}.nav button.on{background:none!important;border-color:transparent!important;color:#10202E!important;box-shadow:none}.nav button{color:#8A949B}
+/* ===== Ajustes según el flujo de diseño ===== */
+.btn:not(.s):not(.w):not(.pel){background:#12753F;color:#fff}
+.btn{border:1px solid #D7DEE2;box-shadow:none;border-radius:99px}
+.btn:not(.s):not(.w):not(.pel){border-color:#12753F}
+.btn:active,.btn:disabled{box-shadow:none}
+.nav{bottom:0;width:100%;max-width:480px;border-radius:24px 24px 0 0;border-width:1px 0 0;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 6px)}
+.nav button,.nav button.on{flex:1;background:none;color:#727E86}
+.nav button.on{color:#0E1A22}
+.nav button.on span{display:none}
+.disc h1,.bienv h1{font-family:'Lilita One',sans-serif;font-weight:400;color:#0E1A22}
+.disc article>img{aspect-ratio:1;max-height:42vh;border-radius:18px 18px 0 0}
+.disc article>div{align-items:stretch}
+.disc h2{font-size:23px;font-weight:800}
+.disc article em{align-self:flex-start;background:#EAF0FA}
+.caja,.wc{border-radius:16px;box-shadow:0 2px 10px rgba(14,26,34,.07)}
+.chips2 button.on{background:#fff;border-color:#12753F;color:#12753F}
 </style>
 </head>
 <body>
@@ -802,7 +818,7 @@ function Caminata({c,A,pos,onChat,onMapa}){
    ${c.mi_solicitud?h`<button className="btn sm2 g2" onClick=${()=>onChat(c)}>💬 Chat</button>`:null}
    ${c.mi_solicitud?h`<button className="btn s sm2" disabled=${A.b} onClick=${()=>A.cancelar(c)}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
     :c.anotados>=c.cupo?h`<span className="sm">Completa</span>`
-    :h`<button className="btn sm2" disabled=${A.b} onClick=${()=>A.sumar(c)}>Sumarme</button>`}
+    :h`<button className="btn sm2" disabled=${A.b} onClick=${()=>A.sumar(c)}>Anotarme</button>`}
    ${pos?h`<button className="btn s sm2" onClick=${()=>onMapa({lat:+pos[0],lng:+pos[1],nombre:c.lugar,cuando:c.cuando})}>📍 Mapa</button>`:null}
    ${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div></div>`}
 /* Fotos reales de caminatas (con permiso de quienes aparecen): ['foto1.jpg','foto2.jpg'] */
@@ -841,8 +857,8 @@ function Matches({toast}){
  return h`${l.length?h`<div className="matches">${l.map(m=>h`<button key=${m.id} onClick=${()=>sC(m)}><img src=${m.foto} alt=""/>${m.nombre}</button>`)}</div>`:null}${c?h`<${ChatDM} c=${c} toast=${toast} onCerrar=${()=>sC(null)}/>`:null}`}
 function Descubrir({toast}){
  const[yo,sYo]=useState(undefined),[l,sL]=useState([]),[ed,sEd]=useState(false),[f,sF]=useState({nombre:'',edad:'',zona:'',busca:'Conocer gente',foto:''}),[b,sB]=useState(false);
- const traer=async()=>sL((await q(sb.rpc('pa_descubrir')))||[]);
- useEffect(()=>{(async()=>{try{const m=await q(sb.rpc('pa_perfil_mio'));sYo(m);if(m){sF(m);await traer()}}catch(e){sYo(false)}})()},[]);
+ const traer=async z=>{const m=String(z||f.zona||'').split(',')[0].trim().toLowerCase(),cerca=p=>m&&String(p.zona||'').toLowerCase().includes(m)?0:1;sL(((await q(sb.rpc('pa_descubrir')))||[]).sort((a,b)=>cerca(a)-cerca(b)))};
+ useEffect(()=>{(async()=>{try{const m=await q(sb.rpc('pa_perfil_mio'));sYo(m);if(m){sF(m);await traer(m.zona)}}catch(e){sYo(false)}})()},[]);
  const run=async fn=>{sB(true);try{await fn()}catch(e){toast('No se pudo. Probá de nuevo')}sB(false)};
  const campo=k=>e=>{const v=e.target.value;sF(a=>({...a,[k]:v}))};
  const listo=f.foto&&f.nombre.trim().length>1&&f.edad>=18&&f.edad<=99&&f.zona.trim().length>1;
@@ -860,7 +876,7 @@ function Descubrir({toast}){
   <button className="btn" disabled=${b||!listo} onClick=${guardar}>Continuar</button>
   ${yo?h`<button className="lk2" disabled=${b} onClick=${borrar}>Borrar mi perfil</button>`:null}</div>`;
  const p=l[0];
- return h`<div className="disc"><header><h1>PATEANDO!</h1><span>Personas para conocer</span><button aria-label="Editar mi perfil" onClick=${()=>sEd(true)}>⚙️</button></header>
+ return h`<div className="disc"><header><h1>PATEANDO!</h1><span>Personas cerca tuyo</span><button aria-label="Editar mi perfil" onClick=${()=>sEd(true)}>⚙️</button></header>
   <${Matches} toast=${toast}/>
   ${p?h`<article><img src=${p.foto} alt=${'Foto de '+p.nombre}/><div><h2>${p.nombre}, ${p.edad}</h2><span>📍 ${p.zona}</span><em>${p.busca}</em>
   <nav><button aria-label="Pasar" disabled=${b} onClick=${()=>votar(false)}>✕</button><button className="si" aria-label="Me gusta" disabled=${b} onClick=${()=>votar(true)}>♥</button></nav>
@@ -916,8 +932,9 @@ const Ico={
  actividad:h`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>`,
  caminatas:h`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>`,
  ranking:h`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>`};
-const TABS=[['inicio','Inicio'],['actividad','Actividad'],['caminatas','Caminatas'],['ranking','Personas']];
-const Nav=({tab,onTab})=>h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${tab===k?'on':''} aria-label=${n} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${Ico[k]}<span>${n}</span></button>`)}</nav>`;
+const TABS=[['inicio','Inicio'],['ranking','Personas'],['caminatas','Caminatas'],['premios','Premios']];
+const IcoNav={inicio:Ico.inicio,caminatas:Ico.caminatas,premios:Ico.ranking,ranking:h`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.500M18 14.500a6 6 0 0 1 3.500 5.500"/></svg>`};
+const Nav=({tab,onTab})=>h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${tab===k?'on':''} aria-label=${n} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${IcoNav[k]}<span>${n}</span></button>`)}</nav>`;
 const Top=({yo,xp,racha,onLogros,onMenu,onEntrar,mini,children})=>h`<section className=${'hero'+(mini?' mini':'')}><div className="tbar"><button className="pts" aria-label="Ver mis logros" onClick=${onLogros}><i>🔥 ${racha}</i><i>⭐ ${xp}</i></button><${Logo}/>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${onMenu}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${onEntrar}>Entrar</button>`}</div>${children}</section>`;
 /* ---------- Hero de inicio: cuenta regresiva + racha ---------- */
 const partesCuenta=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),d=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return d>0?[[d,d===1?'día':'días'],[hh,'h']]:hh>0?[[hh,'h'],[mm,'min']]:m>0?[[m,'min']]:null};
@@ -983,7 +1000,7 @@ function App(){
    <div className="sech c"><h2>🧩 Grupos por armarse</h2><button className="lk" onClick=${()=>sTab('caminatas')}>Ver todas ›</button></div>
    ${grupos.length?h`<div className="wl gh">${grupos.map(card)}</div>`:h`<div className="nada"><b>${hc?'Ya sos parte del próximo grupo 🎉':'Todavía no hay caminatas abiertas'}</b><p className="sm">${hc?'Invitá amigos para que se complete antes.':'Creá una y otras personas se suman.'}</p>${hc?null:h`<button className="btn" onClick=${crear}>Crear la primera ›</button>`}</div>`}
    ${FOTOS_CAMINATAS.length?h`<div className="sech c"><h2>📸 Últimas caminatas</h2></div><div className="fotos">${FOTOS_CAMINATAS.map(f=>h`<img key=${f} src=${f} alt="Foto de una caminata anterior" loading="lazy"/>`)}</div>`:null}
-   <div className="sech c"><h2>📣 Estado de actividad</h2></div>
+   <div className="sech c"><h2>📣 Estado de actividad</h2><button className="lk" onClick=${()=>sTab('actividad')}>Ver tu actividad ›</button></div>
    <button className="busc" onClick=${()=>sTab('ranking')}><img src=${GRUPO} alt=""/><span>${otros?h`<b>${otros} ${otros===1?'persona busca':'personas buscan'}</b> compañeros para caminar`:'Mirá quiénes buscan compañeros para caminar'}</span>${Flecha}</button>
    <div className="sech c"><h2>📊 Tus estadísticas</h2><button className="lk" onClick=${()=>sLogros(true)}>Ver más ›</button></div>
    <div className="stt"><div><i>🔥</i><b>${racha} ${racha===1?'día':'días'}</b>de racha</div><div><i>🗓️</i><b>${cump} caminatas</b>cumplidas</div><div><i>🏆</i><b>${g.xp} puntos</b>total</div></div>
@@ -998,7 +1015,7 @@ function App(){
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
    ${logueado?h`<div className="chips2"><button className=${filtro==='todas'?'on':''} onClick=${()=>sFiltro('todas')}>Todas · ${futuras.length}</button><button className=${filtro==='mias'?'on':''} onClick=${()=>sFiltro('mias')}>Mis caminatas · ${mias.length}</button></div>`:null}
    ${(filtro==='mias'&&logueado?mias:futuras).length?h`<div className="wl">${(filtro==='mias'&&logueado?mias:futuras).map(card)}</div>`:h`<div className="nada"><b>${filtro==='mias'?'No tenés caminatas todavía':'Todavía no hay caminatas abiertas'}</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
-  :tab==='premios'&&logueado?h`<${Top} mini ...${top}><div className="htit"><h1>Recompensas</h1><p>Tus puntos y comercios.</p></div><//>
+  :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Recompensas</h1><p>Tus puntos y comercios.</p></div><//>
    <${Premios} puntos=${g.xp} onLogros=${()=>sLogros(true)} onCaminatas=${()=>sTab('caminatas')} onVolver=${()=>sTab('actividad')}/>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
