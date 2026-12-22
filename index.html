@@ -658,6 +658,14 @@ h1,h2,h3,button,.btn,.nav button,.hk,.saludo,.fq,.tag,.caja>b,.wc .cl,.chat .ch 
 .sale{display:flex;flex-direction:column;gap:10px;margin:12px 14px}
 .mom{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mom .btn[aria-pressed=true]{outline:3px solid #F2A33A}
+/* aspecto de app */
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,.nav{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:active:not(:disabled){transform:scale(.96)}
+.nav button,.nav button.on{flex:1!important;flex-direction:column;gap:2px}
+.nav button span{display:block!important;font-size:10px;line-height:1.1;white-space:nowrap}
+.nav button.on{background:#E4F1FA!important;color:#145F8E!important}
+.caja{border-radius:18px;box-shadow:0 2px 10px rgba(16,32,46,.07)}
 </style>
 </head>
 <body>
