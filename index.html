@@ -199,6 +199,11 @@ input:focus,select:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 2px #B
 .lm-pie{display:flex;padding:12px 14px}
 
 /* ===== Chat de caminata ===== */
+.anot{flex:none;background:#fff;border-bottom:1.5px solid var(--line);padding:0 16px}
+.anot summary{cursor:pointer;padding:9px 0;font-size:12.3px;font-weight:700}
+.anot ul{list-style:none;margin:0;padding:0 0 8px;max-height:22vh;overflow-y:auto}
+.anot li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:4px 0;font-size:12.3px}
+.anot li b{overflow-wrap:anywhere}.anot li span{color:var(--mut);font-size:10.2px}
 .chat{height:78%;padding:0;display:flex;flex-direction:column;overflow:hidden}
 .chat .ch{padding:14px 56px 10px 16px;border-bottom:1.5px solid var(--line);display:flex;flex-direction:column;gap:1px}
 .chat .ch b{font:600 15.3px var(--f);overflow-wrap:anywhere}.chat .ch small{font-size:10.2px;color:var(--mut)}
@@ -549,6 +554,7 @@ cupo:['¿Cuántas personas en total?',[[2,'2'],[4,'3 a 4'],[8,'5 a 8']]]};
 const CUPO_GENERAL=50; /* caminata general: cupo de 50 */
 const nom=(k,v)=>{const o=Q[k][1].find(o=>o[0]==v);return o?o[1]:v};
 const cuandoTx=c=>new Date(c).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const anotadoTx=t=>t?'Se anotó el '+new Date(t).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const hora=t=>new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
 const hace=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'ahora':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h':'hace '+Math.floor(m/1440)+' d'};
 const useAhora=()=>{const[a,sA]=useState(Date.now());useEffect(()=>{const i=setInterval(()=>sA(Date.now()),15000);return()=>clearInterval(i)},[]);return a};
@@ -718,6 +724,9 @@ function Caminata({c,A,pos,onChat,onMapa}){
    ${c.anotados<c.cupo?h`<${Invitar} id=${c.id} lugar=${c.lugar} cuando=${c.cuando}/>`:null}</div></div>`}
 function ChatCaminata({c,toast,onCerrar}){
  const[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false),fin=useRef();
+ const[an,sAn]=useState(null);
+ const cargarAn=async()=>{try{sAn((await q(sb.rpc('pa_anotados',{p_caminata:String(c.id)})))||[])}catch(e){}};
+ useEffect(()=>{sAn(null);cargarAn();const i=setInterval(cargarAn,15000);return()=>clearInterval(i)},[c.id]);
  const cargar=async()=>{try{sMs((await q(sb.rpc('pa_chat_leer',{p_caminata:String(c.id)})))||[])}catch(e){}};
  useEffect(()=>{cargar();const i=setInterval(cargar,4000);return()=>clearInterval(i)},[c.id]);
  useEffect(()=>{if(fin.current)fin.current.scrollIntoView({block:'nearest'})},[ms.length]);
@@ -725,6 +734,7 @@ function ChatCaminata({c,toast,onCerrar}){
  return h`<div className="velo" onClick=${onCerrar}><div className="hoja chat" role="dialog" aria-label=${'Chat de '+c.lugar} onClick=${e=>e.stopPropagation()}>
   <button className="x2" aria-label="Cerrar" onClick=${onCerrar}>✕</button>
   <div className="ch"><b>💬 ${c.lugar}</b><small>Chat de la caminata · ${cuandoTx(c.cuando)}</small></div>
+  ${an&&an.length?h`<details className="anot" open><summary>👥 Anotados (${an.length})</summary><ul>${an.map((x,i)=>h`<li key=${i}><b>${x.nombre}${x.soy_yo?' (vos)':''}</b><span>${anotadoTx(x.anotado_el)}</span></li>`)}</ul></details>`:null}
   <div className="cb">${ms.length?ms.map(m=>h`<div key=${m.id} className=${'cmsg'+(m.mio?' yo':'')}>${m.mio?null:h`<small>${m.nombre}</small>`}${m.texto}</div>`):h`<p className="sm">Todavía no hay mensajes. Saludá a quienes se suman a la caminata 👋</p>`}<div ref=${fin}></div></div>
   <div className="cp"><input maxLength="500" aria-label="Mensaje" placeholder="Escribí tu mensaje" value=${tx} onInput=${e=>sTx(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&enviar()}/><button aria-label="Enviar" disabled=${b||!tx.trim()} onClick=${enviar}>➤</button></div></div></div>`}
 
