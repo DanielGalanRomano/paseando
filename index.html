@@ -44,6 +44,7 @@ main>*{flex:none}
 .pts i{font-style:normal;white-space:nowrap}
 .ib{justify-self:end;width:42px;height:42px;border:1.8px solid rgba(255,255,255,.75);border-radius:16.8px;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ib:active{transform:scale(.93)}
+.lk.sem-huellas{display:block;text-align:left;padding:0;margin:2px 0 8px;font-size:13px;text-transform:none!important}
 .tacc{justify-self:end;display:flex;align-items:center;gap:8px}
 .ib.entrar{width:auto;padding:0 14px;font:600 11.9px var(--f);background:var(--y);color:var(--gx);border-color:var(--gx)}
 .logo{display:inline-flex}
@@ -1290,7 +1291,14 @@ function AvisoVip({dias,onIr}){
  useEffect(()=>{if(dias<5)return;try{if(localStorage.getItem('pa_vip_aviso'))return;localStorage.setItem('pa_vip_aviso','1')}catch(e){}sV(true)},[dias]);
  return ver?h`<div className="tvip" role="status"><div><b>¡Felicitaciones, ya sos VIP!</b><button className="ir" onClick=${()=>{sV(false);onIr()}}>Sumate al grupo de WhatsApp</button></div><button aria-label="Cerrar" onClick=${()=>sV(false)}>✕</button></div>`:null}
 function App(){
- const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[planes,sPlanes]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('fijas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null);
+ const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[planes,sPlanes]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('fijas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null),[sem,sSem]=useState(null);
+ useEffect(()=>{if(!ready||tab!=='inicio')return;(async()=>{try{
+   const{data:{session}}=await sb.auth.getSession();if(!session)return sSem(null);
+   const{data,error}=await sb.from('pa_paradas').select('user_id,nombre').gte('creado',new Date(Date.now()-7*864e5).toISOString()).order('creado',{ascending:false}).limit(200);
+   if(error)return;
+   const otro=data.find(x=>x.user_id!==session.user.id);
+   sSem({otro:otro&&(otro.nombre||'').trim().split(' ')[0],mia:data.some(x=>x.user_id===session.user.id)})
+  }catch(e){}})()},[ready,tab,D&&D.yo&&1]);
  useEffect(()=>{if(ready)q(sb.rpc('pa_companeros')).then(sReales).catch(()=>{})},[ready]);
  const limRef=useRef(30);limRef.current=lim;
  const yo=D&&D.yo,logueado=!!yo;
@@ -1329,6 +1337,7 @@ function App(){
  const bienvenida=h`<div className="vacio"><b style=${{fontSize:14.4,fontWeight:600}}>Sumate a caminatas y ganá premios</b><p className="sm">Entrá con Google para ver la actividad de la comunidad, sumarte a caminatas y chatear.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
     <div className="saludo-fila"><p className="saludo">Bienvenido${logueado&&nombre?', '+nombre:''}</p><button className="lk crear-lk" onClick=${crear}>¿Querés crear caminata?</button></div>
+    ${logueado&&sem?h`<button className="lk sem-huellas" onClick=${()=>sTab('desafio')}>${sem.otro?(sem.mia?sem.otro+' y vos ya dejaron su huella':sem.otro+' ya dejó su huella, ¡falta la tuya!'):sem.mia?'¡Tu huella ya está!':'Todavía no hay huellas esta semana. Dejá la primera'} 👣</button>`:null}
     ${hc?h`<div className=${'hp compacta'+(hc.cupo>=CUPO_GENERAL?' general':'')}><div className="kmrow"><div><span className="hk">${hc.cupo>=CUPO_GENERAL?(hc.mi_solicitud?'Tu caminata general empieza en:':'Caminata general en:'):hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
      <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">${I('cal')} ${cuandoTx(hc.cuando)}</span></div>
      <${Lugares} c=${hc}/>
