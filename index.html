@@ -817,6 +817,24 @@ html body .obe .obe-lugar :is(.nm-mapa,.obe-nom):not(#_):not(#__){font-size:22px
 .obe .anotados{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px}
 .obe .burb{width:26px;height:26px;font-size:11px}
 html body .obe .obe-salir{align-self:center;padding:0;font-size:11px}
+/* cards de shopping compactas */
+.obe.shop{border-radius:16px}
+.wl>.obe.shop{margin:0 0 8px}
+.obe.shop .obe-img{flex:0 0 56px}
+.obe.shop .obe-img svg{width:26px;height:26px}
+.obe.shop .obe-txt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:6px 8px}
+.obe.shop .obe-tag{display:none}
+.obe.shop .obe-lugar{grid-column:1/-1;padding:0;border:0;gap:4px}
+.obe.shop .obe-lugar>svg{width:16px;height:16px}
+html body .obe.shop .obe-lugar .obe-nom:not(#_):not(#__){font-size:14px!important}
+.obe.shop .obe-cuando{grid-column:1/-1;font-size:10px;gap:2px 8px}
+.obe.shop .ic2{width:13px;height:13px}
+.obe.shop .anotados{grid-column:1/-1;min-height:22px;font-size:10px;flex-wrap:nowrap}
+.obe.shop .burb{width:22px;height:22px;font-size:10px}
+.obe.shop .obe-btns{gap:6px;flex-wrap:nowrap}
+.obe.shop .obe-btns:only-of-type{grid-column:1/-1}
+html body .obe.shop .obe-btns .btn:not(#_):not(#__){min-height:26px;height:26px;min-width:0;padding:0 8px;font-size:10px}
+html body .obe.shop .obe-salir{font-size:10px}
 </style>
 </head>
 <body>
