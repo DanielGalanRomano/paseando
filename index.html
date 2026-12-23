@@ -756,7 +756,7 @@ html body .hero .hp.compacta>a.btn:last-child:not(:only-of-type){justify-self:st
 .cara{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);box-sizing:border-box;object-fit:cover;background:#1F5FA8;color:#fff;display:flex;align-items:center;justify-content:center}
 .desafio .fila{gap:10px;display:flex;justify-content:space-between;border-bottom:1px solid #E5EAF0;padding:8px 0}
 /* Caminatas fijas: tarjeta 40% más baja */
-.wl .wc.wc.fija{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;gap:2px 6px;padding:6px 10px;background:linear-gradient(160deg, #ff8b41 0%, #ffbb06 55%, #fddc82 100%)!important}
+.wl .wc.wc.fija{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;gap:2px 6px;padding:6px 10px;background:linear-gradient(160deg,#B8890F 0%,#96700A 55%,#705200 100%)!important}
 .wl .wc.fija>.tag{grid-area:1/1;padding:0 7px;font-size:9px;line-height:14px}
 .wl .wc.fija>.cl{grid-area:1/2;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl .wc.fija>.m{grid-area:2/1/auto/-1;font-size:10px;line-height:13px}
@@ -776,6 +776,15 @@ html body .hero .hp.compacta>a.btn:last-child:not(:only-of-type){justify-self:st
 /* Filtro de la sección Caminatas */
 .chips2.tipos button{min-width:0;padding:5px 4px;font-size:11px;line-height:1.2;box-shadow:none!important}
 .chips2.tipos button.on{background:#1F5FA8!important;border-color:#1F5FA8!important;color:#fff!important}
+
+.hoja.planes{text-align:left;max-height:90vh;overflow-y:auto;color:#063A57;background:#fff}
+.planes>h2{margin:4px 0 2px;font-size:26px}.planes>p{margin:0 0 16px;opacity:.7}
+.planes .plan{border:2px solid #D8E6F2;border-radius:22px;padding:18px;margin-bottom:14px}
+.planes h3{margin:0;font-size:18px}.planes .precio{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}.planes .precio b{font-size:36px}
+.planes ul{list-style:none;margin:0;padding:0}.planes li{padding:5px 0}.planes li::before{content:"✓";font-weight:800;margin-right:10px}
+.planes .pro{border:0;color:#fff;background:linear-gradient(160deg,#B8890F,#96700A 55%,#705200);box-shadow:0 14px 30px rgba(112,82,0,.35)}
+.planes .pro em{display:inline-block;background:#fff;color:#705200;border-radius:99px;padding:3px 12px;font:800 12px/1.6 inherit;font-size:12px;font-style:normal;font-weight:800;margin-bottom:10px}
+.planes .pro button{width:100%;margin-top:14px;border:0;border-radius:99px;padding:14px;background:#fff;color:#705200;font-weight:800;font-size:16px}
 </style>
 </head>
 <body>
@@ -1255,6 +1264,16 @@ const Huellas=()=>h`<svg width="40" height="40" viewBox="0 0 32 32" fill="none" 
 const TABS=[['inicio','Inicio'],['ranking','Explorar'],['caminatas','Caminatas'],['desafio','Desafío'],['premios','Ranking']];
 const IcoNav={ranking:I('users'),inicio:I('home'),caminatas:I('pin'),premios:I('gift'),desafio:I('target')};
 const Nav=({tab,onTab})=>{const nl=useSinLeer(),punto={ranking:nl()};return h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${(tab===k?'on':'')+(punto[k]?' nl':'')} data-n=${punto[k]} aria-label=${n+(punto[k]?', '+punto[k]+' mensajes sin leer':'')} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${k==='premios'?h`<b aria-hidden="true">🏆</b>`:IcoNav[k]}<span>${n}</span></button>`)}</nav>`};
+function Planes({onCerrar}){
+ useEffect(()=>{const k=e=>e.key==='Escape'&&onCerrar();addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
+ return h`<div className="velo" onClick=${onCerrar}><div className="hoja planes" role="dialog" aria-modal="true" aria-label="Planes" onClick=${e=>e.stopPropagation()}>
+  <button className="x2" aria-label="Cerrar" onClick=${onCerrar}>${I('x')}</button>
+  <h2>Elegí tu plan</h2><p>Caminá como quieras</p>
+  <article className="plan"><h3>Plan Gratuito</h3><div className="precio"><b>$0</b><span>para siempre</span></div>
+   <ul><li>Todas las prestaciones de Pateando</li></ul></article>
+  <article className="plan pro"><em>Con asistencia médica</em><h3>Plan Premium</h3><div className="precio"><b>$10.000</b><span>por mes</span></div>
+   <ul><li>Todo lo del plan gratuito</li><li>Asistencia médica</li></ul>
+   <button disabled>Próximamente</button></article></div></div>`}
 const Top=({yo,xp,racha,onLogros,onMenu,onEntrar,mini,children})=>h`<section className=${'hero'+(mini?' mini':'')}><div className="tbar"><button className="pts" aria-label="Ver mis logros" onClick=${onLogros}><i>${I('flame')} ${racha}</i><i>${I('star')} ${xp}</i></button><${Logo}/>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${onMenu}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${onEntrar}>Entrar</button>`}</div>${children}</section>`;
 /* ---------- Hero de inicio: cuenta regresiva + racha ---------- */
 const partesCuenta=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),d=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return d>0?[[d,d===1?'día':'días'],[hh,'h']]:hh>0?[[hh,'h'],[mm,'min']]:m>0?[[m,'min']]:null};
@@ -1269,7 +1288,7 @@ function AvisoVip({dias,onIr}){
  useEffect(()=>{if(dias<5)return;try{if(localStorage.getItem('pa_vip_aviso'))return;localStorage.setItem('pa_vip_aviso','1')}catch(e){}sV(true)},[dias]);
  return ver?h`<div className="tvip" role="status"><div><b>¡Felicitaciones, ya sos VIP!</b><button className="ir" onClick=${()=>{sV(false);onIr()}}>Sumate al grupo de WhatsApp</button></div><button aria-label="Cerrar" onClick=${()=>sV(false)}>✕</button></div>`:null}
 function App(){
- const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('fijas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null);
+ const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[planes,sPlanes]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('fijas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null);
  useEffect(()=>{if(ready)q(sb.rpc('pa_companeros')).then(sReales).catch(()=>{})},[ready]);
  const limRef=useRef(30);limRef.current=lim;
  const yo=D&&D.yo,logueado=!!yo;
@@ -1345,7 +1364,8 @@ function App(){
     <div className="sech"><h2>${I('chat')} Lo que pasa en la comunidad</h2></div>
     ${items.length?h`<div className="fd">${items.map(e=>h`<${Evento} key=${e.id} e=${e} onMapa=${sLoc}/>`)}</div>${ev.length>=lim?h`<div className="top-act"><button className="btn s" onClick=${()=>sLim(lim+30)}>Ver más</button></div>`:null}`
     :h`<div className="nada"><b>Todavía no hay actividad</b><p className="sm">Cuando alguien cree una caminata o se sume, lo vas a ver acá.</p></div>`}`}</div></div></div>`:null}
-  ${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}
+  ${planes?h`<${Planes} onCerrar=${()=>sPlanes(false)}/>`:null}
+   ${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPlanes(true)}}>★ Planes</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}
   ${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className="modal" role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="x" aria-label="Cerrar" onClick=${()=>sPop(null)}>${I('x')}</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${onListo}/>`}</div></div>`:null}
   ${logros?h`<div className="velo" onClick=${()=>sLogros(false)}><div className="hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sLogros(false)}>${I('x')}</button><${Logros} g=${g} racha=${racha}/></div></div>`:null}
   ${chat?h`<${ChatCaminata} c=${chat} toast=${toast} onCerrar=${()=>sChat(null)}/>`:null}
