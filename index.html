@@ -753,7 +753,8 @@ html body .hero .hp.compacta>a.btn:last-child:not(:only-of-type){justify-self:st
 .desafio{display:flex;flex-direction:column;gap:12px;padding:0 18px}
 .desafio .btn{flex:none;min-height:50px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .desafio p b{font-size:36px}.mapa-des{height:320px;flex:none;border-radius:16px;position:relative;z-index:0}
-.desafio .fila{display:flex;justify-content:space-between;border-bottom:1px solid #E5EAF0;padding:8px 0}
+.cara{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);box-sizing:border-box;object-fit:cover;background:#1F5FA8;color:#fff;display:flex;align-items:center;justify-content:center}
+.desafio .fila{gap:10px;display:flex;justify-content:space-between;border-bottom:1px solid #E5EAF0;padding:8px 0}
 </style>
 </head>
 <body>
@@ -862,7 +863,7 @@ function Terminos(){return h`<div className="tx">
  <p><b>4. Limitación de responsabilidad</b><br/>En la máxima medida que permite la ley, Pateando! y sus responsables no responden por daños, lesiones, pérdidas, robos, conflictos ni ningún otro problema que surja entre personas que se conocieron a través de la app.</p>
  <p><b>5. Cuidate</b><br/>Encontrate en lugares públicos y concurridos, de día, avisale a alguien de confianza adónde vas, no compartas datos sensibles y andate si algo te incomoda.</p>
  <p><b>6. Requisitos de uso</b><br/>Tenés que ser mayor de 18 años y dar información verdadera. Podemos suspender cuentas que incumplan estos términos o molesten a otras personas.</p>
- <p><b>7. Datos, ubicación y avisos</b><br/>Usamos tu email para avisarte de matches y caminatas. Tu nombre y apellido (los de tu cuenta de Google) se muestran a otras personas usuarias en la actividad y en los chats de las caminatas. En Desafío guardamos las zonas por las que caminás; tu nombre y la cantidad se muestran a otras personas solo si elegís compartirlos. Podés borrar tu cuenta cuando quieras desde el menú.</p>
+ <p><b>7. Datos, ubicación y avisos</b><br/>Usamos tu email para avisarte de matches y caminatas. Tu nombre y apellido (los de tu cuenta de Google) se muestran a otras personas usuarias en la actividad y en los chats de las caminatas. En Desafío, cuando tocás “Pasé por acá”, tu nombre, tu foto, el lugar y la hora se muestran a las demás personas usuarias durante 7 días. Para saber el nombre del lugar consultamos a OpenStreetMap. Podés borrar tu cuenta cuando quieras desde el menú.</p>
  <p><b>8. Cambios y ley aplicable</b><br/>Podemos actualizar estos términos. Se rigen por las leyes de la República Argentina.</p></div>`}
 function Borrar({onNo,toast}){const[b,sB]=useState(false);
  const ir=async()=>{sB(true);try{try{await sb.rpc('pa_borrar_mis_datos')}catch(e){}await q(sb.rpc('pa_borrar_cuenta'));await salir()}catch(e){toast('No se pudo borrar la cuenta. Probá de nuevo');sB(false)}};
@@ -1185,46 +1186,45 @@ const Premios=({puntos,onLogros,onCaminatas,onVolver})=>h`<div className="res">
  <button className="caja" style=${{background:'#CFE6F8',textAlign:'left',cursor:'pointer'}} onClick=${onCaminatas}><b>${I('walk')} Sumate a la comunidad</b><span>Más caminatas, más amigos ›</span></button></div>`;
 
 /* ---------- Estructura ---------- */
-/* ---------- Desafío ---------- */
-const PLAT=.001,PLNG=.0012; /* cada zona mide unos 110 m */
+/* ---------- Desafío: Pasé por acá ---------- */
+const cuando=d=>new Date(d).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+const cara=x=>{const e=document.createElement(x.foto?'img':'div');
+ if(x.foto){e.src=x.foto;e.referrerPolicy='no-referrer';e.alt=''}else e.textContent=(x.nombre||'?')[0];
+ e.className='cara';return e};
 function Desafio({toast,logueado,entrar}){
- const el=useRef(),mapa=useRef(),capa=useRef(),zonas=useRef(new Set()),uid=useRef(null),gps=useRef(null),luz=useRef(null),comp=useRef(false);
- const[n,sN]=useState(0),[listo,sL]=useState(false),[on,sOn]=useState(false),[pub,sPub]=useState(false),[rk,sRk]=useState([]);
- const pintar=k=>{const[i,j]=k.split(',').map(Number);L.rectangle([[i*PLAT,j*PLNG],[(i+1)*PLAT,(j+1)*PLNG]],{stroke:false,fillColor:'#1F5FA8',fillOpacity:.5,interactive:false}).addTo(capa.current)};
- const ranking=()=>q(sb.rpc('pa_desafio_ranking')).then(r=>sRk(r||[])).catch(()=>{});
- const guardar=async()=>{const z=[...zonas.current];try{localStorage.setItem('pa_zonas_'+uid.current,JSON.stringify(z))}catch(e){}
-  try{await q(sb.from('pa_desafio').upsert({user_id:uid.current,zonas:z,compartir:comp.current}));ranking()}catch(e){}};
- const parar=()=>{if(gps.current!=null)navigator.geolocation.clearWatch(gps.current);gps.current=null;if(luz.current)luz.current.release().catch(()=>{});luz.current=null;sOn(false)};
- useEffect(()=>{if(!logueado)return;let vivo=true;
-  mapa.current=L.map(el.current).setView([-34.6037,-58.3816],15);
+ const el=useRef(),mapa=useRef(),capa=useRef(),uid=useRef(null);
+ const[pasos,sP]=useState([]),[ocupado,sO]=useState(false);
+ const cargar=async()=>{try{
+   const desde=new Date(Date.now()-7*864e5).toISOString();
+   const r=await q(sb.from('pa_paradas').select('*').gte('creado',desde).order('creado',{ascending:false}).limit(200))||[];
+   if(!capa.current)return;sP(r);capa.current.clearLayers();
+   [...r].reverse().forEach(x=>{const t=document.createElement('div');t.textContent=x.nombre+' · '+x.lugar+' · '+cuando(x.creado);
+    L.marker([x.lat,x.lng],{icon:L.divIcon({html:cara(x),className:'pin-cara',iconSize:[38,38]})}).bindPopup(t).addTo(capa.current)});
+  }catch(e){toast('No pudimos cargar el desafío. Probá de nuevo')}};
+ useEffect(()=>{if(!logueado)return;
+  mapa.current=L.map(el.current).setView([-34.6037,-58.3816],13);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa.current);
   capa.current=L.layerGroup().addTo(mapa.current);
-  (async()=>{try{const{data}=await sb.auth.getSession();uid.current=data.session.user.id;
-    const r=await q(sb.from('pa_desafio').select('zonas,compartir').eq('user_id',uid.current).maybeSingle());
-    let loc=[];try{loc=JSON.parse(localStorage.getItem('pa_zonas_'+uid.current))||[]}catch(e){}
-    if(!vivo)return;zonas.current=new Set([...(r?r.zonas:[]),...loc]);comp.current=!!(r&&r.compartir);
-    zonas.current.forEach(pintar);sN(zonas.current.size);sPub(comp.current);sL(true);
-    const u=[...zonas.current].pop();if(u){const[i,j]=u.split(',');mapa.current.setView([i*PLAT,j*PLNG],16)}
-    if(loc.length)await guardar();ranking()}catch(e){toast('No pudimos cargar tu desafío. Probá de nuevo')}})();
-  return()=>{vivo=false;parar();mapa.current.remove()}},[logueado]);
- const empezar=async()=>{if(!navigator.geolocation)return toast('Tu navegador no permite ubicarte');sOn(true);
-  gps.current=navigator.geolocation.watchPosition(p=>{const{latitude:a,longitude:o,accuracy,speed}=p.coords;
-   if(accuracy>40||speed>3.5)return; /* GPS impreciso o en vehículo */
-   mapa.current.setView([a,o],17);const k=Math.floor(a/PLAT)+','+Math.floor(o/PLNG);
-   if(!zonas.current.has(k)){zonas.current.add(k);pintar(k);sN(zonas.current.size);guardar()}},
-   ()=>{toast('No pudimos obtener tu ubicación. Revisá los permisos');parar()},{enableHighAccuracy:true});
-  try{luz.current=await navigator.wakeLock.request('screen')}catch(e){}};
- const compartir=()=>{comp.current=!pub;sPub(!pub);guardar()};
+  sb.auth.getSession().then(({data})=>{uid.current=data.session.user.id;cargar()});
+  return()=>{capa.current=null;mapa.current.remove()}},[logueado]);
+ const pasar=()=>{if(!navigator.geolocation)return toast('Tu navegador no permite ubicarte');
+  if(!confirm('Tu nombre, tu foto, este lugar y la hora van a ser visibles para todas las personas usuarias durante 7 días. No lo uses cerca de tu casa o tu trabajo. ¿Publicar?'))return;
+  sO(true);
+  navigator.geolocation.getCurrentPosition(async p=>{const{latitude:lat,longitude:lng}=p.coords;
+   let lugar='Punto en el mapa';
+   try{const j=await(await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=es&lat='+lat+'&lon='+lng)).json();
+    lugar=j.name||(j.address&&(j.address.road||j.address.suburb))||lugar}catch(e){}
+   try{await q(sb.from('pa_paradas').insert({lat,lng,lugar}));await cargar();if(mapa.current)mapa.current.setView([lat,lng],16)}
+   catch(e){toast('No pudimos publicar. Esperá unos minutos y probá de nuevo')}
+   sO(false)},()=>{sO(false);toast('No pudimos obtener tu ubicación. Revisá los permisos')},{enableHighAccuracy:true,timeout:15000})};
+ const borrar=async id=>{try{await q(sb.from('pa_paradas').delete().eq('id',id));cargar()}catch(e){toast('No se pudo borrar')}};
  if(!logueado)return h`<div className="desc"><p>Entrá con Google para jugar el desafío.</p><button className="btn" onClick=${entrar}>Ingresar con Google</button></div>`;
- const txt='Te desafío a pintar tu barrio caminando. Yo ya llevo '+n+' zonas en Pateando!: '+location.origin+location.pathname;
- return h`<div className="desafio"><p><b>${n}</b> zonas conquistadas</p>
+ return h`<div className="desafio">
   <div ref=${el} className="mapa-des"></div>
-  <button className="btn" disabled=${!listo} onClick=${on?parar:empezar}>${on?'Terminar':'Salir a conquistar'}</button>
-  ${on?h`<p className="sm">Dejá la app abierta y la pantalla encendida.</p>`:null}
-  <label><input type="checkbox" checked=${pub} disabled=${!listo} onChange=${compartir}/> Compartir mi nombre y mis zonas en el desafío</label>
-  <a className="btn" href=${'https://wa.me/?text='+encodeURIComponent(txt)} target="_blank" rel="noopener noreferrer">Desafiar a alguien</a>
-  <h2>Tabla del desafío</h2>
-  ${rk.map((x,i)=>h`<div className="fila" key=${i}><span>${i+1}. ${x.nombre}${x.soy_yo?' (vos)':''}</span><b>${x.total}</b></div>`)}</div>`}
+  <button className="btn" disabled=${ocupado} onClick=${pasar}>${ocupado?'Ubicando…':'Pasé por acá'}</button>
+  <h2>Última semana</h2>
+  ${pasos.length?pasos.map(x=>h`<div className="fila" key=${x.id}><span>${x.nombre}<br/>${x.lugar}</span><span>${cuando(x.creado)}
+   ${x.user_id===uid.current?h`<br/><button onClick=${()=>borrar(x.id)}>Borrar</button>`:null}</span></div>`):h`<p>Todavía no pasó nadie esta semana.</p>`}</div>`}
 
 const TABS=[['inicio','Inicio'],['ranking','Explorar'],['caminatas','Caminatas'],['desafio','Desafío'],['premios','Ranking']];
 const IcoNav={ranking:I('users'),inicio:I('home'),caminatas:I('pin'),premios:I('gift'),desafio:I('target')};
@@ -1301,7 +1301,7 @@ function App(){
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
    <${Fijas} toast=${toast} logueado=${logueado} entrar=${google}/>
    ${futuras.length?h`<div className="wl">${futuras.map(card)}</div>`:h`<div className="nada"><b>Todavía no hay caminatas abiertas</b><p className="sm">Creá una y otras personas se suman.</p></div>`}`
-  :tab==='desafio'?h`<${Top} mini ...${top}><div className="htit"><h1>Desafío</h1><p>Pintá tu barrio caminando.</p></div><//><${Desafio} toast=${toast} logueado=${logueado} entrar=${google}/>`
+  :tab==='desafio'?h`<${Top} mini ...${top}><div className="htit"><h1>Desafío</h1><p>Contá por dónde pasaste.</p></div><//><${Desafio} toast=${toast} logueado=${logueado} entrar=${google}/>`
   :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y caminatas hechas.</p></div><//>
    <div className="rk2"><div className="podio">${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).slice(0,3).map((x,i)=>h`<div key=${x.puesto} className=${'p'+(i+1)}><i>${(x.nombre||'?')[0]}</i><em>${i+1}</em><b>${x.nombre}</b><small>${x.cumplidas} caminatas</small></div>`)}</div><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Caminatas</b></div>
    ${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}<${Vip} d=${x.dias}/></span><span>${x.dias}</span><span>${x.cumplidas}</span></div>`)}
