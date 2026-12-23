@@ -805,6 +805,18 @@ html body .hero .hp.compacta>a.btn:last-child:not(:only-of-type){justify-self:st
 .planes .pro>i{background:rgba(255,255,255,.2)}
 .planes .pro button{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:6px;border:0;border-radius:99px;padding:8px;background:#fff;color:#705200;font-weight:700;font-size:13px}
 .planes .pro button svg{width:14px;height:14px}
+/* CTA unificado y cards de shopping */
+html body :is(.btn:not(.pel):not(.voy),.chat .cp button,.pill,button.gps,.disc nav button.si):not(#_):not(#__):not(#___){background:linear-gradient(160deg,#00b9ff 0%,#95daf5 55%,#38a9cb 100%)!important;color:#fff!important;border:0!important;animation:none}
+html body .obe .obe-btns :is(a.btn,button.btn.sec):not(#_):not(#__):not(#___):not(#____){background:#ffcf45!important;color:#0b2c5a!important}
+html body .obe .obe-btns .btn.voy:not(#_):not(#__):not(#___){background:#1B7F4B!important;color:#fff!important;border:0!important}
+html body .obe .obe-lugar :is(.nm-mapa,.obe-nom):not(#_):not(#__){font-size:22px!important;font-weight:800!important;font-style:normal!important;text-transform:none!important;text-decoration:none!important;color:#0b2c5a!important;line-height:1.15!important;padding:0;background:none;border:0;text-align:left;min-width:0}
+.obe .obe-lugar .nm-mapa svg{display:none}
+.wl>.obe.shop{margin:0 0 12px}
+.obe.shop .obe-img{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1F5FA8,#00b9ff);color:#fff}
+.obe.shop .obe-img svg{width:56px;height:56px}
+.obe .anotados{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px}
+.obe .burb{width:26px;height:26px;font-size:11px}
+html body .obe .obe-salir{align-self:center;padding:0;font-size:11px}
 </style>
 </head>
 <body>
@@ -1079,11 +1091,14 @@ function Fijas({toast,logueado,entrar,max,onVer}){
   <p className="fnota">Martes y jueves 18 h, sábados 10 h, en la entrada principal.</p>
   ${err?h`<small className="fnota" role="alert">${err}</small>`:null}
   <div className="wl">${ver.map(n=>{const g=n_(n),yo=g.find(x=>x.yo),voy=yo&&yo.va===f;
-   return h`<div className="wc fija" key=${n}><span className="tag y">${I('star')} Caminata fija</span><b className="cl">${n}</b><span className="m">${cuando}</span><div className="row2">${yo?h`<button className=${'btn anot'+(voy?' voy':'')} aria-pressed=${!!voy} onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button>
-      <button className="lk2" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir</button>`
-    :h`<button className="btn anot" onClick=${()=>logueado?rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'}):entrar()}>Sumarme</button>`}</div>
-    <div className="anotados"><div className="burbujas">${g.map(x=>h`<button key=${x.id} className=${'burb'+(x.va===f?' va':'')} disabled=${!yo||x.yo||!x.chat} onClick=${()=>sCh(x)} title=${x.nombre} aria-label=${x.nombre+(x.va===f?', confirmado':'')+(yo&&!x.yo&&x.chat?', chatear':'')}>${x.foto?h`<img src=${x.foto} alt=""/>`:(x.nombre||'?')[0].toUpperCase()}</button>`)}</div>
-     <span>${g.length} ${g.length===1?'anotado':'anotados'}</span>${yo?h`<button className="chatg" onClick=${()=>sG(n)}>Chat</button>`:null}</div></div>`})}</div>
+   return h`<div className="obe shop" key=${n}><div className="obe-img" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8h14l-1 13H6zM9 10V7a3 3 0 0 1 6 0v3"/></svg></div><div className="obe-txt">
+      <span className="obe-tag">Caminata fija</span>
+      <div className="obe-lugar">${I('pin')}<b className="obe-nom">${n}</b></div>
+      <div className="obe-cuando"><span>${I('cal')} ${d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'short'})}</span><span><svg className="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg> ${d.getHours()}:00 h</span></div>
+      <div className="anotados"><div className="burbujas">${g.map(x=>h`<button key=${x.id} className=${'burb'+(x.va===f?' va':'')} disabled=${!yo||x.yo||!x.chat} onClick=${()=>sCh(x)} title=${x.nombre} aria-label=${x.nombre+(x.va===f?', confirmado':'')+(yo&&!x.yo&&x.chat?', chatear':'')}>${x.foto?h`<img src=${x.foto} alt=""/>`:(x.nombre||'?')[0].toUpperCase()}</button>`)}</div><span>${g.length} ${g.length===1?'anotado':'anotados'}</span></div>
+      <div className="obe-btns">${yo?h`<button className=${'btn anot'+(voy?' voy':'')} aria-pressed=${!!voy} onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button><button className="btn sec" onClick=${()=>sG(n)}>Chat</button>`
+        :h`<button className="btn anot" onClick=${()=>logueado?rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'}):entrar()}>Me sumo ›</button>`}</div>
+      ${yo?h`<button className="lk obe-salir" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir</button>`:null}</div></div>`})}</div>
   ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}
   ${gr?h`<${ChatGrupo} lugar=${gr} gente=${l.filter(x=>x.lugar===gr).map(x=>({...x,va:x.va===f}))} onCerrar=${()=>sG(null)}/>`:null}</div>`}
 function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros,onPremios}){
