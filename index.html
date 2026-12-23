@@ -744,6 +744,12 @@ html body .hero .hp.compacta>a.btn:last-child:not(:only-of-type){justify-self:st
 .saludo-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;margin-top:8px}
 .saludo-fila .saludo{margin:0}
 .saludo-fila .crear-lk{margin-left:auto;background:none;border:0;padding:6px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px;text-transform:none!important;cursor:pointer}
+.velo-act{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.panel-act{width:100%;max-width:480px;height:70vh;height:70dvh;display:flex;flex-direction:column;background:#fff;color:#0E1A22;border-radius:22px 22px 0 0;animation:subepanel .25s ease-out}
+.panel-act .mh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;margin:0}
+.panel-act .cuerpo{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+@keyframes subepanel{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.panel-act{animation:none}}
 </style>
 </head>
 <body>
@@ -1192,7 +1198,7 @@ function AvisoVip({dias,onIr}){
  useEffect(()=>{if(dias<5)return;try{if(localStorage.getItem('pa_vip_aviso'))return;localStorage.setItem('pa_vip_aviso','1')}catch(e){}sV(true)},[dias]);
  return ver?h`<div className="tvip" role="status"><div><b>¡Felicitaciones, ya sos VIP!</b><button className="ir" onClick=${()=>{sV(false);onIr()}}>Sumate al grupo de WhatsApp</button></div><button aria-label="Cerrar" onClick=${()=>sV(false)}>✕</button></div>`:null}
 function App(){
- const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('todas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null);
+ const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('todas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null);
  useEffect(()=>{if(ready)q(sb.rpc('pa_companeros')).then(sReales).catch(()=>{})},[ready]);
  const limRef=useRef(30);limRef.current=lim;
  const yo=D&&D.yo,logueado=!!yo;
@@ -1203,7 +1209,7 @@ function App(){
  const google=async()=>{const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)toast('No se pudo entrar con Google')};
  const logEv=(tipo,c)=>{Promise.resolve(sb.rpc('pa_evento',{p_tipo:tipo,p_caminata:String(c.id)})).then(()=>evs()).catch(()=>{})};
  const A=useAcciones({yo,toast,load,onLogin:google,onEv:logEv});
- useEffect(()=>{document.body.style.overflow='';const k=e=>{if(e.key==='Escape'){sPop(null);sMenu(false);sLogros(false);sChat(null)}};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
+ useEffect(()=>{document.body.style.overflow='';const k=e=>{if(e.key==='Escape'){sPop(null);sMenu(false);sLogros(false);sChat(null);sAct(false)}};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
  useEffect(()=>{(async()=>{try{const{data:{session}}=await sb.auth.getSession();
   if(session&&!session.user.is_anonymous){const u=session.user.user_metadata||{};sNombre((u.full_name||u.name||'').split(' ')[0]);await load();
    Promise.resolve(sb.rpc('pa_evento',{p_tipo:'cuenta'})).then(()=>evs()).catch(()=>{});evs();
@@ -1231,7 +1237,7 @@ function App(){
  const bienvenida=h`<div className="vacio"><b style=${{fontSize:14.4,fontWeight:600}}>Sumate a caminatas y ganá premios</b><p className="sm">Entrá con Google para ver la actividad de la comunidad, sumarte a caminatas y chatear.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
     <div className="saludo-fila"><p className="saludo">Bienvenido${logueado&&nombre?', '+nombre:''}</p><button className="lk crear-lk" onClick=${crear}>¿Querés crear caminata?</button></div>
-    <button className="lk act-top" onClick=${()=>{sTab('actividad');if(logueado)evs()}}>Ver actividad de la comunidad</button>
+    <button className="lk act-top" onClick=${()=>{sAct(true);if(logueado)evs()}}>Ver actividad de la comunidad</button>
     ${hc?h`<div className=${'hp compacta'+(hc.cupo>=CUPO_GENERAL?' general':'')}><div className="kmrow"><div><span className="hk">${hc.cupo>=CUPO_GENERAL?(hc.mi_solicitud?'Tu caminata general empieza en:':'Caminata general en:'):hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
      <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">${I('cal')} ${cuandoTx(hc.cuando)}</span></div>
      <${Lugares} c=${hc}/>
@@ -1246,12 +1252,6 @@ function App(){
    ${FOTOS_CAMINATAS.length?h`<div className="sech c"><h2>${I('camera')} Últimas caminatas</h2></div><div className="fotos">${FOTOS_CAMINATAS.map(f=>h`<img key=${f} src=${f} alt="Foto de una caminata anterior" loading="lazy"/>`)}</div>`:null}
    <p className="sm" style=${{padding:'4px 18px 0'}}>Al sumarte aceptás recibir avisos por email y los <button className="lkin" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p>
    ${LINK_GRUPO_VIP&&logueado&&dias>=5?h`<div id="grupo-vip" className="grupo-vip"><p><b>¡Felicitaciones!</b> Ya sos parte de los usuarios activos y tenemos un grupo VIP de caminatas y encuentros. Te podés sumar tocando la imagen.</p><a href=${LINK_GRUPO_VIP} target="_blank" rel="noopener noreferrer"><img src="wp.png" alt="Sumarme al grupo VIP de WhatsApp"/></a></div>`:null}`
-  :tab==='actividad'?h`<${Top} mini ...${top}><div className="htit"><h1>Actividad</h1><p>Tu racha, tus planes y la comunidad.</p></div><//>
-   ${!logueado?h`<div style=${{padding:'18px 14px 0'}}>${bienvenida}</div>`
-    :h`<${Resumen} racha=${racha} puntos=${g.xp} cump=${cump} prox=${[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]} onCaminatas=${()=>{sFiltro(mias.length?'mias':'todas');sTab('caminatas')}} onPersonas=${()=>sTab('ranking')} onLogros=${()=>sLogros(true)} onPremios=${()=>sTab('premios')}/>
-    <div className="sech"><h2>${I('chat')} Lo que pasa en la comunidad</h2></div>
-    ${items.length?h`<div className="fd">${items.map(e=>h`<${Evento} key=${e.id} e=${e} onMapa=${sLoc}/>`)}</div>${ev.length>=lim?h`<div className="top-act"><button className="btn s" onClick=${()=>sLim(lim+30)}>Ver más</button></div>`:null}`
-    :h`<div className="nada"><b>Todavía no hay actividad</b><p className="sm">Cuando alguien cree una caminata o se sume, lo vas a ver acá.</p></div>`}`}`
   :tab==='caminatas'?h`<${Top} mini ...${top}><div className="htit"><h1>Caminatas</h1><p>Sumate a una o creá la tuya.</p></div><//>
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
    <${Fijas} toast=${toast} logueado=${logueado} entrar=${google}/>
@@ -1264,7 +1264,13 @@ function App(){
  return h`<div className="app"><main key=${tab}>${pagina}</main>
   ${ready&&!logueado&&!invitada()?h`<${Bienvenida} onEntrar=${google}/>`:null}
   ${logueado?h`<${PlanInvitado} toast=${toast}/>`:null}
-  <${Nav} tab=${tab} onTab=${t=>{sTab(t);if(t==='actividad'&&logueado)evs()}}/>
+  <${Nav} tab=${tab} onTab=${t=>{sAct(false);sTab(t)}}/>
+  ${act?h`<div className="velo-act" onClick=${()=>sAct(false)}><div className="panel-act" role="dialog" aria-label="Actividad de la comunidad" onClick=${e=>e.stopPropagation()}><div className="mh"><h2>Actividad</h2><button className="x" aria-label="Cerrar" onClick=${()=>sAct(false)}>${I('x')}</button></div><div className="cuerpo">
+   ${!logueado?h`<div style=${{padding:'18px 14px 0'}}>${bienvenida}</div>`
+    :h`<${Resumen} racha=${racha} puntos=${g.xp} cump=${cump} prox=${[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]} onCaminatas=${()=>{sFiltro(mias.length?'mias':'todas');sAct(false);sTab('caminatas')}} onPersonas=${()=>{sAct(false);sTab('ranking')}} onLogros=${()=>sLogros(true)} onPremios=${()=>{sAct(false);sTab('premios')}}/>
+    <div className="sech"><h2>${I('chat')} Lo que pasa en la comunidad</h2></div>
+    ${items.length?h`<div className="fd">${items.map(e=>h`<${Evento} key=${e.id} e=${e} onMapa=${sLoc}/>`)}</div>${ev.length>=lim?h`<div className="top-act"><button className="btn s" onClick=${()=>sLim(lim+30)}>Ver más</button></div>`:null}`
+    :h`<div className="nada"><b>Todavía no hay actividad</b><p className="sm">Cuando alguien cree una caminata o se sume, lo vas a ver acá.</p></div>`}`}</div></div></div>`:null}
   ${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}
   ${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className="modal" role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="x" aria-label="Cerrar" onClick=${()=>sPop(null)}>${I('x')}</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${onListo}/>`}</div></div>`:null}
   ${logros?h`<div className="velo" onClick=${()=>sLogros(false)}><div className="hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sLogros(false)}>${I('x')}</button><${Logros} g=${g} racha=${racha}/></div></div>`:null}
