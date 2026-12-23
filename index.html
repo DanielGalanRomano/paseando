@@ -1247,7 +1247,7 @@ function Descubrir({toast}){
 const LINK_GRUPO_VIP='https://chat.whatsapp.com/KwnHmDom83B3jNkP06dlm8?s=cl&p=i&iam=2';
 function Bienvenida({onEntrar}){
  const[ver,sV]=useState(true);
- return ver?h`<div className="bienv"><img src="bienvenida.jpg" alt="Pateando! VIP. Conocé personas. Conectá caminando."/><div><p>Las mejores conexiones empiezan dando un paso.</p><button className="btn" onClick=${()=>sV(false)}>Comenzar</button><button className="lk2" onClick=${onEntrar}>Iniciar sesión</button></div></div>`:null}
+ return ver?h`<div className="bienv"><img src="bienvenida.jpg" alt="Pateando! VIP. Conocé personas. Conectá caminando."/><div><button className="btn" onClick=${onEntrar}>Ingresar</button></div></div>`:null}
 function ChatCaminata({c,toast,onCerrar}){
  const[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false),fin=useRef();
  const[an,sAn]=useState(null);
