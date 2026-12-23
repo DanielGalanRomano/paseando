@@ -808,7 +808,7 @@ const Logo=()=>{const v=useVips();return h`<div className="logo"><span className
 const Q={tipo:['¿Qué caminata te gusta?',[['pareja','En pareja'],['mixta','Mixta']]],
 tema:['¿De qué te gustaría hablar?',[['vida','La vida'],['trabajo','Trabajo'],['mascotas','Mascotas'],['deporte','Deporte'],['cultura','Cine y libros']]],
 dur:['¿Cuánto tiempo?',[[30,'30 min'],[60,'1 hora'],[90,'1 h 30']]],
-cupo:['¿Cuántas personas en total?',[[2,'2'],[4,'3 a 4'],[8,'5 a 8']]]};
+cupo:['¿Cuántas  en total?',[[2,'2'],[4,'3 a 4'],[8,'5 a 8']]]};
 const CUPO_GENERAL=50; /* caminata general: cupo de 50 */
 const nom=(k,v)=>{const o=Q[k][1].find(o=>o[0]==v);return o?o[1]:v};
 const cuandoTx=c=>new Date(c).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -826,9 +826,9 @@ function Cuando({v,on}){const[dia,hr]=v.split('T');
  return h`<div className="cuando"><label><b>Día</b><select value=${dia} onChange=${e=>on(e.target.value+'T'+hr)}>${dias.map(([k,n])=>h`<option key=${k} value=${k}>${n}</option>`)}</select></label>
   <label><b>Hora</b><select value=${hr} onChange=${e=>on(dia+'T'+e.target.value)}>${HORAS.map(t=>h`<option key=${t} value=${t}>${t}</option>`)}</select></label></div>`}
 function Terminos(){return h`<div className="tx">
- <p><b>1. Qué es Pateando!</b><br/>Pateando! es una plataforma que pone en contacto a personas que quieren salir a caminar. Somos solo intermediarios: no organizamos, supervisamos ni acompañamos las caminatas.</p>
- <p><b>2. Cada persona es responsable</b><br/>Decidís por tu cuenta si te encontrás con otras personas. Sos la única persona responsable de lo que hagas o te pase antes, durante y después de cada encuentro.</p>
- <p><b>3. No verificamos a nadie</b><br/>No comprobamos la identidad, los antecedentes ni los datos que cargan las personas usuarias, y no podemos garantizar cómo se comportan.</p>
+ <p><b>1. Qué es Pateando!</b><br/>Pateando! es una plataforma que pone en contacto a  que quieren salir a caminar. Somos solo intermediarios: no organizamos, supervisamos ni acompañamos las caminatas.</p>
+ <p><b>2. Cada persona es responsable</b><br/>Decidís por tu cuenta si te encontrás con otras . Sos la única persona responsable de lo que hagas o te pase antes, durante y después de cada encuentro.</p>
+ <p><b>3. No verificamos a nadie</b><br/>No comprobamos la identidad, los antecedentes ni los datos que cargan las  usuarias, y no podemos garantizar cómo se comportan.</p>
  <p><b>4. Limitación de responsabilidad</b><br/>En la máxima medida que permite la ley, Pateando! y sus responsables no responden por daños, lesiones, pérdidas, robos, conflictos ni ningún otro problema que surja entre personas que se conocieron a través de la app.</p>
  <p><b>5. Cuidate</b><br/>Encontrate en lugares públicos y concurridos, de día, avisale a alguien de confianza adónde vas, no compartas datos sensibles y andate si algo te incomoda.</p>
  <p><b>6. Requisitos de uso</b><br/>Tenés que ser mayor de 18 años y dar información verdadera. Podemos suspender cuentas que incumplan estos términos o molesten a otras personas.</p>
@@ -1110,7 +1110,7 @@ function Descubrir({toast}){
   ${ch?h`<${ChatDM} c=${ch} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
 function Bienvenida({onEntrar}){
  const[ver,sV]=useState(true);
- return ver?h`<div className="bienv"><div><h1>PATEANDO!</h1><h2>Conocé personas.<br/>Conectá caminando.</h2></div><div><p>Las mejores conexiones empiezan dando un paso.</p><button className="btn" onClick=${()=>sV(false)}>Comenzar</button><button className="lk2" onClick=${onEntrar}>Iniciar sesión</button></div></div>`:null}
+ return ver?h`<div className="bienv"><div><p>Las mejores conexiones empiezan dando un paso.</p><button className="btn" onClick=${()=>sV(false)}>Comenzar</button><button className="lk2" onClick=${onEntrar}>Iniciar sesión</button></div></div>`:null}
 function ChatCaminata({c,toast,onCerrar}){
  const[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false),fin=useRef();
  const[an,sAn]=useState(null);
