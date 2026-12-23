@@ -1192,14 +1192,14 @@ const cara=x=>{const e=document.createElement(x.foto?'img':'div');
  if(x.foto){e.src=x.foto;e.referrerPolicy='no-referrer';e.alt=''}else e.textContent=(x.nombre||'?')[0];
  e.className='cara';return e};
 function Desafio({toast,logueado,entrar}){
- const el=useRef(),mapa=useRef(),capa=useRef(),uid=useRef(null);
+ const el=useRef(),mapa=useRef(),capa=useRef(),uid=useRef(null),marcas=useRef({});
  const[pasos,sP]=useState([]),[ocupado,sO]=useState(false);
  const cargar=async()=>{try{
    const desde=new Date(Date.now()-7*864e5).toISOString();
    const r=await q(sb.from('pa_paradas').select('*').gte('creado',desde).order('creado',{ascending:false}).limit(200))||[];
    if(!capa.current)return;sP(r);capa.current.clearLayers();
    [...r].reverse().forEach(x=>{const t=document.createElement('div');t.textContent=x.nombre+' · '+x.lugar+' · '+cuando(x.creado);
-    L.marker([x.lat,x.lng],{icon:L.divIcon({html:cara(x),className:'pin-cara',iconSize:[38,38]})}).bindPopup(t).addTo(capa.current)});
+    marcas.current[x.id]=L.marker([x.lat,x.lng],{icon:L.divIcon({html:cara(x),className:'pin-cara',iconSize:[38,38]})}).bindPopup(t).addTo(capa.current)});
   }catch(e){toast('No pudimos cargar el desafío. Probá de nuevo')}};
  useEffect(()=>{if(!logueado)return;
   mapa.current=L.map(el.current).setView([-34.6037,-58.3816],13);
@@ -1207,6 +1207,7 @@ function Desafio({toast,logueado,entrar}){
   capa.current=L.layerGroup().addTo(mapa.current);
   sb.auth.getSession().then(({data})=>{uid.current=data.session.user.id;cargar()});
   return()=>{capa.current=null;mapa.current.remove()}},[logueado]);
+ const ver=x=>{el.current.scrollIntoView({behavior:'smooth',block:'center'});mapa.current.setView([x.lat,x.lng],17);const m=marcas.current[x.id];if(m)m.openPopup()};
  const pasar=()=>{if(!navigator.geolocation)return toast('Tu navegador no permite ubicarte');
   if(!confirm('Tu nombre, tu foto, este lugar y la hora van a ser visibles para todas las personas usuarias durante 7 días. No lo uses cerca de tu casa o tu trabajo. ¿Publicar?'))return;
   sO(true);
@@ -1223,7 +1224,7 @@ function Desafio({toast,logueado,entrar}){
   <div ref=${el} className="mapa-des"></div>
   <button className="btn" disabled=${ocupado} onClick=${pasar}>${ocupado?'Ubicando…':'Pasé por acá'}</button>
   <h2>Última semana</h2>
-  ${pasos.length?pasos.map(x=>h`<div className="fila" key=${x.id}><span><a href=${'https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lng} target="_blank" rel="noopener noreferrer">${x.nombre}</a><br/>${x.lugar}</span><span>${cuando(x.creado)}
+  ${pasos.length?pasos.map(x=>h`<div className="fila" key=${x.id}><span><button onClick=${()=>ver(x)} style=${{border:0,background:'none',padding:0,font:'inherit',color:'#1F5FA8',textDecoration:'underline',cursor:'pointer'}}>${x.nombre}</button><br/>${x.lugar}</span><span>${cuando(x.creado)}
    ${x.user_id===uid.current?h`<br/><button onClick=${()=>borrar(x.id)}>Borrar</button>`:null}</span></div>`):h`<p>Todavía no pasó nadie esta semana.</p>`}</div>`}
 
 const TABS=[['inicio','Inicio'],['ranking','Explorar'],['caminatas','Caminatas'],['desafio','Desafío'],['premios','Ranking']];
