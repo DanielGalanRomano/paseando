@@ -720,6 +720,8 @@ button:active:not(:disabled){transform:scale(.96)}
 .podio i{width:52px;height:52px;border-radius:50%;background:#1F5FA8;color:#fff;display:flex;align-items:center;justify-content:center;font:800 22px var(--f)}
 .podio em{font-weight:800}
 .grupo-vip{padding:18px 14px;text-align:center}.grupo-vip p{margin:0 0 12px;font-size:15px;line-height:1.4}.grupo-vip a{display:block}.grupo-vip img{display:block;width:100%;height:auto;border-radius:16px}
+.tvip{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;z-index:2000;display:flex;align-items:flex-start;gap:8px;padding:14px;border-radius:14px;background:#1F5FA8;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15px;line-height:1.4}
+.tvip div{flex:1}.tvip button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}.tvip .ir{display:block;margin-top:6px;font-weight:800;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -1164,6 +1166,10 @@ function Semana({racha,logueado}){
  return h`<div className="sem"><div className="ds" role="img" aria-label=${'Racha: '+racha+' días'}>${dias.map(d=>h`<div key=${d.i} className=${'d'+(d.on?' on':'')+(d.i===6?' hoy':'')}><i>${d.on?'✓':''}</i>${d.l}</div>`)}</div><b>${txt}</b></div>`}
 const Flecha=h`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
 const TIT={crear:'Crear caminata',terminos:'Términos y condiciones',borrar:'Borrar cuenta'};
+function AvisoVip({dias,onIr}){
+ const[ver,sV]=useState(false);
+ useEffect(()=>{if(dias<5)return;try{if(localStorage.getItem('pa_vip_aviso'))return;localStorage.setItem('pa_vip_aviso','1')}catch(e){}sV(true)},[dias]);
+ return ver?h`<div className="tvip" role="status"><div><b>¡Felicitaciones, ya sos VIP!</b><button className="ir" onClick=${()=>{sV(false);onIr()}}>Sumate al grupo de WhatsApp</button></div><button aria-label="Cerrar" onClick=${()=>sV(false)}>✕</button></div>`:null}
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('todas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null);
  useEffect(()=>{if(ready)q(sb.rpc('pa_companeros')).then(sReales).catch(()=>{})},[ready]);
@@ -1219,7 +1225,7 @@ function App(){
    ${logueado?h`<${PerfilesMini} onVer=${()=>sTab('ranking')}/>`:h`<p className="sm mini-vacio">Entrá con Google para ver perfiles.</p>`}
    ${FOTOS_CAMINATAS.length?h`<div className="sech c"><h2>${I('camera')} Últimas caminatas</h2></div><div className="fotos">${FOTOS_CAMINATAS.map(f=>h`<img key=${f} src=${f} alt="Foto de una caminata anterior" loading="lazy"/>`)}</div>`:null}
    <p className="sm" style=${{padding:'4px 18px 0'}}>Al sumarte aceptás recibir avisos por email y los <button className="lkin" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p>
-   ${LINK_GRUPO_VIP&&logueado&&dias>5?h`<div className="grupo-vip"><p><b>¡Felicitaciones!</b> Ya sos parte de los usuarios activos y tenemos un grupo VIP de caminatas y encuentros. Te podés sumar tocando la imagen.</p><a href=${LINK_GRUPO_VIP} target="_blank" rel="noopener noreferrer"><img src="wp.png" alt="Sumarme al grupo VIP de WhatsApp" loading="lazy"/></a></div>`:null}`
+   ${LINK_GRUPO_VIP&&logueado&&dias>=5?h`<div id="grupo-vip" className="grupo-vip"><p><b>¡Felicitaciones!</b> Ya sos parte de los usuarios activos y tenemos un grupo VIP de caminatas y encuentros. Te podés sumar tocando la imagen.</p><a href=${LINK_GRUPO_VIP} target="_blank" rel="noopener noreferrer"><img src="wp.png" alt="Sumarme al grupo VIP de WhatsApp"/></a></div>`:null}`
   :tab==='actividad'?h`<${Top} mini ...${top}><div className="htit"><h1>Actividad</h1><p>Tu racha, tus planes y la comunidad.</p></div><//>
    ${!logueado?h`<div style=${{padding:'18px 14px 0'}}>${bienvenida}</div>`
     :h`<${Resumen} racha=${racha} puntos=${g.xp} cump=${cump} prox=${[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]} onCaminatas=${()=>{sFiltro(mias.length?'mias':'todas');sTab('caminatas')}} onPersonas=${()=>sTab('ranking')} onLogros=${()=>sLogros(true)} onPremios=${()=>sTab('premios')}/>
@@ -1244,6 +1250,7 @@ function App(){
   ${logros?h`<div className="velo" onClick=${()=>sLogros(false)}><div className="hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sLogros(false)}>${I('x')}</button><${Logros} g=${g} racha=${racha}/></div></div>`:null}
   ${chat?h`<${ChatCaminata} c=${chat} toast=${toast} onCerrar=${()=>sChat(null)}/>`:null}
   ${loc?h`<${VerMapa} loc=${loc} onCerrar=${()=>sLoc(null)}/>`:null}
+  ${LINK_GRUPO_VIP&&logueado?h`<${AvisoVip} dias=${dias} onIr=${()=>{sTab('inicio');setTimeout(()=>{const e=document.getElementById('grupo-vip');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},100)}}/>`:null}
   ${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
 if(tokenBaja)q(sb.rpc('pa_baja',{p_token:tokenBaja})).then(()=>alert('Listo, no te vamos a mandar más invitaciones.')).catch(()=>alert('No pudimos darte de baja. Probá de nuevo.'));
 ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
