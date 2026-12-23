@@ -1105,7 +1105,7 @@ function Descubrir({toast}){
   ${l.length?h`<div className="gente">${l.map(p=>h`<article key=${p.id}><img src=${p.foto||FOTO} alt=${'Foto de '+p.nombre} loading="lazy"/><button className="rep" aria-label=${'Reportar a '+p.nombre} onClick=${()=>reportar(p)}>${I('flag')}</button><div><h2>${p.nombre}${p.edad?', '+p.edad:''}<${Vip} d=${vips.dias[p.id]}/></h2>${p.zona?h`<span>${I('pin')} ${p.zona}</span>`:null}<button className=${'btn'+(nl(p.id)?' nl':'')} data-n=${nl(p.id)} onClick=${()=>sCh(p)}>${I('chat')} Chatear</button></div></article>`)}</div>`:h`<p className="pant">No hay más personas por ahora. Volvé pronto.</p>`}
   ${ch?h`<${ChatDM} c=${ch} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
 /* Pegá acá el link de invitación del grupo VIP (https://chat.whatsapp.com/...) */
-const LINK_GRUPO_VIP='';
+const LINK_GRUPO_VIP='https://chat.whatsapp.com/KwnHmDom83B3jNkP06dlm8?s=cl&p=i&iam=2';
 function Bienvenida({onEntrar}){
  const[ver,sV]=useState(true);
  return ver?h`<div className="bienv"><img src="bienvenida.jpg" alt="Pateando! VIP. Conocé personas. Conectá caminando."/><div><p>Las mejores conexiones empiezan dando un paso.</p><button className="btn" onClick=${()=>sV(false)}>Comenzar</button><button className="lk2" onClick=${onEntrar}>Iniciar sesión</button></div></div>`:null}
