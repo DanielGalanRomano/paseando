@@ -1223,7 +1223,7 @@ function Desafio({toast,logueado,entrar}){
   <div ref=${el} className="mapa-des"></div>
   <button className="btn" disabled=${ocupado} onClick=${pasar}>${ocupado?'Ubicando…':'Pasé por acá'}</button>
   <h2>Última semana</h2>
-  ${pasos.length?pasos.map(x=>h`<div className="fila" key=${x.id}><span>${x.nombre}<br/>${x.lugar}</span><span>${cuando(x.creado)}
+  ${pasos.length?pasos.map(x=>h`<div className="fila" key=${x.id}><span><a href=${'https://www.google.com/maps/search/?api=1&query='+x.lat+','+x.lng} target="_blank" rel="noopener noreferrer">${x.nombre}</a><br/>${x.lugar}</span><span>${cuando(x.creado)}
    ${x.user_id===uid.current?h`<br/><button onClick=${()=>borrar(x.id)}>Borrar</button>`:null}</span></div>`):h`<p>Todavía no pasó nadie esta semana.</p>`}</div>`}
 
 const TABS=[['inicio','Inicio'],['ranking','Explorar'],['caminatas','Caminatas'],['desafio','Desafío'],['premios','Ranking']];
