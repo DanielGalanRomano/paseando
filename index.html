@@ -741,6 +741,9 @@ html body .hero .hp.compacta .sl{width:22px;height:22px;min-width:0;font-size:11
 html body .hero .hp.compacta>.btn{justify-self:center;width:auto;min-width:110px;min-height:30px;padding:2px 14px;font-size:12px}
 html body .hero .hp.compacta>.btn:first-of-type:not(:last-child){justify-self:end}
 html body .hero .hp.compacta>a.btn:last-child:not(:only-of-type){justify-self:start}
+.saludo-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;margin-top:8px}
+.saludo-fila .saludo{margin:0}
+.saludo-fila .crear-lk{margin-left:auto;background:none;border:0;padding:6px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px;text-transform:none!important;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1227,7 +1230,7 @@ function App(){
    if(m){Promise.resolve(sb.rpc('pa_evento',{p_tipo:'creo',p_caminata:String(m.id),p_lugar:d.lugar,p_lat:d.lat,p_lng:d.lng,p_cuando:d.cuando})).then(()=>evs()).catch(()=>{});toast(await invitarTodos(m.id,d.lat,d.lng))}}};
  const bienvenida=h`<div className="vacio"><b style=${{fontSize:14.4,fontWeight:600}}>Sumate a caminatas y ganá premios</b><p className="sm">Entrá con Google para ver la actividad de la comunidad, sumarte a caminatas y chatear.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
-    <p className="saludo">Bienvenido${logueado&&nombre?', '+nombre:''}</p>
+    <div className="saludo-fila"><p className="saludo">Bienvenido${logueado&&nombre?', '+nombre:''}</p><button className="lk crear-lk" onClick=${crear}>¿Querés crear caminata?</button></div>
     <button className="lk act-top" onClick=${()=>{sTab('actividad');if(logueado)evs()}}>Ver actividad de la comunidad</button>
     ${hc?h`<div className=${'hp compacta'+(hc.cupo>=CUPO_GENERAL?' general':'')}><div className="kmrow"><div><span className="hk">${hc.cupo>=CUPO_GENERAL?(hc.mi_solicitud?'Tu caminata general empieza en:':'Caminata general en:'):hc.mi_solicitud?'Tu próxima caminata empieza en:':'Próxima caminata en:'}</span><div className="num">${(()=>{const pc=partesCuenta(new Date(hc.cuando)-ahora);return pc?pc.flatMap(([n,u])=>[h`<b key=${u+'n'}>${n}</b>`,h`<small key=${u}>${u}</small>`]):h`<b className="l">¡Ya empieza!</b>`})()}</div></div></div>
      <div className="hl"><${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/><span className="cup">${I('cal')} ${cuandoTx(hc.cuando)}</span></div>
@@ -1237,7 +1240,6 @@ function App(){
      :h`<div className="hp"><span className="hk">Próxima caminata</span><b className="hv">Todavía no hay caminatas abiertas</b><button className="btn" onClick=${crear}>Crear la primera ›</button></div>`}
     ${otraMia?h`<button className="hmine" onClick=${()=>sChat(otraMia)}><span>${I('users')} Tu próxima caminata: <b>${otraMia.lugar}</b> · ${cuandoTx(otraMia.cuando)}</span><span>Ver chat ›</span></button>`:null}
     <//>
-   <div className="bts"><button className="btn" onClick=${crear}>${I('cal')} Crear caminata ${Flecha}</button></div>
    <${Fijas} toast=${toast} logueado=${logueado} entrar=${google} max=${3} onVer=${()=>sTab('caminatas')}/>
    <div className="sech c"><h2>${I('users')} Explorar</h2><button className="lk" onClick=${()=>sTab('ranking')}>Ver todos ›</button></div>
    ${logueado?h`<${PerfilesMini} onVer=${()=>sTab('ranking')}/>`:h`<p className="sm mini-vacio">Entrá con Google para ver perfiles.</p>`}
