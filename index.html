@@ -565,7 +565,7 @@ html body .hero,html body .hero:not(.mini){background:linear-gradient(180deg,#B9
 .bienv{max-width:480px;margin:0 auto;padding:0;justify-content:flex-start;background:#fff;overflow-y:auto}
 .bienv>img{display:block;flex:none;width:100%;height:auto;aspect-ratio:840/1074;max-height:calc(100dvh - 190px);object-fit:cover;object-position:center top}
 .bienv>div{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 26px calc(env(safe-area-inset-bottom,0px) + 14px)}
-.bienv>div p{margin:0 0 16px;max-width:320px;font-size:22px;font-weight: bold; font-style: italic;line-height:1.35;color:#0E1A22;text-wrap:balance}
+.bienv>div p{margin:0 0 16px;max-width:320px;font-size:19px;line-height:1.35;color:#0E1A22;text-wrap:balance}
 .bienv>div .btn{flex:none;width:100%;min-height:56px;margin:0 0 8px;font-size:21px}
 .bienv .lk2{border:0;background:none;color:#1F5FA8;font:700 16px var(--f);padding:8px}
 /* 2. Cuenta */
@@ -719,6 +719,7 @@ button:active:not(:disabled){transform:scale(.96)}
 .podio .p3{order:3;background:#F6DCC4}
 .podio i{width:52px;height:52px;border-radius:50%;background:#1F5FA8;color:#fff;display:flex;align-items:center;justify-content:center;font:800 22px var(--f)}
 .podio em{font-weight:800}
+.grupo-vip{padding:18px 14px;text-align:center}.grupo-vip p{margin:0 0 12px;font-size:15px;line-height:1.4}.grupo-vip a{display:block}.grupo-vip img{display:block;width:100%;height:auto;border-radius:16px}
 </style>
 </head>
 <body>
@@ -1103,6 +1104,8 @@ function Descubrir({toast}){
   <${Matches} toast=${toast}/>
   ${l.length?h`<div className="gente">${l.map(p=>h`<article key=${p.id}><img src=${p.foto||FOTO} alt=${'Foto de '+p.nombre} loading="lazy"/><button className="rep" aria-label=${'Reportar a '+p.nombre} onClick=${()=>reportar(p)}>${I('flag')}</button><div><h2>${p.nombre}${p.edad?', '+p.edad:''}<${Vip} d=${vips.dias[p.id]}/></h2>${p.zona?h`<span>${I('pin')} ${p.zona}</span>`:null}<button className=${'btn'+(nl(p.id)?' nl':'')} data-n=${nl(p.id)} onClick=${()=>sCh(p)}>${I('chat')} Chatear</button></div></article>`)}</div>`:h`<p className="pant">No hay más personas por ahora. Volvé pronto.</p>`}
   ${ch?h`<${ChatDM} c=${ch} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
+/* Pegá acá el link de invitación del grupo VIP (https://chat.whatsapp.com/...) */
+const LINK_GRUPO_VIP='';
 function Bienvenida({onEntrar}){
  const[ver,sV]=useState(true);
  return ver?h`<div className="bienv"><img src="bienvenida.jpg" alt="Pateando! VIP. Conocé personas. Conectá caminando."/><div><p>Las mejores conexiones empiezan dando un paso.</p><button className="btn" onClick=${()=>sV(false)}>Comenzar</button><button className="lk2" onClick=${onEntrar}>Iniciar sesión</button></div></div>`:null}
@@ -1215,7 +1218,8 @@ function App(){
    <div className="sech c"><h2>${I('users')} Explorar</h2><button className="lk" onClick=${()=>sTab('ranking')}>Ver todos ›</button></div>
    ${logueado?h`<${PerfilesMini} onVer=${()=>sTab('ranking')}/>`:h`<p className="sm mini-vacio">Entrá con Google para ver perfiles.</p>`}
    ${FOTOS_CAMINATAS.length?h`<div className="sech c"><h2>${I('camera')} Últimas caminatas</h2></div><div className="fotos">${FOTOS_CAMINATAS.map(f=>h`<img key=${f} src=${f} alt="Foto de una caminata anterior" loading="lazy"/>`)}</div>`:null}
-   <p className="sm" style=${{padding:'4px 18px 0'}}>Al sumarte aceptás recibir avisos por email y los <button className="lkin" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p>`
+   <p className="sm" style=${{padding:'4px 18px 0'}}>Al sumarte aceptás recibir avisos por email y los <button className="lkin" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p>
+   ${LINK_GRUPO_VIP&&logueado&&dias>5?h`<div className="grupo-vip"><p><b>¡Felicitaciones!</b> Ya sos parte de los usuarios activos y tenemos un grupo VIP de caminatas y encuentros. Te podés sumar tocando la imagen.</p><a href=${LINK_GRUPO_VIP} target="_blank" rel="noopener noreferrer"><img src="wp.png" alt="Sumarme al grupo VIP de WhatsApp" loading="lazy"/></a></div>`:null}`
   :tab==='actividad'?h`<${Top} mini ...${top}><div className="htit"><h1>Actividad</h1><p>Tu racha, tus planes y la comunidad.</p></div><//>
    ${!logueado?h`<div style=${{padding:'18px 14px 0'}}>${bienvenida}</div>`
     :h`<${Resumen} racha=${racha} puntos=${g.xp} cump=${cump} prox=${[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]} onCaminatas=${()=>{sFiltro(mias.length?'mias':'todas');sTab('caminatas')}} onPersonas=${()=>sTab('ranking')} onLogros=${()=>sLogros(true)} onPremios=${()=>sTab('premios')}/>
