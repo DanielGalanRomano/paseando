@@ -1139,6 +1139,8 @@ function Descubrir({toast}){
  useEffect(()=>{(async()=>{try{const m=await q(sb.rpc('pa_perfil_mio'));sYo(m);if(m){sF(m);await traer(m.zona)}else{const{data:{session}}=await sb.auth.getSession(),u=(session&&session.user.user_metadata)||{};
   sF(a=>({...a,nombre:String(u.given_name||u.full_name||u.name||'').split(' ')[0].slice(0,30)}));
   const url=u.avatar_url||u.picture;if(url)try{const r=await fetch(url.replace(/=s\d+-c$/,'=s600-c'),{referrerPolicy:'no-referrer'});if(!r.ok)throw 0;const foto=await achicar(await r.blob());sF(a=>a.foto?a:{...a,foto})}catch(e){}}}catch(e){sYo(false)}})()},[]);
+ const[pc,sPc]=useState([]);
+ useEffect(()=>{if(yo)q(sb.rpc('pa_por_confirmar')).then(r=>sPc(r||[])).catch(()=>{})},[yo]);
  const run=async fn=>{sB(true);try{await fn()}catch(e){toast('No se pudo. Probá de nuevo')}sB(false)};
  const campo=k=>e=>{const v=e.target.value;sF(a=>({...a,[k]:v}))};
  const listo=f.foto&&f.nombre.trim().length>1&&f.edad>=18&&f.edad<=99&&f.zona.trim().length>1;
@@ -1157,7 +1159,7 @@ function Descubrir({toast}){
   ${yo?h`<button className="lk2" disabled=${b} onClick=${borrar}>Borrar mi perfil</button>`:null}</div>`;
  return h`<div className="disc"><header><h1>Explorar<${Vip} d=${vips.yo}/></h1><span>Gente para salir a caminar</span><button aria-label="Editar mi perfil" onClick=${()=>sEd(true)}>${I('settings')}</button></header>
   <${Matches} toast=${toast}/>
-  ${l.length?h`<div className="gente">${l.map(p=>h`<article key=${p.id}><img src=${p.foto||FOTO} alt=${'Foto de '+p.nombre} loading="lazy"/><button className="rep" aria-label=${'Reportar a '+p.nombre} onClick=${()=>reportar(p)}>${I('flag')}</button><div><h2>${p.nombre}${p.edad?', '+p.edad:''}<${Vip} d=${vips.dias[p.id]}/></h2>${p.zona?h`<span>${I('pin')} ${p.zona}</span>`:null}<button className=${'btn'+(nl(p.id)?' nl':'')} data-n=${nl(p.id)} onClick=${()=>sCh(p)}>${I('chat')} Chatear</button></div></article>`)}</div>`:h`<p className="pant">No hay más personas por ahora. Volvé pronto.</p>`}
+  ${l.length||pc.length?h`<div className="gente">${l.map(p=>h`<article key=${p.id}><img src=${p.foto||FOTO} alt=${'Foto de '+p.nombre} loading="lazy"/><button className="rep" aria-label=${'Reportar a '+p.nombre} onClick=${()=>reportar(p)}>${I('flag')}</button><div><h2>${p.nombre}${p.edad?', '+p.edad:''}<${Vip} d=${vips.dias[p.id]}/></h2>${p.zona?h`<span>${I('pin')} ${p.zona}</span>`:null}<button className=${'btn'+(nl(p.id)?' nl':'')} data-n=${nl(p.id)} onClick=${()=>sCh(p)}>${I('chat')} Chatear</button></div></article>`)}${pc.map((p,i)=>h`<article key=${'pc'+i}><img src=${FOTO} alt="" loading="lazy"/><div><h2>${p.nombre}</h2><span>Edad por confirmar</span>${p.zona?h`<span>${I('pin')} ${p.zona}</span>`:null}</div></article>`)}</div>`:h`<p className="pant">No hay más personas por ahora. Volvé pronto.</p>`}
   ${ch?h`<${ChatDM} c=${ch} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
 /* Pegá acá el link de invitación del grupo VIP (https://chat.whatsapp.com/...) */
 const LINK_GRUPO_VIP='https://chat.whatsapp.com/KwnHmDom83B3jNkP06dlm8?s=cl&p=i&iam=2';
