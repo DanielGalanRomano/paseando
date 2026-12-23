@@ -722,6 +722,16 @@ button:active:not(:disabled){transform:scale(.96)}
 .grupo-vip{padding:18px 14px;text-align:center}.grupo-vip p{margin:0 0 12px;font-size:15px;line-height:1.4}.grupo-vip a{display:block}.grupo-vip img{display:block;width:100%;height:auto;border-radius:16px}
 .tvip{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;z-index:2000;display:flex;align-items:flex-start;gap:8px;padding:14px;border-radius:14px;background:#1F5FA8;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15px;line-height:1.4}
 .tvip div{flex:1}.tvip button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}.tvip .ir{display:block;margin-top:6px;font-weight:800;text-decoration:underline}
+/* Tarjeta de shopping compacta */
+.wl .wc.fija{gap:4px;padding:27px 14px 10px}
+.wl .wc.fija .row2{flex-wrap:nowrap;align-items:center}
+.wl .wc.fija .row2 .btn.anot{flex:1;min-height:32px;padding-top:2px;padding-bottom:2px;font-size:13px}
+.wl .wc.fija .lk2{padding:2px 4px;font-size:12px}
+.anotados{display:flex;align-items:center;gap:8px;min-height:32px;font-size:12px;white-space:nowrap}
+.burbujas{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.burb{flex:none;width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #fff;background:#A6DCFC;color:#0B3A66;font:800 13px var(--f);overflow:hidden;cursor:pointer}
+.burb:disabled{cursor:default}.burb.va{border-color:#3DDC84}.burb img{width:100%;height:100%;object-fit:cover}
+.chatg{margin-left:auto;background:none;border:0;padding:6px 0 6px 8px;color:#fff;font-weight:800;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -996,12 +1006,11 @@ function Fijas({toast,logueado,entrar,max,onVer}){
   <p className="fnota">Martes y jueves 18 h, sábados 10 h, en la entrada principal.</p>
   ${err?h`<small className="fnota" role="alert">${err}</small>`:null}
   <div className="wl">${ver.map(n=>{const g=n_(n),yo=g.find(x=>x.yo),voy=yo&&yo.va===f;
-   return h`<div className="wc fija" key=${n}><span className="tag y">${I('star')} Caminata fija</span><b className="cl">${n}</b><span className="m">${cuando}</span><span className="g1">${g.length} en el grupo, ${g.filter(x=>x.va===f).length} confirmados</span>
-    <div className="row2">${yo?h`<button className=${'btn anot'+(voy?' voy':'')} aria-pressed=${!!voy} onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button>
+   return h`<div className="wc fija" key=${n}><span className="tag y">${I('star')} Caminata fija</span><b className="cl">${n}</b><span className="m">${cuando}</span><div className="row2">${yo?h`<button className=${'btn anot'+(voy?' voy':'')} aria-pressed=${!!voy} onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:voy?'novoy':'voy',p_fecha:f})}>${voy?'✓ Voy':'Confirmo que voy'}</button>
       <button className="lk2" onClick=${()=>rpc('pa_fijo_accion',{p_lugar:n,p_accion:'salir'})}>Salir</button>`
     :h`<button className="btn anot" onClick=${()=>logueado?rpc('pa_fijo_accion',{p_lugar:n,p_accion:'unir'}):entrar()}>Sumarme</button>`}</div>
-    ${yo?h`<button className="btn" onClick=${()=>sG(n)}>Chat del grupo</button>`:null}
-    ${yo?g.filter(x=>!x.yo).map(p=>h`<button className="lk2" key=${p.id} disabled=${!p.chat} onClick=${()=>sCh(p)}>${p.va===f?'✓ ':''}${p.nombre}${p.chat?' · chatear':''}</button>`):null}</div>`})}</div>
+    <div className="anotados"><div className="burbujas">${g.map(x=>h`<button key=${x.id} className=${'burb'+(x.va===f?' va':'')} disabled=${!yo||x.yo||!x.chat} onClick=${()=>sCh(x)} title=${x.nombre} aria-label=${x.nombre+(x.va===f?', confirmado':'')+(yo&&!x.yo&&x.chat?', chatear':'')}>${x.foto?h`<img src=${x.foto} alt=""/>`:(x.nombre||'?')[0].toUpperCase()}</button>`)}</div>
+     <span>${g.length} ${g.length===1?'anotado':'anotados'}</span>${yo?h`<button className="chatg" onClick=${()=>sG(n)}>Chat</button>`:null}</div></div>`})}</div>
   ${ch?h`<${ChatDM} c=${{...ch,foto:ch.foto||FOTO}} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}
   ${gr?h`<${ChatGrupo} lugar=${gr} gente=${l.filter(x=>x.lugar===gr).map(x=>({...x,va:x.va===f}))} onCerrar=${()=>sG(null)}/>`:null}</div>`}
 function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros,onPremios}){
