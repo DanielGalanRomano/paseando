@@ -1067,7 +1067,7 @@ const Vip=({d})=>{const n=d>=50?'partner':d>20?'black':d>10?'platinum':d>=5?'vip
  return n?h`<i className=${'vip n-'+n}>${n.toUpperCase()}</i>`:null};
 const Logo=()=>{const v=useVips();return h`<div className="logo"><svg className="lgo" viewBox="0 0 180 48" role="img" aria-label="Pateando!">
  <g transform="rotate(-4 90 24) translate(12 0) skewX(-10)" fontFamily="'Lilita One',sans-serif" fontSize="32" strokeLinejoin="round" strokeLinecap="round">
-  <path d="M112 41Q150 44 172 22L166 39Q145 49 112 41Z" fill="#FFC21A" stroke="#042853" strokeWidth="0"/>
+  <path d="M112 41Q150 44 172 22L166 39Q145 49 112 41Z" fill="#FFC21A" stroke="#042853" strokeWidth="2"/>
   <path d="M5 13l-5-4M7 7L4 1" fill="none" stroke="#FFC21A" strokeWidth="3"/>
   ${[['#fff',11],['#042853',7],['none',0]].map(([c,w])=>h`<text key=${w} x="10" y="35" textLength="156" lengthAdjust="spacingAndGlyphs" fill=${w?c:'#fff'} stroke=${w?c:'none'} strokeWidth=${w}>PATEANDO!</text>`)}
  </g></svg><${Vip} d=${v.yo}/></div>`};
