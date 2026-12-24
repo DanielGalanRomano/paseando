@@ -938,6 +938,15 @@ html body .hero:not(.mini) .tbar{margin-bottom:18px}
 .bienv>img{aspect-ratio:840/1162!important;max-height:calc(100dvh - 146px)!important}
 .bienv>div{justify-content:flex-start!important;padding-top:0!important}
 html body .bienv>div .btn:not(#_):not(#__):not(#___):not(#____){background:#042853!important;color:#fff!important;border:0!important;box-shadow:0 0 0 14px #fff!important;animation:none;position:relative;top:66px;z-index:1;margin-top:-98px!important;min-height:64px!important;font-weight:800!important;font-size:24px!important}
+/* Gamificación */
+.pp-card b.suma{display:inline-block;font-size:30px;animation:suma .6s var(--ease)}
+.pp-card small{display:block;font-size:12px}
+@keyframes suma{40%{transform:scale(1.18)}}
+.pn-reto .cta{display:inline-block;margin-top:8px;padding:8px 16px;border-radius:99px;background:#042853;color:#fff;font-weight:800;text-transform:uppercase}
+.tag.ya{background:#042853;color:#fff;font-size:13px}.tag.pronto{background:#FFF0C2;color:#6B4A00}
+.explo{display:flex;flex-direction:column;gap:6px;margin-top:10px}.explo .pg{display:block;height:9px;border-radius:9px;background:#E0E7EC;overflow:hidden}.explo .pg i{display:block;height:100%}
+.podio .p1{position:relative}.podio .p1::before{content:"👑";font-size:26px;line-height:1}
+@media (prefers-reduced-motion:reduce){.pp-card b.suma{animation:none}}
 </style>
 </head>
 <body>
@@ -1233,7 +1242,7 @@ function Resumen({racha,puntos,cump,prox,onCaminatas,onPersonas,onLogros,onPremi
   </div>`}
 function Caminata({c,A,pos,onChat,onMapa}){
  const inv=String(c.id)===invitada();
- return h`<div className=${'wc'+(c.cupo>=CUPO_GENERAL?' general':'')}>${c.anotados<c.cupo&&c.anotados/c.cupo>=.7?h`<span className="tag lleno">Se llena rápido</span>`:null}${c.cupo>=CUPO_GENERAL?h`<span className="tag y">${I('star')} Caminata general</span>`:inv?h`<span className="tag y">${I('star')} Te invitaron</span>`:null}<${Lugares} c=${c}/><b className="cl"><${NomMapa} c=${c} pos=${pos} onMapa=${onMapa}/></b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
+ return h`<div className=${'wc'+(c.cupo>=CUPO_GENERAL?' general':'')}>${c.anotados<c.cupo&&c.anotados/c.cupo>=.7?h`<span className="tag lleno">Se llena rápido</span>`:null}${c.cupo>=CUPO_GENERAL?h`<span className="tag y">${I('star')} Caminata general</span>`:inv?h`<span className="tag y">${I('star')} Te invitaron</span>`:null}${c.mi_solicitud&&!c.mia?h`<span className="tag ya">¡Ya estás anotado!</span>`:null}${new Date(c.cuando)-Date.now()>0&&new Date(c.cuando)-Date.now()<1728e5?h`<span className="tag pronto">Es en menos de 48 h</span>`:null}<${Lugares} c=${c}/><b className="cl"><${NomMapa} c=${c} pos=${pos} onMapa=${onMapa}/></b><span className="m">${cuandoTx(c.cuando)}</span><${Barra} cuando=${c.cuando}/><span className="g1">${nom('tipo',c.tipo)}, ${nom('tema',c.tema)}, ${nom('dur',c.dur)}</span>
   <div className="row2">
    ${c.mi_solicitud?h`<button className="btn sm2 g2" onClick=${()=>onChat(c)}>${I('chat')} Chat</button>`:null}
    ${c.mi_solicitud?h`<button className="btn s sm2" disabled=${A.b} onClick=${()=>A.cancelar(c)}>${c.mia?'Cancelar caminata':'Cancelar'}</button>`
@@ -1460,7 +1469,7 @@ function Panel({nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,onR
  return h`<div className="pn">
   <button className="pc1 pn-hola" onClick=${onLogros}><img src=${yo.foto||FOTO} alt="" referrerPolicy="no-referrer"/><span><b>¡Hola${logueado&&nombre?', '+nombre:''}! 👋</b><span>Tu próxima huella te espera.</span>${barra(pct)}<small>${100-pct} XP para el nivel ${nivel+1}</small></span><em>Nivel<strong>${nivel}</strong></em></button>
   ${logueado?h`<${TarjetaPuntos}/>`:null}
-  <button className="pc1 pn-reto" onClick=${onHuella}>${GI('pie',58)}<span><small>${GI('copa',14)} Tu desafío de hoy</small><b>${yo.hoy?'¡Desafío cumplido!':'Dejá tu huella'}</b><span>${yo.hoy?'Volvé mañana por otra.':'Marcá por dónde pasaste.'}</span>${barra(yo.hoy?100:0)}</span></button>
+  <button className="pc1 pn-reto" onClick=${onHuella}>${GI('pie',58)}<span><small>${GI('copa',14)} Tu desafío de hoy</small><b>${yo.hoy?'¡Desafío cumplido!':'Dejá tu huella'}</b><span>${yo.hoy?'Volvé mañana por otra.':'Marcá por dónde pasaste.'}</span>${barra(yo.hoy?100:0)}${yo.hoy?null:h`<span className="cta">Completar desafío</span>`}</span></button>
   <div className="pn-dos">
    <button className="pc1 pn-rank" onClick=${onRanking}><b>${GI('copa',22)} Ranking</b>${top.map(x=>h`<span key=${x.puesto} className=${x.soy_yo?'yo':''}><i>${x.puesto}.</i><u>${x.nombre}</u><strong>${x.puntos}</strong></span>`)}</button>
    <div className="pc1 pn-cerca"><b>${GI('pin',22)} Caminatas</b><span>Encontrá gente con ganas de salir.</span><button className="btn" onClick=${onExplorar}>Explorar →</button><button className="lk" onClick=${onCrear}>Crear caminata</button></div>
@@ -1483,7 +1492,7 @@ function Barrios(){
   if(vivo)sL([...set])
  }catch(e){}})();return()=>{vivo=false}},[v]);
  if(!l)return null;
- return h`<div className="barrios"><b>${GI('pin',22)} Tus huellas nos dicen en qué barrios estuviste</b>${l.length?h`<strong>${l.length} ${l.length===1?'barrio':'barrios'}</strong><p>${l.map(n=>h`<span key=${n}>${n}</span>`)}</p>`:h`<p>Dejá tu primera huella y descubrilo.</p>`}</div>`}
+ return h`<div className="barrios"><b>${GI('pin',22)} Tus huellas nos dicen en qué barrios estuviste</b>${l.length?h`<strong>${l.length} ${l.length===1?'barrio':'barrios'}</strong><p>${l.map(n=>h`<span key=${n}>${n}</span>`)}</p>`:h`<p>Dejá tu primera huella y descubrilo.</p>`}<div className="explo"><b>Desafío explorador: ${Math.min(l.length,10)}/10 barrios (${Math.min(l.length,10)*10}%)</b><span className="pg"><i style=${{width:Math.min(l.length,10)*10+'%'}}></i></span>${l.length<10?h`<small>Próximos: ${['Palermo','Recoleta','Belgrano','San Telmo','Caballito','Colegiales','Puerto Madero','Almagro'].filter(n=>!l.includes(n)).slice(0,3).join(', ')}</small>`:h`<small>¡Desafío completado!</small>`}</div></div>`}
 const TABS=[['inicio','Inicio'],['ranking','Explorar'],['caminatas','Caminatas'],['desafio','Desafío'],['premios','Ranking']];
 const Nav=({tab,onTab})=>{const nl=useSinLeer(),punto={ranking:nl()};return h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${(tab===k?'on':'')+(punto[k]?' nl':'')} data-n=${punto[k]} aria-label=${n+(punto[k]?', '+punto[k]+' mensajes sin leer':'')} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${GI({inicio:'casa',ranking:'gente',caminatas:'pin',desafio:'diana',premios:'copa'}[k],28)}<span>${n}</span></button>`)}</nav>`};
 function Planes({onCerrar}){
@@ -1516,7 +1525,7 @@ function TarjetaPuntos(){
  const w=usePuntos();
  if(!w)return null;
  const saldo=w.puntos+w.dividendos,nivel=Math.floor(saldo/500)+1;
- return h`<div className="pp-card"><div><span>Pateando Points</span><b>${nfmt(saldo)} pts</b></div><em>Caminante nivel ${nivel}</em></div>`}
+ return h`<div className="pp-card"><div><span>Pateando Points</span><b key=${saldo} className="suma">${nfmt(saldo)} pts</b><small>Te faltan ${nfmt(500-saldo%500)} pts para el nivel ${nivel+1}</small></div><em>Caminante nivel ${nivel}</em></div>`}
 function Billetera(){
  const w=usePuntos();
  if(!w)return null;
