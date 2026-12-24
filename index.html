@@ -566,7 +566,7 @@ html body .hero,html body .hero:not(.mini){background:linear-gradient(180deg,#B9
 /* 1. Bienvenida */
 .bienv{max-width:480px;margin:0 auto;padding:0;justify-content:flex-start;background:#fff;overflow-y:auto}
 .bienv>img{display:block;flex:none;width:100%;height:auto;aspect-ratio:840/1074;max-height:calc(100dvh - 190px);object-fit:cover;object-position:center top}
-.bienv>div{flex:0.5 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 26px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.bienv>div{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 26px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .bienv>div p{margin:0 0 16px;max-width:320px;font-size:19px;line-height:1.35;color:#0E1A22;text-wrap:balance}
 .bienv>div .btn{flex:none;width:100%;min-height:56px;margin:0 0 8px;font-size:21px}
 .bienv .lk2{border:0;background:none;color:#1F5FA8;font:700 16px var(--f);padding:8px}
@@ -806,7 +806,7 @@ html body .hero .hp.compacta>a.btn:last-child:not(:only-of-type){justify-self:st
 .planes .pro button{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:6px;border:0;border-radius:99px;padding:8px;background:#fff;color:#705200;font-weight:700;font-size:13px}
 .planes .pro button svg{width:14px;height:14px}
 /* CTA unificado y cards de shopping */
-html body :is(.btn:not(.pel):not(.voy),.chat .cp button,.pill,button.gps,.disc nav button.si):not(#_):not(#__):not(#___){font-weight: 900 !important;background:linear-gradient(160deg,#00b9ff 0%,#95daf5 55%,#38a9cb 100%)!important;color:#fff!important;border:0!important;animation:none}
+html body :is(.btn:not(.pel):not(.voy),.chat .cp button,.pill,button.gps,.disc nav button.si):not(#_):not(#__):not(#___){background:linear-gradient(160deg,#00b9ff 0%,#95daf5 55%,#38a9cb 100%)!important;color:#fff!important;border:0!important;animation:none}
 html body .obe .obe-btns :is(a.btn,button.btn.sec):not(#_):not(#__):not(#___):not(#____){background:#ffcf45!important;color:#0b2c5a!important}
 html body .obe .obe-btns .btn.voy:not(#_):not(#__):not(#___){background:#1B7F4B!important;color:#fff!important;border:0!important}
 html body .obe .obe-lugar :is(.nm-mapa,.obe-nom):not(#_):not(#__){font-size:22px!important;font-weight:800!important;font-style:normal!important;text-transform:none!important;text-decoration:none!important;color:#0b2c5a!important;line-height:1.15!important;padding:0;background:none;border:0;text-align:left;min-width:0}
@@ -864,6 +864,29 @@ html body .carru .carru-slide>:is(.obe,.slide-card,.hp):not(#_){margin:6px 0!imp
 .carru .obe .obe-txt{padding:10px}
 .carru .obe .obe-btns{gap:6px;flex-wrap:nowrap}
 html body .carru .obe .obe-btns .btn:not(#_):not(#__){min-width:0;padding:6px 4px;font-size:11px}
+/* panel de inicio tipo juego */
+.pn{display:grid;gap:8px;padding:0 10px;color:#0b2c5a}
+html body .pn .pc1:not(#_){border:2px solid #cfe6fb;border-radius:18px;background:#e2f2ff;color:#0b2c5a;padding:10px;text-align:left;font:inherit;font-style:normal;text-transform:none;box-shadow:0 3px 0 #cfe6fb;min-width:0}
+.pn-hola,.pn-reto,.pn-racha{display:flex;align-items:center;gap:10px;width:100%;cursor:pointer}
+.pn-hola>span,.pn-reto>span,.pn-racha>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:12px}
+.pn b{font-size:15px}.pn small{font-size:11px}
+.pn-hola img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #fff}
+.pn-hola em{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#1c8ff0;padding:6px 10px 10px;border-radius:10px 10px 24px 24px;text-align:center}
+.pn-hola em strong{display:block;font-size:22px;line-height:1}
+.pn-reto b{font-size:20px}
+.pg{display:block;height:9px;border-radius:9px;background:#c5d5e6;overflow:hidden}
+.pg i{display:block;height:100%;background:linear-gradient(90deg,#00b9ff,#38a9cb)}
+.pn-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pn-rank,.pn-cerca{display:flex;flex-direction:column;gap:6px;font-size:12px}
+html body .pn .pn-rank:not(#_){background:#fff1cc;border-color:#f7dfa0;box-shadow:0 3px 0 #f7dfa0}
+.pn-dos b{display:flex;align-items:center;gap:4px;font-size:13px}
+.pn-rank>span{display:flex;gap:4px;padding:3px 4px;border-radius:8px}
+.pn-rank>span.yo{background:#cfeaff}
+.pn-rank i{font-style:normal}.pn-rank u{text-decoration:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .pn-cerca .btn{min-height:34px;height:34px;font-size:11px;margin:auto 0 0}
+.pn-racha strong{font-size:24px}
+.nav .gi{display:block;margin:0 auto}
+.nav button:not(.on) .gi{opacity:.75}
 </style>
 </head>
 <body>
@@ -1363,9 +1386,36 @@ function Carrusel({logueado,dias,onPerfiles,onHuellas,children}){
  const alMover=ev=>{const e=ev.target;if(loop)sI(((pos(e)-2)%n+n)%n);clearTimeout(fin.current);fin.current=setTimeout(acomodar,120)};
  return h`<div className="carru"><div className=${'carru-pista'+(loop?' loop':'')} ref=${ref} onPointerDown=${parar} onTouchStart=${()=>{parar();acomodar()}} onWheel=${parar} onScroll=${alMover}>${vista.map((x,k)=>h`<div className="carru-slide" key=${k}>${x}</div>`)}</div>
   ${loop?h`<div className="carru-puntos">${slides.map((_,k)=>h`<button key=${k} className=${k===i?'on':''} aria-label=${'Ver tarjeta '+(k+1)+' de '+n} aria-current=${k===i} onClick=${()=>{parar();ir(k+2)}}></button>`)}</div>`:null}</div>`}
+/* iconos estilo juego */
+const GI=(n,t=30)=>{const d={
+ casa:['#2f9bff','M3 11.5 12 4l9 7.5V21h-6v-6H9v6H3z'],
+ gente:['#8b5cf6','M8.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2 20c0-8 13-8 13 0zM16.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16 13c4 0 6 2 6 6h-5c0-3-1-5-1-6'],
+ pin:['#ff5d5d','M12 2a7.5 7.5 0 0 0-7.500 7.500C4.500 15 12 22 12 22s7.500-7 7.500-12.500A7.500 7.500 0 0 0 12 2m0 4.500a3 3 0 1 1 0 6 3 3 0 0 1 0-6'],
+ diana:['#22b573','M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12m0 3.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5'],
+ copa:['#ffb300','M7 3h10v2h4v2a5 5 0 0 1-4.500 5A5 5 0 0 1 13 15.500V18h3v3H8v-3h3v-2.500A5 5 0 0 1 7.500 12 5 5 0 0 1 3 7V5h4zM5 7c0 1.500 1 2.500 2 3V7zm12 0v3c1-.5 2-1.500 2-3z'],
+ fuego:['#ff7a1a','M13 2c1 5 7 7 7 13a8 7.500 0 0 1-16 0c0-4 2-6 4-8 0 2 1 3 2 3 2-2 2-5 3-8'],
+ pie:['#1c8ff0','M9 9c3 0 5 2 4.500 5-.4 2-1.500 2.500-1.500 4.500S10.500 22 8.500 21.500 6 19 6 16s0-7 3-7M14 3.500a2 2.300 0 1 0 .1 0M18 6a1.600 1.800 0 1 0 .1 0M20 10a1.300 1.500 0 1 0 .1 0']}[n];
+ return h`<svg className="gi" width=${t} height=${t} viewBox="0 0 24 24" aria-hidden="true"><path d=${d[1]} fill=${d[0]} fillRule="evenodd" stroke="#0b2c5a" strokeWidth="1.3" strokeLinejoin="round"/></svg>`};
+function Panel({nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,onRanking,onLogros}){
+ const[yo,sY]=useState({foto:'',hoy:false});
+ useEffect(()=>{if(!logueado)return;(async()=>{try{const{data:{session}}=await sb.auth.getSession();if(!session)return;
+  const ini=new Date();ini.setHours(0,0,0,0);
+  const r=await q(sb.from('pa_paradas').select('user_id').eq('user_id',session.user.id).gte('creado',ini.toISOString()).limit(1));
+  const u=session.user.user_metadata||{};sY({foto:u.avatar_url||u.picture||'',hoy:!!(r&&r.length)})}catch(e){}})()},[logueado]);
+ const nivel=Math.floor(xp/100)+1,pct=xp%100;
+ const top=(ranking||[]).slice(0,3),mio=(ranking||[]).find(x=>x.soy_yo);
+ if(mio&&!top.includes(mio))top.splice(2,1,mio);
+ const barra=v=>h`<span className="pg"><i style=${{width:v+'%'}}></i></span>`;
+ return h`<div className="pn">
+  <button className="pc1 pn-hola" onClick=${onLogros}><img src=${yo.foto||FOTO} alt="" referrerPolicy="no-referrer"/><span><b>¡Hola${logueado&&nombre?', '+nombre:''}! 👋</b><span>Tu próxima huella te espera.</span>${barra(pct)}<small>${100-pct} XP para el nivel ${nivel+1}</small></span><em>Nivel<strong>${nivel}</strong></em></button>
+  <button className="pc1 pn-reto" onClick=${onHuella}>${GI('pie',58)}<span><small>${GI('copa',14)} Tu desafío de hoy</small><b>${yo.hoy?'¡Desafío cumplido!':'Dejá tu huella'}</b><span>${yo.hoy?'Volvé mañana por otra.':'Marcá por dónde pasaste.'}</span>${barra(yo.hoy?100:0)}</span></button>
+  <div className="pn-dos">
+   <button className="pc1 pn-rank" onClick=${onRanking}><b>${GI('copa',22)} Ranking</b>${top.map(x=>h`<span key=${x.puesto} className=${x.soy_yo?'yo':''}><i>${x.puesto}.</i><u>${x.nombre}</u><strong>${x.puntos}</strong></span>`)}</button>
+   <div className="pc1 pn-cerca"><b>${GI('pin',22)} Caminatas</b><span>Encontrá gente con ganas de salir.</span><button className="btn" onClick=${onExplorar}>Explorar →</button><button className="lk" onClick=${onCrear}>Crear caminata</button></div>
+  </div>
+  <button className="pc1 pn-racha" onClick=${onLogros}>${GI('fuego',34)}<span><b>Racha actual: ${racha} ${racha===1?'día':'días'}</b><small>Ver tus logros</small></span><strong>›</strong></button></div>`}
 const TABS=[['inicio','Inicio'],['ranking','Explorar'],['caminatas','Caminatas'],['desafio','Desafío'],['premios','Ranking']];
-const IcoNav={ranking:I('users'),inicio:I('home'),caminatas:I('pin'),premios:I('gift'),desafio:I('target')};
-const Nav=({tab,onTab})=>{const nl=useSinLeer(),punto={ranking:nl()};return h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${(tab===k?'on':'')+(punto[k]?' nl':'')} data-n=${punto[k]} aria-label=${n+(punto[k]?', '+punto[k]+' mensajes sin leer':'')} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${k==='premios'?h`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4v3h-4z"/></svg>`:IcoNav[k]}<span>${n}</span></button>`)}</nav>`};
+const Nav=({tab,onTab})=>{const nl=useSinLeer(),punto={ranking:nl()};return h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${(tab===k?'on':'')+(punto[k]?' nl':'')} data-n=${punto[k]} aria-label=${n+(punto[k]?', '+punto[k]+' mensajes sin leer':'')} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${GI({inicio:'casa',ranking:'gente',caminatas:'pin',desafio:'diana',premios:'copa'}[k],28)}<span>${n}</span></button>`)}</nav>`};
 function Planes({onCerrar}){
  useEffect(()=>{const k=e=>e.key==='Escape'&&onCerrar();addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
  return h`<div className="velo" onClick=${onCerrar}><div className="hoja planes" role="dialog" aria-modal="true" aria-label="Planes" onClick=${e=>e.stopPropagation()}>
@@ -1433,9 +1483,8 @@ function App(){
    if(m){Promise.resolve(sb.rpc('pa_evento',{p_tipo:'creo',p_caminata:String(m.id),p_lugar:d.lugar,p_lat:d.lat,p_lng:d.lng,p_cuando:d.cuando})).then(()=>evs()).catch(()=>{});toast(await invitarTodos(m.id,d.lat,d.lng))}}};
  const bienvenida=h`<div className="vacio"><b style=${{fontSize:14.4,fontWeight:600}}>Sumate a caminatas y ganá premios</b><p className="sm">Entrá con Google para ver la actividad de la comunidad, sumarte a caminatas y chatear.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
-    <div className="saludo-fila"><p className="saludo">Bienvenido${logueado&&nombre?', '+nombre:''}</p><button className="lk crear-lk" onClick=${crear}>¿Querés crear caminata?</button></div>
-    ${logueado&&sem?h`<button className="lk sem-huellas" onClick=${()=>sTab('desafio')}>${sem.otro?(sem.mia?sem.otro+' y vos ya dejaron su huella':sem.otro+' ya dejó su huella, ¡falta la tuya!'):sem.mia?'¡Tu huella ya está!':'Todavía no hay huellas esta semana. Dejá la primera'} 👣</button>`:null}
-    <${Carrusel} logueado=${logueado} dias=${dias} onPerfiles=${()=>sTab('ranking')} onHuellas=${()=>sTab('desafio')}>${hc&&hc.cupo>=CUPO_GENERAL&&/obelisco/i.test(hc.lugar)?h`<div className="obe"><div className="obe-img" aria-hidden="true"></div><div className="obe-txt">
+    <${Panel} nombre=${nombre} logueado=${logueado} xp=${g.xp} racha=${racha} ranking=${D&&D.ranking} onHuella=${()=>sTab('desafio')} onExplorar=${()=>{sFiltro('usuarios');sTab('caminatas')}} onCrear=${crear} onRanking=${()=>sTab('premios')} onLogros=${()=>sLogros(true)}/>
+<${Carrusel} logueado=${logueado} dias=${dias} onPerfiles=${()=>sTab('ranking')} onHuellas=${()=>sTab('desafio')}>${hc&&hc.cupo>=CUPO_GENERAL&&/obelisco/i.test(hc.lugar)?h`<div className="obe"><div className="obe-img" aria-hidden="true"></div><div className="obe-txt">
       <span className="obe-tag">Caminata general en:</span>
       <div className="obe-lugar">${I('pin')}<${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/></div>
       <div className="obe-cuando"><span>${I('cal')} ${new Date(hc.cuando).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'short'})}</span><span><svg className="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg> ${new Date(hc.cuando).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</span></div>
@@ -1449,8 +1498,7 @@ function App(){
      :h`<div className="hp"><span className="hk">Próxima caminata</span><b className="hv">Todavía no hay caminatas abiertas</b><button className="btn" onClick=${crear}>Crear la primera ›</button></div>`}<//>
     ${otraMia?h`<button className="hmine" onClick=${()=>sChat(otraMia)}><span>${I('users')} Tu próxima caminata: <b>${otraMia.lugar}</b> · ${cuandoTx(otraMia.cuando)}</span><span>Ver chat ›</span></button>`:null}
     <//>
-   <button className="huella" onClick=${()=>sTab('desafio')}><${Huellas}/><span><small>Desafío</small><b>Dejá huella por donde pases hoy</b></span><i aria-hidden="true">›</i></button>
-   <${Fijas} toast=${toast} logueado=${logueado} entrar=${google} max=${3} onVer=${()=>{sFiltro('fijas');sTab('caminatas')}}/>
+      <${Fijas} toast=${toast} logueado=${logueado} entrar=${google} max=${3} onVer=${()=>{sFiltro('fijas');sTab('caminatas')}}/>
    <div className="sech c"><h2>${I('users')} Explorar</h2><button className="lk" onClick=${()=>sTab('ranking')}>Ver todos ›</button></div>
    ${logueado?h`<${PerfilesMini} onVer=${()=>sTab('ranking')}/>`:h`<p className="sm mini-vacio">Entrá con Google para ver perfiles.</p>`}
    ${FOTOS_CAMINATAS.length?h`<div className="sech c"><h2>${I('camera')} Últimas caminatas</h2></div><div className="fotos">${FOTOS_CAMINATAS.map(f=>h`<img key=${f} src=${f} alt="Foto de una caminata anterior" loading="lazy"/>`)}</div>`:null}
