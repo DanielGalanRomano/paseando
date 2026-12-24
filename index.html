@@ -873,6 +873,10 @@ html body .pn .pc1:not(#_){border:2px solid #cfe6fb;border-radius:18px;backgroun
 .pn-hola img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #fff}
 .pn-hola em{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#1c8ff0;padding:6px 10px 10px;border-radius:10px 10px 24px 24px;text-align:center}
 .pn-hola em strong{display:block;font-size:22px;line-height:1}
+.cpp{position:fixed;z-index:4000;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);transform:translateX(-50%);width:min(320px,calc(100% - 32px));box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 16px;border-radius:24px;background:#fff;box-shadow:0 14px 40px rgba(4,40,83,.28);text-align:center;cursor:pointer;animation:cpp .4s ease-out}
+.cpp b{font-size:34px;color:#D4A32C}.cpp strong{font-size:20px;color:#111}.cpp span{font-size:14px;color:#6b737a}
+@keyframes cpp{from{opacity:0;transform:translate(-50%,-16px) scale(.95)}}
+@media (prefers-reduced-motion:reduce){.cpp{animation:none}}
 .pn-hola>span>.pn-pts{display:block;text-align:left;font-weight:800;font-variant-numeric:tabular-nums}
 html body .pn .pn-hola:not(#_):not(#__){background:#fff}.pn .pn-hola img{border-color:#e2f2ff}
 .pn-reto b{font-size:20px}
@@ -1544,8 +1548,32 @@ function AvisoVip({dias,onIr}){
 /* ---------- Pateando Points ---------- */
 function usePuntos(quien){
  const[w,sW]=useState(null);
- useEffect(()=>{const f=()=>q(sb.rpc('pa_puntos_billetera')).then(sW).catch(()=>{});f();addEventListener('pa-huella',f);return()=>removeEventListener('pa-huella',f)},[quien]);
+ useEffect(()=>{const f=()=>q(sb.rpc('pa_puntos_billetera')).then(sW).catch(()=>{});f();addEventListener('pa-huella',f);addEventListener('pa-puntos',f);return()=>{removeEventListener('pa-huella',f);removeEventListener('pa-puntos',f)}},[quien]);
  return w}
+function CartelPuntos(){
+ const[cola,sC]=useState([]),m=cola[0];
+ useEffect(()=>{let vivo=true,vistos=null,espera;
+  const mirar=async()=>{try{
+   const{data:{session}}=await sb.auth.getSession();if(!session||!vivo)return;
+   const w=await q(sb.rpc('pa_puntos_billetera'));if(!w||!vivo)return;
+   const clave='pa_pp_vistos_'+session.user.id;
+   if(!vistos)try{const g=JSON.parse(localStorage.getItem(clave));if(g)vistos=new Set(g)}catch(e){}
+   const ids=w.movimientos.map(x=>x.id);
+   const nuevos=vistos?w.movimientos.filter(x=>!vistos.has(x.id)):[];
+   vistos=new Set([...(vistos||[]),...ids]);
+   try{localStorage.setItem(clave,JSON.stringify([...vistos].slice(-200)))}catch(e){}
+   const grandes=nuevos.filter(x=>x.puntos>10).reverse();
+   if(grandes.length)sC(c=>[...c,...grandes]);
+   if(nuevos.length)dispatchEvent(new Event('pa-puntos'));
+  }catch(e){}};
+  let fila=Promise.resolve();const turno=()=>{fila=fila.then(mirar)};
+  const pronto=()=>{clearTimeout(espera);espera=setTimeout(turno,1500)};
+  turno();addEventListener('pa-huella',turno);addEventListener('click',pronto,true);
+  const i=setInterval(()=>{document.hidden||turno()},20000);
+  return()=>{vivo=false;clearInterval(i);clearTimeout(espera);removeEventListener('pa-huella',turno);removeEventListener('click',pronto,true)}},[]);
+ useEffect(()=>{if(!m)return;const t=setTimeout(()=>sC(c=>c.slice(1)),2500);return()=>clearTimeout(t)},[m]);
+ if(!m)return null;
+ return h`<div className="cpp" role="status" key=${m.id} onClick=${()=>sC(c=>c.slice(1))}><b>🏆 +${m.puntos}</b><strong>${/desaf|misi|primera huella/i.test(m.texto)?'¡Desafío cumplido!':m.texto}</strong><span>Ganaste ${m.puntos} Pateando Points</span></div>`}
 function PuntosHola({saldo}){
  return h`<span key=${saldo} className="pn-pts"><strong style=${{fontSize:'28px',lineHeight:1.1,verticalAlign:'middle'}}>${nfmt(saldo)}</strong> Pateando Points</span>`}
 function Billetera(){
@@ -1677,6 +1705,7 @@ function App(){
   ${logros?h`<div className="velo" onClick=${()=>sLogros(false)}><div className="hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sLogros(false)}>${I('x')}</button><${Logros} g=${g} racha=${racha}/></div></div>`:null}
   ${chat?h`<${ChatCaminata} c=${chat} toast=${toast} onCerrar=${()=>sChat(null)}/>`:null}
   ${loc?h`<${VerMapa} loc=${loc} onCerrar=${()=>sLoc(null)}/>`:null}
+  ${logueado?h`<${CartelPuntos}/>`:null}
   ${LINK_GRUPO_VIP&&logueado?h`<${AvisoVip} dias=${dias} onIr=${()=>{sTab('inicio');setTimeout(()=>{const e=document.getElementById('grupo-vip');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},100)}}/>`:null}
   ${tt?h`<div className="tt" role="status">${tt}</div>`:null}</div>`}
 if(tokenBaja)q(sb.rpc('pa_baja',{p_token:tokenBaja})).then(()=>alert('Listo, no te vamos a mandar más invitaciones.')).catch(()=>alert('No pudimos darte de baja. Probá de nuevo.'));
