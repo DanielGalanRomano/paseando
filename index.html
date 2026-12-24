@@ -934,6 +934,9 @@ html body .hero:not(.mini) .tbar{margin-bottom:18px}
 .pm p strong{color:var(--gx)}
 .pm .cerrado{display:flex;align-items:center;justify-content:space-between;background:var(--soft);color:var(--mut);padding:16px 18px}
 .pm .cerrado b{font-size:17px}
+/* Inicio: botón más azul y pegado a la imagen */
+.bienv>div{justify-content:flex-start!important;padding-top:18px!important}
+.bienv>div .btn{background:linear-gradient(120deg,#1E9BF0 0%,#1F6FD0 50%,#174A9E 100%)!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -1326,7 +1329,7 @@ function Descubrir({toast}){
 const LINK_GRUPO_VIP='https://chat.whatsapp.com/KwnHmDom83B3jNkP06dlm8?s=cl&p=i&iam=2';
 function Bienvenida({onEntrar}){
  const[ver,sV]=useState(true);
- return ver?h`<div className="bienv"><img src="bienvenida.jpg" alt="Pateando! VIP. Conocé personas. Conectá caminando."/><div><button className="btn" onClick=${onEntrar}>Ingresar</button></div></div>`:null}
+ return ver?h`<div className="bienv"><img src="bienvenida.jpg" alt="Pateando! VIP. Conocé personas. Conectá caminando."/><div><button className="btn" onClick=${onEntrar}>Dar el primer paso</button></div></div>`:null}
 function ChatCaminata({c,toast,onCerrar}){
  const[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false),fin=useRef();
  const[an,sAn]=useState(null);
