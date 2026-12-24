@@ -1175,12 +1175,12 @@ const NIV_IC=[I('sprout'),I('walk'),I('bolt'),I('gift')];
 function Logros({g,racha}){
  const[boom,sB]=useState(false);
  let n=0;LV.forEach((l,i)=>{if(g.xp>=l[0])n=i});const sig=LV[n+1],gano=!sig;
- useEffect(()=>{try{const antes=localStorage.getItem('pa_nivel');if(antes!==null&&n>+antes)sB(true);localStorage.setItem('pa_nivel',n)}catch(e){}},[n]);
+ useEffect(()=>{if(!g.listo)return;try{const antes=localStorage.getItem('pa_nivel_pts');if(antes!==null&&n>+antes)sB(true);localStorage.setItem('pa_nivel_pts',n)}catch(e){}},[n,g.listo]);
  const ini=LV[n][0],tramo=gano?1:Math.min(1,(g.xp-ini)/(sig[0]-ini)),C=2*Math.PI*44,meta=LV[3][0],tot=Math.min(100,g.xp/meta*100);
  const hechas=INSIGNIAS.filter(i=>i[3](g)).length;
  return h`<div className="lg">
-  <div className="lg-top"><h2>${gano?'¡Meta lograda!':LV[n][1]}</h2><b>${g.xp} XP</b></div>
-  <p className="lg-sub">${gano?h`${PREMIO}. Avisanos para reclamarlo.`:h`Te faltan <b>${sig[0]-g.xp} XP</b> para <b>${sig[1]}</b>`}</p>
+  <div className="lg-top"><h2>${gano?'¡Meta lograda!':LV[n][1]}</h2><b>${g.xp} pts</b></div>
+  <p className="lg-sub">${gano?h`${PREMIO}. Avisanos para reclamarlo.`:h`Te faltan <b>${sig[0]-g.xp} puntos</b> para <b>${sig[1]}</b>`}</p>
   <div className="lg-track"><div className="lg-tbar"><i style=${{width:Math.max(3,tot)+'%'}}></i></div>
    ${LV.map(([pts],i)=>h`<span key=${i} className=${'lg-nd'+(g.xp>=pts?' on':'')} style=${{left:(pts/meta*100)+'%'}}><em>${NIV_IC[i]}</em><small>${pts}</small></span>`)}</div>
   <div className="lg-bh"><h3>Insignias</h3><small>${hechas}/${INSIGNIAS.length}</small></div>
@@ -1489,7 +1489,7 @@ function Panel({g,nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,o
  const top=(ranking||[]).slice(0,3),mio=(ranking||[]).find(x=>x.soy_yo);
  const barra=v=>h`<span className="pg"><i style=${{width:v+'%'}}></i></span>`;
  return h`<div className="pn">
-  <button className="pc1 pn-hola" onClick=${onLogros}><img src=${yo.foto||FOTO} alt="" referrerPolicy="no-referrer"/><span><b>¡Hola${logueado&&nombre?', '+nombre:''}! 👋</b>${logueado?h`<span className="pn-ins">${INSIGNIAS.filter(x=>x[3](g)).map(x=>h`<i key=${x[1]} title=${x[1]} aria-label=${'Insignia '+x[1]}>${x[0]}</i>`)}</span>`:null}<span>Tu próxima huella te espera.</span>${logueado?h`<${PuntosHola}/>`:null}${barra(pct)}<small>${100-pct} XP para el nivel ${nivel+1}</small></span><em>Nivel<strong>${nivel}</strong></em></button>
+  <button className="pc1 pn-hola" onClick=${onLogros}><img src=${yo.foto||FOTO} alt="" referrerPolicy="no-referrer"/><span><b>¡Hola${logueado&&nombre?', '+nombre:''}! 👋</b>${logueado?h`<span className="pn-ins">${INSIGNIAS.filter(x=>x[3](g)).map(x=>h`<i key=${x[1]} title=${x[1]} aria-label=${'Insignia '+x[1]}>${x[0]}</i>`)}</span>`:null}<span>Tu próxima huella te espera.</span>${logueado?h`<${PuntosHola} saldo=${xp}/>`:null}${barra(pct)}<small>Te faltan ${100-pct} puntos para el nivel ${nivel+1}</small></span><em>Nivel<strong>${nivel}</strong></em></button>
   <button className="pc1 pn-reto" onClick=${onHuella}>${GI('pie',58)}<span><small>${GI('copa',14)} Tu desafío de hoy</small><b>${yo.hoy?'¡Desafío cumplido!':'Dejá tu huella'}</b><span>${yo.hoy?'Volvé mañana por otra.':'Marcá por dónde pasaste.'}</span>${barra(yo.hoy?100:0)}${yo.hoy?null:h`<span className="cta">Completar desafío</span>`}</span></button>
   <div className="pn-dos">
    <button className="pc1 pn-rank" onClick=${onRanking}><b>${GI('copa',22)} Ranking</b>${top.map((x,i)=>h`<span key=${i} className=${x.soy_yo?'yo':''}><i>${i+1}.</i><u>${x.nombre}</u><strong>${x.dias||0} d</strong></span>`)}</button>
@@ -1541,14 +1541,11 @@ function AvisoVip({dias,onIr}){
  useEffect(()=>{if(dias<5)return;try{if(localStorage.getItem('pa_vip_aviso'))return;localStorage.setItem('pa_vip_aviso','1')}catch(e){}sV(true)},[dias]);
  return ver?h`<div className="tvip" role="status"><div><b>¡Felicitaciones, ya sos VIP!</b><button className="ir" onClick=${()=>{sV(false);onIr()}}>Sumate al grupo de WhatsApp</button></div><button aria-label="Cerrar" onClick=${()=>sV(false)}>✕</button></div>`:null}
 /* ---------- Pateando Points ---------- */
-function usePuntos(){
+function usePuntos(quien){
  const[w,sW]=useState(null);
- useEffect(()=>{const f=()=>q(sb.rpc('pa_puntos_billetera')).then(sW).catch(()=>{});f();addEventListener('pa-huella',f);return()=>removeEventListener('pa-huella',f)},[]);
+ useEffect(()=>{const f=()=>q(sb.rpc('pa_puntos_billetera')).then(sW).catch(()=>{});f();addEventListener('pa-huella',f);return()=>removeEventListener('pa-huella',f)},[quien]);
  return w}
-function PuntosHola(){
- const w=usePuntos();
- if(!w)return null;
- const saldo=w.puntos+w.dividendos;
+function PuntosHola({saldo}){
  return h`<span key=${saldo} className="pn-pts"><strong style=${{fontSize:'2em',lineHeight:1.1,verticalAlign:'middle'}}>${nfmt(saldo)}</strong> Pateando Points</span>`}
 function Billetera(){
  const w=usePuntos();
@@ -1594,6 +1591,7 @@ function App(){
  useEffect(()=>{if(ready)q(sb.rpc('pa_companeros')).then(sReales).catch(()=>{})},[ready]);
  const limRef=useRef(30);limRef.current=lim;
  const yo=D&&D.yo,logueado=!!yo;
+ const bill=usePuntos(logueado),saldo=bill?bill.puntos+bill.dividendos:0;
   const toast=m=>{sTt(m);setTimeout(()=>sTt(''),3500)};
  const abiertas=async()=>{try{const r=(await q(sb.rpc('pa_abiertas')))||[];sAbs(r);return r}catch(e){return[]}};
  const evs=async()=>{try{const r=(await q(sb.rpc('pa_actividad',{p_limit:limRef.current,p_offset:0})))||[];sEv(r);return r}catch(e){return[]}};
@@ -1616,7 +1614,7 @@ function App(){
  const prevG=useRef({});
  useEffect(()=>{const p=prevG.current,n={};ab.forEach(c=>{if(!c.mi_solicitud)return;n[c.id]=c.anotados;const a=p[c.id];if(a!==undefined&&c.anotados>a)toast(c.anotados>=c.cupo?'¡Se completó el grupo de “'+c.lugar+'”!':'Alguien se sumó a “'+c.lugar+'” · faltan '+(c.cupo-c.anotados))});prevG.current=n},[ab]);
  if(!ready)return h`<div className="app"><div className="sk"></div></div>`;
- const mio=D&&D.ranking.find(r=>r.soy_yo),cump=mio?mio.cumplidas:0,dias=yo?yo.premio/10:0,g={c:cump,dias,xp:yo?yo.premio+50*cump:0},racha=yo?yo.racha:0;
+ const mio=D&&D.ranking.find(r=>r.soy_yo),cump=mio?mio.cumplidas:0,dias=yo?yo.premio/10:0,g={c:cump,dias,xp:yo?saldo:0,listo:!!bill},racha=yo?yo.racha:0;
  const{coords,items}=armarActividad(ev,ab,ahora);
  const futuras=ab.filter(c=>new Date(c.cuando)>ahora).sort((a,b)=>(String(b.id)===invitada())-(String(a.id)===invitada())||new Date(a.cuando)-new Date(b.cuando));
  const mias=futuras.filter(c=>c.mi_solicitud);
