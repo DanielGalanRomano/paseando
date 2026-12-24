@@ -1503,7 +1503,7 @@ function Billetera(){
   ${w.movimientos.length?w.movimientos.map(m=>h`<div className="pp-mov" key=${m.id}><span>${m.texto}<small>${new Date(m.creado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small></span><strong>+${m.puntos}</strong></div>`):h`<p className="sm">Dejá una huella para sumar tus primeros puntos.</p>`}
   <div className="pp-frase"><p>En Pateando, cada acción cuenta.</p><b>Vos sumás.<br/>Todos crecen.</b><small>Son puntos virtuales de participación: no se cambian por dinero.</small></div>
  </section>`}
-const TABLA_PP=[['Abrir la app',2,1,'1 por día',1],['Crear una caminata',30,21,'1 por caminata'],['Sumarte a una caminata',15,11,'1 por caminata'],['Dejar una huella',10,7,'3 por día',1],['Comentar una huella',5,4,'5 por día'],['Enviar o responder un mensaje',2,1,'10 por día'],['Completar el perfil',20,14,'1 vez'],['Invitar a un amigo que se registra',50,35,'con cuenta verificada'],['Publicar una foto',10,7,''],['Misión diaria: primera huella',20,14,'1 por día',1]];
+const TABLA_PP=[['Abrir la app',2,1,'1 por día',1],['Crear una caminata',30,21,'1 por caminata',1],['Sumarte a una caminata',15,11,'1 por caminata',1],['Dejar una huella',10,7,'3 por día',1],['Comentar una huella',5,4,'5 por día'],['Enviar o responder un mensaje',2,1,'10 por día'],['Completar el perfil',20,14,'1 vez'],['Invitar a un amigo que se registra',50,35,'con cuenta verificada'],['Publicar una foto',10,7,''],['Misión diaria: primera huella',20,14,'1 por día',1]];
 const TablaPuntos=()=>h`<section className="pt"><h2>Cómo sumar puntos</h2>
  <table><thead><tr><th>Acción</th><th>Puntos</th><th>Para vos</th></tr></thead><tbody>${TABLA_PP.map(([a,p,v,l,on])=>h`<tr key=${a} className=${on?'':'off'}><td>${a}<small>${[l,on?'':'Próximamente'].filter(Boolean).join('. ')}</small></td><td>${p}</td><td>+${v}</td></tr>`)}</tbody></table>
  <p className="sm">El resto de cada acción va al fondo común.</p></section>`;
@@ -1517,9 +1517,6 @@ function App(){
    sSem({otro:otro&&(otro.nombre||'').trim().split(' ')[0],mia:data.some(x=>x.user_id===session.user.id)})
   }catch(e){}})()},[ready,tab,D&&D.yo&&1]);
  useEffect(()=>{if(ready)q(sb.rpc('pa_companeros')).then(sReales).catch(()=>{})},[ready]);
- const[pr,sPr]=useState(null);
- useEffect(()=>{if(tab==='premios'&&D&&D.ranking.length)q(sb.rpc('pa_puntos_ranking',{p_nombres:D.ranking.map(x=>x.nombre)})).then(sPr).catch(()=>{})},[tab,D]);
- const ptsDe=x=>{const v=pr&&(x.soy_yo?pr.yo:pr.por_nombre[x.nombre]);return v==null?'–':nfmt(v)};
  const limRef=useRef(30);limRef.current=lim;
  const yo=D&&D.yo,logueado=!!yo;
   const toast=m=>{sTt(m);setTimeout(()=>sTt(''),3500)};
@@ -1586,7 +1583,7 @@ function App(){
   :tab==='desafio'?h`<${Top} mini ...${top}><div className="htit"><h1>Desafío</h1><p>Contá por dónde pasaste.</p></div><//><${Barrios}/><${Desafio} toast=${toast} logueado=${logueado} entrar=${google}/>`
   :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y cómo sumar puntos.</p></div><//>
    <div className="rk2"><div className="podio">${[...((D&&D.ranking)||[])].sort((a,b)=>b.dias-a.dias).slice(0,3).map((x,i)=>h`<div key=${x.puesto} className=${'p'+(i+1)}><i>${(x.nombre||'?')[0]}</i><em>${i+1}</em><b>${x.nombre}</b><small>${x.dias} ${x.dias===1?'día':'días'}</small></div>`)}</div><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Puntos</b></div>
-   ${[...((D&&D.ranking)||[])].sort((a,b)=>b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}<${Vip} d=${x.dias}/></span><span>${x.dias}</span><span>${ptsDe(x)}</span></div>`)}
+   ${[...((D&&D.ranking)||[])].sort((a,b)=>b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}<${Vip} d=${x.dias}/></span><span>${x.dias}</span><span>${nfmt(x.saldo)}</span></div>`)}
    ${D&&D.ranking.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}<${TablaPuntos}/></div>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
