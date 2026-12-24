@@ -887,6 +887,11 @@ html body .pn-cerca .btn{min-height:34px;height:34px;font-size:11px;margin:auto 
 .pn-racha strong{font-size:24px}
 .nav .gi{display:block;margin:0 auto}
 .nav button:not(.on) .gi{opacity:.75}
+.barrios{margin:12px 14px;padding:14px;border:2px solid #cfe6fb;border-radius:18px;background:#e2f2ff;color:#0b2c5a;text-align:center}
+.barrios b{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.barrios strong{display:block;font-size:28px;margin-top:6px}
+.barrios p{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 0;font-size:12px}
+.barrios p span{background:#fff;border-radius:99px;padding:3px 10px}
 </style>
 </head>
 <body>
@@ -1352,7 +1357,7 @@ function Desafio({toast,logueado,entrar}){
    let lugar='Punto en el mapa';
    try{const j=await(await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=es&lat='+lat+'&lon='+lng)).json();
     lugar=j.name||(j.address&&(j.address.road||j.address.suburb))||lugar}catch(e){}
-   try{await q(sb.from('pa_paradas').insert({lat,lng,lugar}));await cargar();if(mapa.current)mapa.current.setView([lat,lng],16)}
+   try{await q(sb.from('pa_paradas').insert({lat,lng,lugar}));dispatchEvent(new Event('pa-huella'));await cargar();if(mapa.current)mapa.current.setView([lat,lng],16)}
    catch(e){toast('No pudimos publicar. Esperá unos minutos y probá de nuevo')}
    sO(false)},()=>{sO(false);toast('No pudimos obtener tu ubicación. Revisá los permisos')},{enableHighAccuracy:true,timeout:15000})};
  const borrar=async id=>{try{await q(sb.from('pa_paradas').delete().eq('id',id));cargar()}catch(e){toast('No se pudo borrar')}};
@@ -1414,6 +1419,24 @@ function Panel({nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,onR
    <div className="pc1 pn-cerca"><b>${GI('pin',22)} Caminatas</b><span>Encontrá gente con ganas de salir.</span><button className="btn" onClick=${onExplorar}>Explorar →</button><button className="lk" onClick=${onCrear}>Crear caminata</button></div>
   </div>
   <button className="pc1 pn-racha" onClick=${onLogros}>${GI('fuego',34)}<span><b>Racha actual: ${racha} ${racha===1?'día':'días'}</b><small>Ver tus logros</small></span><strong>›</strong></button></div>`}
+function Barrios(){
+ const[l,sL]=useState(null),[v,sV]=useState(0);
+ useEffect(()=>{const f=()=>sV(x=>x+1);addEventListener('pa-huella',f);return()=>removeEventListener('pa-huella',f)},[]);
+ useEffect(()=>{let vivo=true;(async()=>{try{
+  const{data:{session}}=await sb.auth.getSession();if(!session)return;
+  const r=await q(sb.from('pa_paradas').select('lat,lng').eq('user_id',session.user.id).order('creado',{ascending:false}).limit(100))||[];
+  let cache={};try{cache=JSON.parse(localStorage.getItem('pa_barrios'))||{}}catch(e){}
+  const set=new Set();let pedidos=0;
+  for(const x of r){const k=(+x.lat).toFixed(3)+','+(+x.lng).toFixed(3);
+   if(!cache[k]&&pedidos<20){if(pedidos++)await new Promise(o=>setTimeout(o,1100));if(!vivo)return;
+    try{const a=(await(await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=es&lat='+x.lat+'&lon='+x.lng)).json()).address||{};
+     const b=a.suburb||a.neighbourhood||a.quarter||a.town||a.city||a.village;if(b)cache[k]=b}catch(e){}}
+   if(cache[k]){set.add(cache[k]);if(vivo)sL([...set])}}
+  try{localStorage.setItem('pa_barrios',JSON.stringify(cache))}catch(e){}
+  if(vivo)sL([...set])
+ }catch(e){}})();return()=>{vivo=false}},[v]);
+ if(!l)return null;
+ return h`<div className="barrios"><b>${GI('pin',22)} Tus huellas nos dicen en qué barrios estuviste</b>${l.length?h`<strong>${l.length} ${l.length===1?'barrio':'barrios'}</strong><p>${l.map(n=>h`<span key=${n}>${n}</span>`)}</p>`:h`<p>Dejá tu primera huella y descubrilo.</p>`}</div>`}
 const TABS=[['inicio','Inicio'],['ranking','Explorar'],['caminatas','Caminatas'],['desafio','Desafío'],['premios','Ranking']];
 const Nav=({tab,onTab})=>{const nl=useSinLeer(),punto={ranking:nl()};return h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${(tab===k?'on':'')+(punto[k]?' nl':'')} data-n=${punto[k]} aria-label=${n+(punto[k]?', '+punto[k]+' mensajes sin leer':'')} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${GI({inicio:'casa',ranking:'gente',caminatas:'pin',desafio:'diana',premios:'copa'}[k],28)}<span>${n}</span></button>`)}</nav>`};
 function Planes({onCerrar}){
@@ -1509,7 +1532,7 @@ function App(){
    <div className="chips2 tipos" role="group" aria-label="Filtrar caminatas">${[['fijas','Caminatas fijas'],['generales','Caminatas generales'],['usuarios','Caminatas de usuarios']].map(([k,n])=>h`<button key=${k} className=${filtro===k?'on':''} aria-pressed=${filtro===k} onClick=${()=>sFiltro(k)}>${n}</button>`)}</div>
    ${filtro==='fijas'?h`<${Fijas} toast=${toast} logueado=${logueado} entrar=${google}/>`:(()=>{const gral=filtro==='generales',l=futuras.filter(c=>(c.cupo>=CUPO_GENERAL)===gral);
      return l.length?h`<div className="wl">${l.map(card)}</div>`:h`<div className="nada"><b>${gral?'Todavía no hay caminata general programada':'Todavía no hay caminatas de usuarios'}</b><p className="sm">${gral?'Cuando haya una en el Obelisco, la vas a ver acá.':'Creá una y otras personas se suman.'}</p></div>`})()}`
-  :tab==='desafio'?h`<${Top} mini ...${top}><div className="htit"><h1>Desafío</h1><p>Contá por dónde pasaste.</p></div><//><${Desafio} toast=${toast} logueado=${logueado} entrar=${google}/>`
+  :tab==='desafio'?h`<${Top} mini ...${top}><div className="htit"><h1>Desafío</h1><p>Contá por dónde pasaste.</p></div><//><${Barrios}/><${Desafio} toast=${toast} logueado=${logueado} entrar=${google}/>`
   :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y caminatas hechas.</p></div><//>
    <div className="rk2"><div className="podio">${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).slice(0,3).map((x,i)=>h`<div key=${x.puesto} className=${'p'+(i+1)}><i>${(x.nombre||'?')[0]}</i><em>${i+1}</em><b>${x.nombre}</b><small>${x.cumplidas} caminatas</small></div>`)}</div><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Caminatas</b></div>
    ${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}<${Vip} d=${x.dias}/></span><span>${x.dias}</span><span>${x.cumplidas}</span></div>`)}
