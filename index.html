@@ -1549,7 +1549,7 @@ function PuntosHola(){
  const w=usePuntos();
  if(!w)return null;
  const saldo=w.puntos+w.dividendos;
- return h`<span key=${saldo} className="pn-pts">${nfmt(saldo)} Pateando Points</span>`}
+ return h`<span key=${saldo} className="pn-pts"><strong style=${{fontSize:'2em',lineHeight:1.1,verticalAlign:'middle'}}>${nfmt(saldo)}</strong> Pateando Points</span>`}
 function Billetera(){
  const w=usePuntos();
  if(!w)return null;
