@@ -1462,7 +1462,7 @@ function AvisoVip({dias,onIr}){
  useEffect(()=>{if(dias<5)return;try{if(localStorage.getItem('pa_vip_aviso'))return;localStorage.setItem('pa_vip_aviso','1')}catch(e){}sV(true)},[dias]);
  return ver?h`<div className="tvip" role="status"><div><b>¡Felicitaciones, ya sos VIP!</b><button className="ir" onClick=${()=>{sV(false);onIr()}}>Sumate al grupo de WhatsApp</button></div><button aria-label="Cerrar" onClick=${()=>sV(false)}>✕</button></div>`:null}
 function App(){
- const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[planes,sPlanes]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('fijas'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null),[sem,sSem]=useState(null);
+ const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[planes,sPlanes]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('generales'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null),[sem,sSem]=useState(null);
  useEffect(()=>{if(!ready||tab!=='inicio')return;(async()=>{try{
    const{data:{session}}=await sb.auth.getSession();if(!session)return sSem(null);
    const{data,error}=await sb.from('pa_paradas').select('user_id,nombre').gte('creado',new Date(Date.now()-7*864e5).toISOString()).order('creado',{ascending:false}).limit(200);
@@ -1522,7 +1522,7 @@ function App(){
      :h`<div className="hp"><span className="hk">Próxima caminata</span><b className="hv">Todavía no hay caminatas abiertas</b><button className="btn" onClick=${crear}>Crear la primera ›</button></div>`}<//>
     ${otraMia?h`<button className="hmine" onClick=${()=>sChat(otraMia)}><span>${I('users')} Tu próxima caminata: <b>${otraMia.lugar}</b> · ${cuandoTx(otraMia.cuando)}</span><span>Ver chat ›</span></button>`:null}
     <//>
-      <${Fijas} toast=${toast} logueado=${logueado} entrar=${google} max=${3} onVer=${()=>{sFiltro('fijas');sTab('caminatas')}}/>
+      
    <div className="sech c"><h2>${I('users')} Explorar</h2><button className="lk" onClick=${()=>sTab('ranking')}>Ver todos ›</button></div>
    ${logueado?h`<${PerfilesMini} onVer=${()=>sTab('ranking')}/>`:h`<p className="sm mini-vacio">Entrá con Google para ver perfiles.</p>`}
    ${FOTOS_CAMINATAS.length?h`<div className="sech c"><h2>${I('camera')} Últimas caminatas</h2></div><div className="fotos">${FOTOS_CAMINATAS.map(f=>h`<img key=${f} src=${f} alt="Foto de una caminata anterior" loading="lazy"/>`)}</div>`:null}
@@ -1530,8 +1530,8 @@ function App(){
    ${LINK_GRUPO_VIP&&logueado&&dias>=5?h`<div id="grupo-vip" className="grupo-vip"><p><b>¡Felicitaciones!</b> Ya sos parte de los usuarios activos y tenemos un grupo VIP de caminatas y encuentros. Te podés sumar tocando la imagen.</p><a href=${LINK_GRUPO_VIP} target="_blank" rel="noopener noreferrer"><img src="wp.png" alt="Sumarme al grupo VIP de WhatsApp"/></a></div>`:null}`
   :tab==='caminatas'?h`<${Top} mini ...${top}><div className="htit"><h1>Caminatas</h1><p>Sumate a una o creá la tuya.</p></div><//>
    <div className="top-act"><button className="btn" onClick=${crear}>＋ Crear caminata</button></div>
-   <div className="chips2 tipos" role="group" aria-label="Filtrar caminatas">${[['fijas','Caminatas fijas'],['generales','Caminatas generales'],['usuarios','Caminatas de usuarios']].map(([k,n])=>h`<button key=${k} className=${filtro===k?'on':''} aria-pressed=${filtro===k} onClick=${()=>sFiltro(k)}>${n}</button>`)}</div>
-   ${filtro==='fijas'?h`<${Fijas} toast=${toast} logueado=${logueado} entrar=${google}/>`:(()=>{const gral=filtro==='generales',l=futuras.filter(c=>(c.cupo>=CUPO_GENERAL)===gral);
+   <div className="chips2 tipos" role="group" aria-label="Filtrar caminatas">${[['generales','Caminatas generales'],['usuarios','Caminatas de usuarios']].map(([k,n])=>h`<button key=${k} className=${filtro===k?'on':''} aria-pressed=${filtro===k} onClick=${()=>sFiltro(k)}>${n}</button>`)}</div>
+   ${(()=>{const gral=filtro==='generales',l=futuras.filter(c=>(c.cupo>=CUPO_GENERAL)===gral);
      return l.length?h`<div className="wl">${l.map(card)}</div>`:h`<div className="nada"><b>${gral?'Todavía no hay caminata general programada':'Todavía no hay caminatas de usuarios'}</b><p className="sm">${gral?'Cuando haya una en el Obelisco, la vas a ver acá.':'Creá una y otras personas se suman.'}</p></div>`})()}`
   :tab==='desafio'?h`<${Top} mini ...${top}><div className="htit"><h1>Desafío</h1><p>Contá por dónde pasaste.</p></div><//><${Barrios}/><${Desafio} toast=${toast} logueado=${logueado} entrar=${google}/>`
   :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y caminatas hechas.</p></div><//>
@@ -1545,7 +1545,7 @@ function App(){
   <${Nav} tab=${tab} onTab=${t=>{sAct(false);sTab(t)}}/>
   ${act?h`<div className="velo-act" onClick=${()=>sAct(false)}><div className="panel-act" role="dialog" aria-label="Actividad de la comunidad" onClick=${e=>e.stopPropagation()}><div className="mh"><h2>Actividad</h2><button className="x" aria-label="Cerrar" onClick=${()=>sAct(false)}>${I('x')}</button></div><div className="cuerpo">
    ${!logueado?h`<div style=${{padding:'18px 14px 0'}}>${bienvenida}</div>`
-    :h`<${Resumen} racha=${racha} puntos=${g.xp} cump=${cump} prox=${[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]} onCaminatas=${()=>{const m=[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0];sFiltro(!m?'fijas':m.cupo>=CUPO_GENERAL?'generales':'usuarios');sAct(false);sTab('caminatas')}} onPersonas=${()=>{sAct(false);sTab('ranking')}} onLogros=${()=>sLogros(true)} onPremios=${()=>{sAct(false);sTab('premios')}}/>
+    :h`<${Resumen} racha=${racha} puntos=${g.xp} cump=${cump} prox=${[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0]} onCaminatas=${()=>{const m=[...mias].sort((a,b)=>new Date(a.cuando)-new Date(b.cuando))[0];sFiltro(!m?'generales':m.cupo>=CUPO_GENERAL?'generales':'usuarios');sAct(false);sTab('caminatas')}} onPersonas=${()=>{sAct(false);sTab('ranking')}} onLogros=${()=>sLogros(true)} onPremios=${()=>{sAct(false);sTab('premios')}}/>
     <div className="sech"><h2>${I('chat')} Lo que pasa en la comunidad</h2></div>
     ${items.length?h`<div className="fd">${items.map(e=>h`<${Evento} key=${e.id} e=${e} onMapa=${sLoc}/>`)}</div>${ev.length>=lim?h`<div className="top-act"><button className="btn s" onClick=${()=>sLim(lim+30)}>Ver más</button></div>`:null}`
     :h`<div className="nada"><b>Todavía no hay actividad</b><p className="sm">Cuando alguien cree una caminata o se sume, lo vas a ver acá.</p></div>`}`}</div></div></div>`:null}
