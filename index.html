@@ -1559,10 +1559,16 @@ function Billetera(){
   ${w.movimientos.length?w.movimientos.map(m=>h`<div className="pp-mov" key=${m.id}><span>${m.texto}<small>${new Date(m.creado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small></span><strong>+${m.puntos}</strong></div>`):h`<p className="sm">Dejá una huella para sumar tus primeros puntos.</p>`}
   <div className="pp-frase"><p>En Pateando, cada acción cuenta.</p><b>Vos sumás.<br/>Todos crecen.</b><small>Son puntos virtuales de participación: no se cambian por dinero.</small></div>
  </section>`}
-const TABLA_PP=[['Abrir la app',2,1,'1 por día',1],['Crear una caminata',30,21,'1 por caminata',1],['Sumarte a una caminata',15,11,'1 por caminata',1],['Dejar una huella',10,7,'3 por día',1],['Comentar una huella',5,4,'5 por día'],['Enviar o responder un mensaje',2,1,'10 por día'],['Completar el perfil',20,14,'1 vez'],['Invitar a un amigo que se registra',50,35,'con cuenta verificada'],['Publicar una foto',10,7,''],['Misión diaria: primera huella',20,14,'1 por día',1]];
+const TABLA_PP=[['Abrir la app',2,1,'1 por día',1],['Crear una caminata',30,21,'1 por caminata',1],['Sumarte a una caminata',15,11,'1 por caminata',1],['Dejar una huella',10,7,'3 por día',1],['Comentar una huella',5,4,'5 por día'],['Enviar o responder un mensaje',2,1,'10 por día',1],['Completar el perfil',20,14,'1 vez',1],['Invitar a un amigo que se registra',50,35,'con cuenta verificada',1],['Publicar una foto',10,7,''],['Misión diaria: primera huella',20,14,'1 por día',1]];
+const invitarAmigo=async()=>{const{data:{session}}=await sb.auth.getSession();
+ if(!session)return sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+ const url=location.origin+location.pathname+'?ref='+session.user.id;
+ try{if(navigator.share)await navigator.share({title:'Pateando',text:'Sumate a caminar en Pateando',url});else{await navigator.clipboard.writeText(url);alert('Link copiado')}}catch(e){}};
+try{const x=new URLSearchParams(location.search).get('ref');if(/^[0-9a-f-]{36}$/i.test(x||''))localStorage.setItem('pa_ref',x)}catch(e){}
 const TablaPuntos=()=>h`<section className="pt"><h2>Cómo sumar puntos</h2>
  <table><thead><tr><th>Acción</th><th>Puntos</th><th>Para vos</th></tr></thead><tbody>${TABLA_PP.map(([a,p,v,l,on])=>h`<tr key=${a} className=${on?'':'off'}><td>${a}<small>${[l,on?'':'Próximamente'].filter(Boolean).join('. ')}</small></td><td>${p}</td><td>+${v}</td></tr>`)}</tbody></table>
- <p className="sm">El resto de cada acción va al fondo común.</p></section>`;
+ <p className="sm">El resto de cada acción va al fondo común.</p>
+ <button className="btn" onClick=${invitarAmigo}>Invitar a un amigo</button></section>`;
 function ListaPremios(){
  const w=usePuntos(),saldo=w?w.puntos+w.dividendos:0,ok=saldo>=1000;
  const candado=h`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Premio bloqueado"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg>`;
@@ -1598,6 +1604,7 @@ function App(){
  useEffect(()=>{document.body.style.overflow='';const k=e=>{if(e.key==='Escape'){sPop(null);sMenu(false);sLogros(false);sChat(null);sAct(false)}};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
  useEffect(()=>{(async()=>{try{const{data:{session}}=await sb.auth.getSession();
   if(session&&!session.user.is_anonymous){const u=session.user.user_metadata||{};sNombre((u.full_name||u.name||'').split(' ')[0]);await load();
+   try{const x=localStorage.getItem('pa_ref');if(x){await q(sb.rpc('pa_referido',{p_padrino:x}));localStorage.removeItem('pa_ref')}}catch(e){}
    Promise.resolve(sb.rpc('pa_evento',{p_tipo:'cuenta'})).then(()=>evs()).catch(()=>{});evs();
    let borr=null;try{borr=JSON.parse(localStorage.getItem('pa_borrador'))}catch(e){}
    if(borr&&borr.modo==='crear')sPop('crear');
