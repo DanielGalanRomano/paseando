@@ -873,7 +873,8 @@ html body .pn .pc1:not(#_){border:2px solid #cfe6fb;border-radius:18px;backgroun
 .pn-hola img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #fff}
 .pn-hola em{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#1c8ff0;padding:6px 10px 10px;border-radius:10px 10px 24px 24px;text-align:center}
 .pn-hola em strong{display:block;font-size:22px;line-height:1}
-.pn-hola>span>.pn-pts{align-self:flex-start;background:#fff;color:#145F8E;border-radius:99px;padding:3px 10px;font-weight:800;font-variant-numeric:tabular-nums}
+.pn-hola>span>.pn-pts{display:block;text-align:left;font-weight:800;font-variant-numeric:tabular-nums}
+html body .pn .pn-hola:not(#_):not(#__){background:#fff}.pn .pn-hola img{border-color:#e2f2ff}
 .pn-reto b{font-size:20px}
 .pg{display:block;height:9px;border-radius:9px;background:#c5d5e6;overflow:hidden}
 .pg i{display:block;height:100%;background:linear-gradient(90deg,#00b9ff,#38a9cb)}
@@ -1489,7 +1490,7 @@ function Panel({g,nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,o
  const top=(ranking||[]).slice(0,3),mio=(ranking||[]).find(x=>x.soy_yo);
  const barra=v=>h`<span className="pg"><i style=${{width:v+'%'}}></i></span>`;
  return h`<div className="pn">
-  <button className="pc1 pn-hola" onClick=${onLogros}><img src=${yo.foto||FOTO} alt="" referrerPolicy="no-referrer"/><span><b>¡Hola${logueado&&nombre?', '+nombre:''}! 👋</b>${logueado?h`<span className="pn-ins">${INSIGNIAS.filter(x=>x[3](g)).map(x=>h`<i key=${x[1]} title=${x[1]} aria-label=${'Insignia '+x[1]}>${x[0]}</i>`)}</span>`:null}<span>Tu próxima huella te espera.</span>${logueado?h`<${PuntosHola} saldo=${xp}/>`:null}${barra(pct)}<small>Te faltan ${100-pct} puntos para el nivel ${nivel+1}</small></span><em>Nivel<strong>${nivel}</strong></em></button>
+  <button className="pc1 pn-hola" onClick=${onLogros}><img src=${yo.foto||FOTO} alt="" referrerPolicy="no-referrer"/><span><b>¡Hola${logueado&&nombre?', '+nombre:''}! 👋</b>${logueado?h`<span className="pn-ins">${INSIGNIAS.filter(x=>x[3](g)).map(x=>h`<i key=${x[1]} title=${x[1]} aria-label=${'Insignia '+x[1]}>${x[0]}</i>`)}</span>`:null}${logueado?h`<${PuntosHola} saldo=${xp}/>`:null}<span>Tu próxima huella te espera.</span>${barra(pct)}<small>Te faltan ${100-pct} puntos para el nivel ${nivel+1}</small></span><em>Nivel<strong>${nivel}</strong></em></button>
   <button className="pc1 pn-reto" onClick=${onHuella}>${GI('pie',58)}<span><small>${GI('copa',14)} Tu desafío de hoy</small><b>${yo.hoy?'¡Desafío cumplido!':'Dejá tu huella'}</b><span>${yo.hoy?'Volvé mañana por otra.':'Marcá por dónde pasaste.'}</span>${barra(yo.hoy?100:0)}${yo.hoy?null:h`<span className="cta">Completar desafío</span>`}</span></button>
   <div className="pn-dos">
    <button className="pc1 pn-rank" onClick=${onRanking}><b>${GI('copa',22)} Ranking</b>${top.map((x,i)=>h`<span key=${i} className=${x.soy_yo?'yo':''}><i>${i+1}.</i><u>${x.nombre}</u><strong>${x.dias||0} d</strong></span>`)}</button>
@@ -1546,7 +1547,7 @@ function usePuntos(quien){
  useEffect(()=>{const f=()=>q(sb.rpc('pa_puntos_billetera')).then(sW).catch(()=>{});f();addEventListener('pa-huella',f);return()=>removeEventListener('pa-huella',f)},[quien]);
  return w}
 function PuntosHola({saldo}){
- return h`<span key=${saldo} className="pn-pts"><strong style=${{fontSize:'2em',lineHeight:1.1,verticalAlign:'middle'}}>${nfmt(saldo)}</strong> Pateando Points</span>`}
+ return h`<span key=${saldo} className="pn-pts"><strong style=${{fontSize:'28px',lineHeight:1.1,verticalAlign:'middle'}}>${nfmt(saldo)}</strong> Pateando Points</span>`}
 function Billetera(){
  const w=usePuntos();
  if(!w)return null;
