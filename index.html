@@ -893,6 +893,22 @@ html body .pn-cerca .btn{min-height:34px;height:34px;font-size:11px;margin:auto 
 .barrios p{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 0;font-size:12px}
 .barrios p span{background:#fff;border-radius:99px;padding:3px 10px}
 html body .hero:not(.mini) .tbar{margin-bottom:18px}
+.pp{margin:16px 18px}
+.pp h2{font-size:15px;margin:16px 0 4px}
+.pp-card,.pp-frase{background:#123042;color:#fff;border-radius:22px;padding:18px}
+.pp-card>span,.pp-card>b,.pp-card>small{display:block}
+.pp-card>b{font-size:32px;margin:6px 0}
+.pp-niv{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2)}
+.pp-niv em{font-style:normal;font-size:12px;font-weight:700;background:#fff;color:#145F8E;border-radius:99px;padding:5px 10px}
+.pp-tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;text-align:center}
+.pp-tres div{background:var(--soft);border-radius:14px;padding:10px 4px}
+.pp-tres b,.pp-tres small,.pp-mov small{display:block}
+.pp-tres small,.pp-mov small{color:var(--mut);font-size:11px}
+.pp-mov{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pp-mov strong{color:#146C3A}
+.pp-frase{margin-top:16px}
+.pp-frase b{display:block;font-size:24px;line-height:1.2;margin:8px 0}
+.pp-frase small{opacity:.75}
 </style>
 </head>
 <body>
@@ -1461,6 +1477,20 @@ function AvisoVip({dias,onIr}){
  const[ver,sV]=useState(false);
  useEffect(()=>{if(dias<5)return;try{if(localStorage.getItem('pa_vip_aviso'))return;localStorage.setItem('pa_vip_aviso','1')}catch(e){}sV(true)},[dias]);
  return ver?h`<div className="tvip" role="status"><div><b>¡Felicitaciones, ya sos VIP!</b><button className="ir" onClick=${()=>{sV(false);onIr()}}>Sumate al grupo de WhatsApp</button></div><button aria-label="Cerrar" onClick=${()=>sV(false)}>✕</button></div>`:null}
+/* ---------- Pateando Points ---------- */
+function Billetera(){
+ const[w,sW]=useState(null);
+ useEffect(()=>{const f=()=>q(sb.rpc('pa_puntos_billetera')).then(sW).catch(()=>{});f();addEventListener('pa-huella',f);return()=>removeEventListener('pa-huella',f)},[]);
+ if(!w)return null;
+ const saldo=w.puntos+w.dividendos,nivel=Math.floor(saldo/500)+1;
+ return h`<section className="pp">
+  <div className="pp-card"><span>Pateando Points</span><b>${nfmt(saldo)} pts</b><small>Tu saldo disponible</small>
+   <div className="pp-niv"><small>Nivel actual</small><em>Caminante nivel ${nivel}</em></div></div>
+  <div className="pp-tres">${[['Mis puntos',w.puntos],['Mis dividendos',w.dividendos],['Mi aporte',w.aporte]].map(([t,n])=>h`<div key=${t}><b>${nfmt(n)}</b><small>${t}</small></div>`)}</div>
+  <h2>Últimos movimientos</h2>
+  ${w.movimientos.length?w.movimientos.map(m=>h`<div className="pp-mov" key=${m.id}><span>${m.texto}<small>${new Date(m.creado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small></span><strong>+${m.puntos}</strong></div>`):h`<p className="sm">Dejá una huella para sumar tus primeros puntos.</p>`}
+  <div className="pp-frase"><p>En Pateando, cada acción cuenta.</p><b>Vos sumás.<br/>Todos crecen.</b><small>Son puntos virtuales de participación: no se cambian por dinero.</small></div>
+ </section>`}
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[planes,sPlanes]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('generales'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null),[sem,sSem]=useState(null);
  useEffect(()=>{if(!ready||tab!=='inicio')return;(async()=>{try{
@@ -1508,6 +1538,7 @@ function App(){
  const bienvenida=h`<div className="vacio"><b style=${{fontSize:14.4,fontWeight:600}}>Sumate a caminatas y ganá premios</b><p className="sm">Entrá con Google para ver la actividad de la comunidad, sumarte a caminatas y chatear.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
     <${Panel} nombre=${nombre} logueado=${logueado} xp=${g.xp} racha=${racha} ranking=${D&&D.ranking} onHuella=${()=>sTab('desafio')} onExplorar=${()=>{sFiltro('usuarios');sTab('caminatas')}} onCrear=${crear} onRanking=${()=>sTab('premios')} onLogros=${()=>sLogros(true)}/>
+    ${logueado?h`<${Billetera}/>`:null}
 <${Carrusel} logueado=${logueado} dias=${dias} onPerfiles=${()=>sTab('ranking')} onHuellas=${()=>sTab('desafio')}>${hc&&hc.cupo>=CUPO_GENERAL&&/obelisco/i.test(hc.lugar)?h`<div className="obe"><div className="obe-img" aria-hidden="true"></div><div className="obe-txt">
       <span className="obe-tag">Caminata general en:</span>
       <div className="obe-lugar">${I('pin')}<${NomMapa} c=${hc} pos=${coords[String(hc.id)]} onMapa=${sLoc}/></div>
