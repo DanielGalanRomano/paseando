@@ -948,7 +948,7 @@ html body .bienv>div .btn:not(#_):not(#__):not(#___):not(#____){background:#0428
 .podio .p1{position:relative}.podio .p1::before{content:"👑";font-size:26px;line-height:1}
 @media (prefers-reduced-motion:reduce){.pp-card b.suma{animation:none}}
 /* Chusmear, ancho de inicio, barrios */
-.bienv .chusmear{margin-top:76px;border:0;background:none;padding:8px;color:#042853;font-size:17px!important;text-decoration:underline;text-transform:none!important;cursor:pointer}
+.bienv .chusmear{margin-top:86px;border:0;background:none;padding:8px;color:#042853;font-size:14px!important;text-decoration:underline;text-transform:none!important;cursor:pointer}
 html body .pn{padding:0 5px}
 html body .huella,html body .barrios,html body .crc{width:calc(100% - 10px);margin-left:5px;margin-right:5px}
 html body .hero{padding-left:8px;padding-right:8px}
@@ -960,6 +960,24 @@ html body .barrios{margin-top:8px;margin-bottom:8px;padding:8px 10px;background:
 html body .barrios p{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin-top:6px;scrollbar-width:none}
 html body .barrios p span{flex:none;background:#ffffff1f}html body .barrios p span.ok{background:#ffd45a;color:#042853}
 .podio i{overflow:hidden}.podio i img{width:100%;height:100%;object-fit:cover}
+/* Logros gaming compacto */
+html body .lg{background:#042853;color:#fff;border:2px solid #3ec6ff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+html body .lg .lg-top{display:flex;justify-content:space-between;align-items:center}
+html body .lg h2,html body .lg h3{color:#fff;margin:0}html body .lg .lg-top b{color:#ffd45a;font-size:20px}
+html body .lg .lg-sub{margin:0;color:#cfe6fb}html body .lg .lg-sub b{color:#ffd45a}
+html body .lg .lg-track{margin-top:0;margin-bottom:6px}
+html body .lg .lg-tbar{background:#ffffff26}html body .lg .lg-tbar i{background:#ffd45a;box-shadow:0 0 10px #ffd45a}
+html body .lg .lg-nd em{background:#0d3a70;border-color:#4a6d99;color:#9fbbdd}
+html body .lg .lg-nd.on em{background:#ffd45a;border-color:#fff;color:#042853;box-shadow:0 0 12px #ffd45a}
+html body .lg .lg-nd small{color:#cfe6fb}
+html body .lg .lg-bh{margin:0;padding:0}html body .lg .lg-bh small{color:#ffd45a;background:none;border-color:#ffd45a}
+html body .lg .lg-bd{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0;padding:0}
+html body .lg .lg-b{min-width:0;text-align:center}
+html body .lg .lg-b span{width:50px;height:54px;margin:0 auto;display:grid;place-items:center;border:0;border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#123f75;color:#7f9cc0}
+html body .lg .lg-b.on span{background:linear-gradient(160deg,#fff0a8,#f2a900);color:#042853}
+html body .lg .lg-b b{display:block;font-size:10px;color:#fff}html body .lg .lg-b small{display:none}
+.pn-hola>span>.pn-ins{display:flex;flex-direction:row;gap:4px}.pn-ins i{width:22px;height:24px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff0a8,#f2a900);color:#042853}
+.pn-ins svg{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -1160,21 +1178,12 @@ function Logros({g,racha}){
  const ini=LV[n][0],tramo=gano?1:Math.min(1,(g.xp-ini)/(sig[0]-ini)),C=2*Math.PI*44,meta=LV[3][0],tot=Math.min(100,g.xp/meta*100);
  const hechas=INSIGNIAS.filter(i=>i[3](g)).length;
  return h`<div className="lg">
-  <div className="lg-hero">
-   <div className="lg-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" className="lg-bg"/><circle cx="50" cy="50" r="44" className="lg-fg" style=${{strokeDasharray:C,strokeDashoffset:C*(1-Math.max(.04,tramo))}}/></svg><span>${NIV_IC[n]}</span></div>
-   <div className="lg-tx"><small>${gano?'¡Meta lograda!':'Tu nivel'}</small><h2>${gano?'¡Ganaste tu premio!':LV[n][1]}</h2><b>${I('star')} ${g.xp} pts</b></div>
-  </div>
-  <p className="lg-sub">${gano?h`${PREMIO}. Avisanos para reclamarlo.`:h`Te faltan <b>${sig[0]-g.xp} pts</b> para <b>${sig[1]}</b>`}</p>
+  <div className="lg-top"><h2>${gano?'¡Meta lograda!':LV[n][1]}</h2><b>${g.xp} XP</b></div>
+  <p className="lg-sub">${gano?h`${PREMIO}. Avisanos para reclamarlo.`:h`Te faltan <b>${sig[0]-g.xp} XP</b> para <b>${sig[1]}</b>`}</p>
   <div className="lg-track"><div className="lg-tbar"><i style=${{width:Math.max(3,tot)+'%'}}></i></div>
    ${LV.map(([pts],i)=>h`<span key=${i} className=${'lg-nd'+(g.xp>=pts?' on':'')} style=${{left:(pts/meta*100)+'%'}}><em>${NIV_IC[i]}</em><small>${pts}</small></span>`)}</div>
-  <div className="lg-st">
-   <div className="f"><span>${I('flame')}</span><b>${racha}</b><small>Racha</small></div>
-   <div className="d"><span>${I('cal')}</span><b>${g.dias}</b><small>Días</small></div>
-   <div className="c"><span>${I('check')}</span><b>${g.c}</b><small>Cumplidas</small></div>
-  </div>
   <div className="lg-bh"><h3>Insignias</h3><small>${hechas}/${INSIGNIAS.length}</small></div>
   <div className="lg-bd">${INSIGNIAS.map(([ic,t,d,ok])=>{const on=ok(g);return h`<div key=${t} className=${'lg-b'+(on?' on':'')} title=${d}><span>${on?ic:I('lock')}</span><b>${t}</b><small>${d}</small></div>`})}</div>
-  <div className="lg-how"><span>${I('cal')} +10 pts por día que entrás</span><span>${I('walk')} +50 pts por caminata</span></div>
   ${boom?h`<${Confetti}/>`:null}</div>`}
 
 /* ---------- Actividad ---------- */
@@ -1469,7 +1478,7 @@ const GI=(n,t=30)=>{const d={
  fuego:['#ff7a1a','M13 2c1 5 7 7 7 13a8 7.500 0 0 1-16 0c0-4 2-6 4-8 0 2 1 3 2 3 2-2 2-5 3-8'],
  pie:['#1c8ff0','M9 9c3 0 5 2 4.500 5-.4 2-1.500 2.500-1.500 4.500S10.500 22 8.500 21.500 6 19 6 16s0-7 3-7M14 3.500a2 2.300 0 1 0 .1 0M18 6a1.600 1.800 0 1 0 .1 0M20 10a1.300 1.500 0 1 0 .1 0']}[n];
  return h`<svg className="gi" width=${t} height=${t} viewBox="0 0 24 24" aria-hidden="true"><path d=${d[1]} fill=${d[0]} fillRule="evenodd" stroke="#0b2c5a" strokeWidth="1.3" strokeLinejoin="round"/></svg>`};
-function Panel({nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,onRanking,onLogros}){
+function Panel({g,nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,onRanking,onLogros}){
  const[yo,sY]=useState({foto:'',hoy:false});
  useEffect(()=>{if(!logueado)return;(async()=>{try{const{data:{session}}=await sb.auth.getSession();if(!session)return;
   const ini=new Date();ini.setHours(0,0,0,0);
@@ -1479,7 +1488,7 @@ function Panel({nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,onR
  const top=(ranking||[]).slice(0,3),mio=(ranking||[]).find(x=>x.soy_yo);
  const barra=v=>h`<span className="pg"><i style=${{width:v+'%'}}></i></span>`;
  return h`<div className="pn">
-  <button className="pc1 pn-hola" onClick=${onLogros}><img src=${yo.foto||FOTO} alt="" referrerPolicy="no-referrer"/><span><b>¡Hola${logueado&&nombre?', '+nombre:''}! 👋</b><span>Tu próxima huella te espera.</span>${barra(pct)}<small>${100-pct} XP para el nivel ${nivel+1}</small></span><em>Nivel<strong>${nivel}</strong></em></button>
+  <button className="pc1 pn-hola" onClick=${onLogros}><img src=${yo.foto||FOTO} alt="" referrerPolicy="no-referrer"/><span><b>¡Hola${logueado&&nombre?', '+nombre:''}! 👋</b>${logueado?h`<span className="pn-ins">${INSIGNIAS.filter(x=>x[3](g)).map(x=>h`<i key=${x[1]} title=${x[1]} aria-label=${'Insignia '+x[1]}>${x[0]}</i>`)}</span>`:null}<span>Tu próxima huella te espera.</span>${barra(pct)}<small>${100-pct} XP para el nivel ${nivel+1}</small></span><em>Nivel<strong>${nivel}</strong></em></button>
   ${logueado?h`<${TarjetaPuntos}/>`:null}
   <button className="pc1 pn-reto" onClick=${onHuella}>${GI('pie',58)}<span><small>${GI('copa',14)} Tu desafío de hoy</small><b>${yo.hoy?'¡Desafío cumplido!':'Dejá tu huella'}</b><span>${yo.hoy?'Volvé mañana por otra.':'Marcá por dónde pasaste.'}</span>${barra(yo.hoy?100:0)}${yo.hoy?null:h`<span className="cta">Completar desafío</span>`}</span></button>
   <div className="pn-dos">
@@ -1613,7 +1622,7 @@ function App(){
    if(m){Promise.resolve(sb.rpc('pa_evento',{p_tipo:'creo',p_caminata:String(m.id),p_lugar:d.lugar,p_lat:d.lat,p_lng:d.lng,p_cuando:d.cuando})).then(()=>evs()).catch(()=>{});toast(await invitarTodos(m.id,d.lat,d.lng))}}};
  const bienvenida=h`<div className="vacio"><b style=${{fontSize:14.4,fontWeight:600}}>Sumate a caminatas y ganá premios</b><p className="sm">Entrá con Google para ver la actividad de la comunidad, sumarte a caminatas y chatear.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
-    <${Panel} nombre=${nombre} logueado=${logueado} xp=${g.xp} racha=${racha} ranking=${rk} onHuella=${()=>sTab('desafio')} onExplorar=${()=>{sFiltro('usuarios');sTab('caminatas')}} onCrear=${crear} onRanking=${()=>sTab('premios')} onLogros=${()=>sLogros(true)}/>
+    <${Panel} nombre=${nombre} logueado=${logueado} g=${g} xp=${g.xp} racha=${racha} ranking=${rk} onHuella=${()=>sTab('desafio')} onExplorar=${()=>{sFiltro('usuarios');sTab('caminatas')}} onCrear=${crear} onRanking=${()=>sTab('premios')} onLogros=${()=>sLogros(true)}/>
     ${logueado?h`<${Billetera}/>`:null}
 <${Carrusel} logueado=${logueado} dias=${dias} onPerfiles=${()=>sTab('ranking')} onHuellas=${()=>sTab('desafio')}>${hc&&hc.cupo>=CUPO_GENERAL&&/obelisco/i.test(hc.lugar)?h`<div className="obe"><div className="obe-img" aria-hidden="true"></div><div className="obe-txt">
       <span className="obe-tag">Caminata general en:</span>
