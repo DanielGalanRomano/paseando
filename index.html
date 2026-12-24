@@ -934,9 +934,10 @@ html body .hero:not(.mini) .tbar{margin-bottom:18px}
 .pm p strong{color:var(--gx)}
 .pm .cerrado{display:flex;align-items:center;justify-content:space-between;background:var(--soft);color:var(--mut);padding:16px 18px}
 .pm .cerrado b{font-size:17px}
-/* Inicio: botón más azul y pegado a la imagen */
-.bienv>div{justify-content:flex-start!important;padding-top:18px!important}
-.bienv>div .btn{background:linear-gradient(120deg,#1E9BF0 0%,#1F6FD0 50%,#174A9E 100%)!important;color:#fff!important}
+/* Inicio: imagen con corte curvo y botón azul montado sobre la curva */
+.bienv>img{clip-path:ellipse(125% 100% at 50% 0%)}
+.bienv>div{justify-content:flex-start!important;padding-top:0!important}
+.bienv>div .btn{position:relative;z-index:1;margin-top:-30px!important;border:4px solid #fff!important;min-height:64px!important;background:linear-gradient(120deg,#1677E0 0%,#1452B8 50%,#0C2F7A 100%)!important;color:#fff!important;box-shadow:0 10px 22px rgba(12,47,122,.35)!important}
 </style>
 </head>
 <body>
