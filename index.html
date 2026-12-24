@@ -947,6 +947,19 @@ html body .bienv>div .btn:not(#_):not(#__):not(#___):not(#____){background:#0428
 .explo{display:flex;flex-direction:column;gap:6px;margin-top:10px}.explo .pg{display:block;height:9px;border-radius:9px;background:#E0E7EC;overflow:hidden}.explo .pg i{display:block;height:100%}
 .podio .p1{position:relative}.podio .p1::before{content:"👑";font-size:26px;line-height:1}
 @media (prefers-reduced-motion:reduce){.pp-card b.suma{animation:none}}
+/* Chusmear, ancho de inicio, barrios */
+.bienv .chusmear{margin-top:86px;border:0;background:none;padding:8px;color:#042853;font-size:14px!important;text-decoration:underline;text-transform:none!important;cursor:pointer}
+html body .pn{padding:0 5px}
+html body .huella,html body .barrios,html body .crc{width:calc(100% - 10px);margin-left:5px;margin-right:5px}
+html body .hero{padding-left:8px;padding-right:8px}
+.pp-card em{flex:none;white-space:nowrap}
+html body .barrios{margin-top:8px;margin-bottom:8px;padding:8px 10px;background:#042853;border:2px solid #3ec6ff;color:#fff}
+.barrios .bh{display:flex;justify-content:space-between;align-items:center}
+.barrios .bh strong{margin:0;font-size:18px;color:#ffd45a}
+.barrios .seg{display:flex;gap:3px;margin-top:6px}.seg i{flex:1;height:8px;border-radius:3px;background:#ffffff30}.seg i.on{background:#ffd45a;box-shadow:0 0 6px #ffd45a}
+html body .barrios p{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin-top:6px;scrollbar-width:none}
+html body .barrios p span{flex:none;background:#ffffff1f}html body .barrios p span.ok{background:#ffd45a;color:#042853}
+.podio i{overflow:hidden}.podio i img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -1339,7 +1352,7 @@ function Descubrir({toast}){
 const LINK_GRUPO_VIP='https://chat.whatsapp.com/KwnHmDom83B3jNkP06dlm8?s=cl&p=i&iam=2';
 function Bienvenida({onEntrar}){
  const[ver,sV]=useState(true);
- return ver?h`<div className="bienv"><img src="bienvenida.jpg" alt="Pateando! VIP. Conocé personas. Conectá caminando."/><div><button className="btn" onClick=${onEntrar}>Dar el primer paso</button></div></div>`:null}
+ return ver?h`<div className="bienv"><img src="bienvenida.jpg" alt="Pateando! VIP. Conocé personas. Conectá caminando."/><div><button className="btn" onClick=${onEntrar}>Dar el primer paso</button><button className="chusmear" onClick=${()=>sV(false)}>Primero quiero chusmear de qué se trata</button></div></div>`:null}
 function ChatCaminata({c,toast,onCerrar}){
  const[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false),fin=useRef();
  const[an,sAn]=useState(null);
@@ -1492,7 +1505,10 @@ function Barrios(){
   if(vivo)sL([...set])
  }catch(e){}})();return()=>{vivo=false}},[v]);
  if(!l)return null;
- return h`<div className="barrios"><b>${GI('pin',22)} Tus huellas nos dicen en qué barrios estuviste</b>${l.length?h`<strong>${l.length} ${l.length===1?'barrio':'barrios'}</strong><p>${l.map(n=>h`<span key=${n}>${n}</span>`)}</p>`:h`<p>Dejá tu primera huella y descubrilo.</p>`}<div className="explo"><b>Desafío explorador: ${Math.min(l.length,10)}/10 barrios (${Math.min(l.length,10)*10}%)</b><span className="pg"><i style=${{width:Math.min(l.length,10)*10+'%'}}></i></span>${l.length<10?h`<small>Próximos: ${['Palermo','Recoleta','Belgrano','San Telmo','Caballito','Colegiales','Puerto Madero','Almagro'].filter(n=>!l.includes(n)).slice(0,3).join(', ')}</small>`:h`<small>¡Desafío completado!</small>`}</div></div>`}
+ const n=Math.min(l.length,10),metas=['Palermo','Recoleta','Belgrano','San Telmo','Caballito','Colegiales','Puerto Madero','Almagro'].filter(x=>!l.includes(x)).slice(0,3);
+ return h`<div className="barrios"><div className="bh"><b>🗺️ Tus barrios conquistados</b><strong>${n}/10</strong></div>
+  <div className="seg" role="img" aria-label=${n+' de 10 barrios'}>${Array.from({length:10},(_,i)=>h`<i key=${i} className=${i<n?'on':''}></i>`)}</div>
+  <p>${l.map(x=>h`<span key=${x} className="ok">⭐ ${x}</span>`)}${metas.map(x=>h`<span key=${x}>🔒 ${x}</span>`)}</p></div>`}
 const TABS=[['inicio','Inicio'],['ranking','Explorar'],['caminatas','Caminatas'],['desafio','Desafío'],['premios','Ranking']];
 const Nav=({tab,onTab})=>{const nl=useSinLeer(),punto={ranking:nl()};return h`<nav className="nav" aria-label="Menú principal">${TABS.map(([k,n])=>h`<button key=${k} className=${(tab===k?'on':'')+(punto[k]?' nl':'')} data-n=${punto[k]} aria-label=${n+(punto[k]?', '+punto[k]+' mensajes sin leer':'')} aria-current=${tab===k?'page':undefined} onClick=${()=>onTab(k)}>${GI({inicio:'casa',ranking:'gente',caminatas:'pin',desafio:'diana',premios:'copa'}[k],28)}<span>${n}</span></button>`)}</nav>`};
 function Planes({onCerrar}){
@@ -1598,7 +1614,7 @@ function App(){
    if(m){Promise.resolve(sb.rpc('pa_evento',{p_tipo:'creo',p_caminata:String(m.id),p_lugar:d.lugar,p_lat:d.lat,p_lng:d.lng,p_cuando:d.cuando})).then(()=>evs()).catch(()=>{});toast(await invitarTodos(m.id,d.lat,d.lng))}}};
  const bienvenida=h`<div className="vacio"><b style=${{fontSize:14.4,fontWeight:600}}>Sumate a caminatas y ganá premios</b><p className="sm">Entrá con Google para ver la actividad de la comunidad, sumarte a caminatas y chatear.</p><button className="btn" style=${{flex:'none',width:'100%'}} onClick=${google}>Ingresar con Google</button></div>`;
  const pagina=tab==='inicio'?h`<${Top} ...${top}>
-    <${Panel} nombre=${nombre} logueado=${logueado} xp=${g.xp} racha=${racha} ranking=${D&&D.ranking} onHuella=${()=>sTab('desafio')} onExplorar=${()=>{sFiltro('usuarios');sTab('caminatas')}} onCrear=${crear} onRanking=${()=>sTab('premios')} onLogros=${()=>sLogros(true)}/>
+    <${Panel} nombre=${nombre} logueado=${logueado} xp=${g.xp} racha=${racha} ranking=${gente} onHuella=${()=>sTab('desafio')} onExplorar=${()=>{sFiltro('usuarios');sTab('caminatas')}} onCrear=${crear} onRanking=${()=>sTab('premios')} onLogros=${()=>sLogros(true)}/>
     ${logueado?h`<${Billetera}/>`:null}
 <${Carrusel} logueado=${logueado} dias=${dias} onPerfiles=${()=>sTab('ranking')} onHuellas=${()=>sTab('desafio')}>${hc&&hc.cupo>=CUPO_GENERAL&&/obelisco/i.test(hc.lugar)?h`<div className="obe"><div className="obe-img" aria-hidden="true"></div><div className="obe-txt">
       <span className="obe-tag">Caminata general en:</span>
@@ -1627,9 +1643,9 @@ function App(){
      return l.length?h`<div className="wl">${l.map(card)}</div>`:h`<div className="nada"><b>${gral?'Todavía no hay caminata general programada':'Todavía no hay caminatas de usuarios'}</b><p className="sm">${gral?'Cuando haya una en el Obelisco, la vas a ver acá.':'Creá una y otras personas se suman.'}</p></div>`})()}`
   :tab==='desafio'?h`<${Top} mini ...${top}><div className="htit"><h1>Desafío</h1><p>Contá por dónde pasaste.</p></div><//><${Barrios}/><${Desafio} toast=${toast} logueado=${logueado} entrar=${google}/>`
   :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y cómo sumar puntos.</p></div><//>
-   <div className="rk2"><div className="podio">${[...((D&&D.ranking)||[])].sort((a,b)=>b.dias-a.dias).slice(0,3).map((x,i)=>h`<div key=${x.puesto} className=${'p'+(i+1)}><i>${(x.nombre||'?')[0]}</i><em>${i+1}</em><b>${x.nombre}</b><small>${x.dias} ${x.dias===1?'día':'días'}</small></div>`)}</div><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Puntos</b></div>
+   <div className="rk2"><div className="podio">${[...gente].sort((a,b)=>(b.dias||0)-(a.dias||0)).slice(0,3).map((x,i)=>h`<div key=${x.puesto} className=${'p'+(i+1)}><i>${x.foto||(x.soy_yo&&yo&&yo.foto)?h`<img src=${x.foto||yo.foto} alt="" referrerPolicy="no-referrer"/>`:(x.nombre||'?')[0]}</i><em>${i+1}</em><b>${x.nombre}</b><small>${x.dias} ${x.dias===1?'día':'días'}</small></div>`)}</div><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Puntos</b></div>
    ${[...((D&&D.ranking)||[])].sort((a,b)=>b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}<${Vip} d=${x.dias}/></span><span>${x.dias}</span><span>${nfmt(x.saldo)}</span></div>`)}
-   ${D&&D.ranking.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}<${TablaPuntos}/></div>`
+   ${gente.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}<${TablaPuntos}/></div>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
   ${ready&&!logueado&&!invitada()?h`<${Bienvenida} onEntrar=${google}/>`:null}
