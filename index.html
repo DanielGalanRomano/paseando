@@ -915,6 +915,12 @@ html body .hero:not(.mini) .tbar{margin-bottom:18px}
 .pt th:first-child,.pt td:first-child{text-align:left}
 .pt small{display:block;color:var(--mut);font-size:11px}
 .pt tr.off td{color:var(--mut)}
+.pm{display:grid;gap:10px;padding:4px;overflow-y:auto;max-height:65vh}
+.pm article{display:grid;justify-items:center;gap:6px;text-align:center;border:1px solid var(--line);border-radius:18px;padding:14px}
+.pm img{width:100%;max-width:220px;height:auto}
+.pm .pg{display:block;width:100%;height:8px;background:var(--soft);border-radius:9px;overflow:hidden}
+.pm .pg i{display:block;height:100%;background:var(--g)}
+.pm .cerrado{background:var(--soft);color:var(--mut)}
 </style>
 </head>
 <body>
@@ -1479,7 +1485,7 @@ function Semana({racha,logueado}){
  const txt=!logueado?'Entrá y empezá tu racha':racha>0?''+racha+(racha===1?' día seguido':' días seguidos'):'Empezá tu racha hoy';
  return h`<div className="sem"><div className="ds" role="img" aria-label=${'Racha: '+racha+' días'}>${dias.map(d=>h`<div key=${d.i} className=${'d'+(d.on?' on':'')+(d.i===6?' hoy':'')}><i>${d.on?'✓':''}</i>${d.l}</div>`)}</div><b>${txt}</b></div>`}
 const Flecha=h`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
-const TIT={crear:'Crear caminata',terminos:'Términos y condiciones',borrar:'Borrar cuenta'};
+const TIT={crear:'Crear caminata',terminos:'Términos y condiciones',borrar:'Borrar cuenta',premios:'Premios'};
 function AvisoVip({dias,onIr}){
  const[ver,sV]=useState(false);
  useEffect(()=>{if(dias<5)return;try{if(localStorage.getItem('pa_vip_aviso'))return;localStorage.setItem('pa_vip_aviso','1')}catch(e){}sV(true)},[dias]);
@@ -1507,6 +1513,15 @@ const TABLA_PP=[['Abrir la app',2,1,'1 por día',1],['Crear una caminata',30,21,
 const TablaPuntos=()=>h`<section className="pt"><h2>Cómo sumar puntos</h2>
  <table><thead><tr><th>Acción</th><th>Puntos</th><th>Para vos</th></tr></thead><tbody>${TABLA_PP.map(([a,p,v,l,on])=>h`<tr key=${a} className=${on?'':'off'}><td>${a}<small>${[l,on?'':'Próximamente'].filter(Boolean).join('. ')}</small></td><td>${p}</td><td>+${v}</td></tr>`)}</tbody></table>
  <p className="sm">El resto de cada acción va al fondo común.</p></section>`;
+function ListaPremios(){
+ const w=usePuntos(),saldo=w?w.puntos+w.dividendos:0;
+ const candado=h`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-label="Premio bloqueado" role="img"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+ return h`<div className="pm">
+  <article><img src="gorra.jpg" alt="Gorra Pateando VIP"/><b>Gorra Pateando VIP</b><span>1.000 puntos</span>
+   <span className="pg"><i style=${{width:Math.min(100,saldo/10)+'%'}}></i></span>
+   <small>${!w?'':saldo>=1000?'¡Llegaste! Ya desbloqueaste la gorra.':'Te faltan '+nfmt(1000-saldo)+' puntos.'}</small></article>
+  ${[2000,3000].map(n=>h`<article key=${n} className="cerrado">${candado}<span>${nfmt(n)} puntos</span></article>`)}
+ </div>`}
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[planes,sPlanes]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('generales'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null),[sem,sSem]=useState(null);
  useEffect(()=>{if(!ready||tab!=='inicio')return;(async()=>{try{
@@ -1597,8 +1612,8 @@ function App(){
     ${items.length?h`<div className="fd">${items.map(e=>h`<${Evento} key=${e.id} e=${e} onMapa=${sLoc}/>`)}</div>${ev.length>=lim?h`<div className="top-act"><button className="btn s" onClick=${()=>sLim(lim+30)}>Ver más</button></div>`:null}`
     :h`<div className="nada"><b>Todavía no hay actividad</b><p className="sm">Cuando alguien cree una caminata o se sume, lo vas a ver acá.</p></div>`}`}</div></div></div>`:null}
   ${planes?h`<${Planes} onCerrar=${()=>sPlanes(false)}/>`:null}
-   ${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPlanes(true)}}>★ Planes</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}
-  ${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className="modal" role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="x" aria-label="Cerrar" onClick=${()=>sPop(null)}>${I('x')}</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${onListo}/>`}</div></div>`:null}
+   ${menu?h`<div className="velo ligero" onClick=${()=>sMenu(false)}><div className="mn" role="menu" onClick=${e=>e.stopPropagation()}><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPlanes(true)}}>★ Planes</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('premios')}}>Premios</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);sPop('terminos')}}>Términos y condiciones</button><button className="mi" role="menuitem" onClick=${()=>{sMenu(false);salir()}}>Cerrar sesión</button><button className="mi d" role="menuitem" onClick=${()=>{sMenu(false);sPop('borrar')}}>Borrar cuenta</button></div></div>`:null}
+  ${pop?h`<div className="velo centro" onClick=${()=>sPop(null)}><div className="modal" role="dialog" aria-label=${TIT[pop]} onClick=${e=>e.stopPropagation()}><div className="mh"><h2>${TIT[pop]}</h2><button className="x" aria-label="Cerrar" onClick=${()=>sPop(null)}>${I('x')}</button></div>${pop==='terminos'?h`<${Terminos}/>`:pop==='premios'?h`<${ListaPremios}/>`:pop==='borrar'?h`<${Borrar} toast=${toast} onNo=${()=>sPop(null)}/>`:h`<${Filtros} key=${pop} yo=${yo} toast=${toast} onLogin=${google} onListo=${onListo}/>`}</div></div>`:null}
   ${logros?h`<div className="velo" onClick=${()=>sLogros(false)}><div className="hoja" role="dialog" aria-label="Mis logros" onClick=${e=>e.stopPropagation()}><button className="x2" aria-label="Cerrar" onClick=${()=>sLogros(false)}>${I('x')}</button><${Logros} g=${g} racha=${racha}/></div></div>`:null}
   ${chat?h`<${ChatCaminata} c=${chat} toast=${toast} onCerrar=${()=>sChat(null)}/>`:null}
   ${loc?h`<${VerMapa} loc=${loc} onCerrar=${()=>sLoc(null)}/>`:null}
