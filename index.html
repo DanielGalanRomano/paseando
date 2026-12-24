@@ -666,7 +666,7 @@ button:active:not(:disabled){transform:scale(.96)}
 .sale select{min-height:44px;border:1px solid #D7DEE2;border-radius:12px;padding:0 10px;font:inherit;background:#fff;color:#10202E}
 .fnota{display:block;margin:0 14px 8px;font-size:12px}
 .rk2{margin:12px 14px}
-.rk2f{display:grid;grid-template-columns:30px 1fr 50px 80px;gap:6px;padding:10px 4px;border-bottom:1px solid #D7DEE2}
+.rk2f{display:grid;grid-template-columns:30px 1fr 50px;gap:6px;padding:10px 4px;border-bottom:1px solid #D7DEE2}
 /* impacto y animaciones */
 @keyframes sube{from{opacity:0;transform:translateY(18px) scale(.97)}}
 @keyframes brillo{0%,65%{background-position:-150% 0,0 0}100%{background-position:250% 0,0 0}}
@@ -896,10 +896,10 @@ html body .hero:not(.mini) .tbar{margin-bottom:18px}
 .pp{margin:16px 18px}
 .pp h2{font-size:15px;margin:16px 0 4px}
 .pp-card,.pp-frase{background:#123042;color:#fff;border-radius:22px;padding:18px}
-.pp-card>span,.pp-card>b,.pp-card>small{display:block}
-.pp-card>b{font-size:32px;margin:6px 0}
-.pp-niv{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2)}
-.pp-niv em{font-style:normal;font-size:12px;font-weight:700;background:#fff;color:#145F8E;border-radius:99px;padding:5px 10px}
+.pp-card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px}
+.pp-card span{display:block;font-size:11px}
+.pp-card b{display:block;font-size:22px}
+.pp-card em{font-style:normal;font-size:12px;font-weight:700;background:#fff;color:#145F8E;border-radius:99px;padding:5px 10px}
 .pp-tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;text-align:center}
 .pp-tres div{background:var(--soft);border-radius:14px;padding:10px 4px}
 .pp-tres b,.pp-tres small,.pp-mov small{display:block}
@@ -909,6 +909,12 @@ html body .hero:not(.mini) .tbar{margin-bottom:18px}
 .pp-frase{margin-top:16px}
 .pp-frase b{display:block;font-size:24px;line-height:1.2;margin:8px 0}
 .pp-frase small{opacity:.75}
+.pt{margin-top:22px}
+.pt table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;text-align:right}
+.pt th,.pt td{padding:9px 4px;border-bottom:1px solid var(--line)}
+.pt th:first-child,.pt td:first-child{text-align:left}
+.pt small{display:block;color:var(--mut);font-size:11px}
+.pt tr.off td{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -1430,6 +1436,7 @@ function Panel({nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,onR
  const barra=v=>h`<span className="pg"><i style=${{width:v+'%'}}></i></span>`;
  return h`<div className="pn">
   <button className="pc1 pn-hola" onClick=${onLogros}><img src=${yo.foto||FOTO} alt="" referrerPolicy="no-referrer"/><span><b>¡Hola${logueado&&nombre?', '+nombre:''}! 👋</b><span>Tu próxima huella te espera.</span>${barra(pct)}<small>${100-pct} XP para el nivel ${nivel+1}</small></span><em>Nivel<strong>${nivel}</strong></em></button>
+  ${logueado?h`<${TarjetaPuntos}/>`:null}
   <button className="pc1 pn-reto" onClick=${onHuella}>${GI('pie',58)}<span><small>${GI('copa',14)} Tu desafío de hoy</small><b>${yo.hoy?'¡Desafío cumplido!':'Dejá tu huella'}</b><span>${yo.hoy?'Volvé mañana por otra.':'Marcá por dónde pasaste.'}</span>${barra(yo.hoy?100:0)}</span></button>
   <div className="pn-dos">
    <button className="pc1 pn-rank" onClick=${onRanking}><b>${GI('copa',22)} Ranking</b>${top.map(x=>h`<span key=${x.puesto} className=${x.soy_yo?'yo':''}><i>${x.puesto}.</i><u>${x.nombre}</u><strong>${x.puntos}</strong></span>`)}</button>
@@ -1478,19 +1485,28 @@ function AvisoVip({dias,onIr}){
  useEffect(()=>{if(dias<5)return;try{if(localStorage.getItem('pa_vip_aviso'))return;localStorage.setItem('pa_vip_aviso','1')}catch(e){}sV(true)},[dias]);
  return ver?h`<div className="tvip" role="status"><div><b>¡Felicitaciones, ya sos VIP!</b><button className="ir" onClick=${()=>{sV(false);onIr()}}>Sumate al grupo de WhatsApp</button></div><button aria-label="Cerrar" onClick=${()=>sV(false)}>✕</button></div>`:null}
 /* ---------- Pateando Points ---------- */
-function Billetera(){
+function usePuntos(){
  const[w,sW]=useState(null);
  useEffect(()=>{const f=()=>q(sb.rpc('pa_puntos_billetera')).then(sW).catch(()=>{});f();addEventListener('pa-huella',f);return()=>removeEventListener('pa-huella',f)},[]);
+ return w}
+function TarjetaPuntos(){
+ const w=usePuntos();
  if(!w)return null;
  const saldo=w.puntos+w.dividendos,nivel=Math.floor(saldo/500)+1;
+ return h`<div className="pp-card"><div><span>Pateando Points</span><b>${nfmt(saldo)} pts</b></div><em>Caminante nivel ${nivel}</em></div>`}
+function Billetera(){
+ const w=usePuntos();
+ if(!w)return null;
  return h`<section className="pp">
-  <div className="pp-card"><span>Pateando Points</span><b>${nfmt(saldo)} pts</b><small>Tu saldo disponible</small>
-   <div className="pp-niv"><small>Nivel actual</small><em>Caminante nivel ${nivel}</em></div></div>
   <div className="pp-tres">${[['Mis puntos',w.puntos],['Mis dividendos',w.dividendos],['Mi aporte',w.aporte]].map(([t,n])=>h`<div key=${t}><b>${nfmt(n)}</b><small>${t}</small></div>`)}</div>
   <h2>Últimos movimientos</h2>
   ${w.movimientos.length?w.movimientos.map(m=>h`<div className="pp-mov" key=${m.id}><span>${m.texto}<small>${new Date(m.creado).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small></span><strong>+${m.puntos}</strong></div>`):h`<p className="sm">Dejá una huella para sumar tus primeros puntos.</p>`}
   <div className="pp-frase"><p>En Pateando, cada acción cuenta.</p><b>Vos sumás.<br/>Todos crecen.</b><small>Son puntos virtuales de participación: no se cambian por dinero.</small></div>
  </section>`}
+const TABLA_PP=[['Abrir la app',2,1,'1 por día',1],['Crear una caminata',30,21,'1 por caminata'],['Sumarte a una caminata',15,11,'1 por caminata'],['Dejar una huella',10,7,'3 por día',1],['Comentar una huella',5,4,'5 por día'],['Enviar o responder un mensaje',2,1,'10 por día'],['Completar el perfil',20,14,'1 vez'],['Invitar a un amigo que se registra',50,35,'con cuenta verificada'],['Publicar una foto',10,7,''],['Misión diaria: primera huella',20,14,'1 por día',1]];
+const TablaPuntos=()=>h`<section className="pt"><h2>Cómo sumar puntos</h2>
+ <table><thead><tr><th>Acción</th><th>Puntos</th><th>Para vos</th></tr></thead><tbody>${TABLA_PP.map(([a,p,v,l,on])=>h`<tr key=${a} className=${on?'':'off'}><td>${a}<small>${[l,on?'':'Próximamente'].filter(Boolean).join('. ')}</small></td><td>${p}</td><td>+${v}</td></tr>`)}</tbody></table>
+ <p className="sm">El resto de cada acción va al fondo común.</p></section>`;
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[planes,sPlanes]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('generales'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null),[sem,sSem]=useState(null);
  useEffect(()=>{if(!ready||tab!=='inicio')return;(async()=>{try{
@@ -1565,10 +1581,10 @@ function App(){
    ${(()=>{const gral=filtro==='generales',l=futuras.filter(c=>(c.cupo>=CUPO_GENERAL)===gral);
      return l.length?h`<div className="wl">${l.map(card)}</div>`:h`<div className="nada"><b>${gral?'Todavía no hay caminata general programada':'Todavía no hay caminatas de usuarios'}</b><p className="sm">${gral?'Cuando haya una en el Obelisco, la vas a ver acá.':'Creá una y otras personas se suman.'}</p></div>`})()}`
   :tab==='desafio'?h`<${Top} mini ...${top}><div className="htit"><h1>Desafío</h1><p>Contá por dónde pasaste.</p></div><//><${Barrios}/><${Desafio} toast=${toast} logueado=${logueado} entrar=${google}/>`
-  :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y caminatas hechas.</p></div><//>
-   <div className="rk2"><div className="podio">${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).slice(0,3).map((x,i)=>h`<div key=${x.puesto} className=${'p'+(i+1)}><i>${(x.nombre||'?')[0]}</i><em>${i+1}</em><b>${x.nombre}</b><small>${x.cumplidas} caminatas</small></div>`)}</div><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b><b>Caminatas</b></div>
-   ${[...((D&&D.ranking)||[])].sort((a,b)=>b.cumplidas-a.cumplidas||b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}<${Vip} d=${x.dias}/></span><span>${x.dias}</span><span>${x.cumplidas}</span></div>`)}
-   ${D&&D.ranking.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}</div>`
+  :tab==='premios'?h`<${Top} mini ...${top}><div className="htit"><h1>Ranking</h1><p>Días que entraste y cómo sumar puntos.</p></div><//>
+   <div className="rk2"><div className="podio">${[...((D&&D.ranking)||[])].sort((a,b)=>b.dias-a.dias).slice(0,3).map((x,i)=>h`<div key=${x.puesto} className=${'p'+(i+1)}><i>${(x.nombre||'?')[0]}</i><em>${i+1}</em><b>${x.nombre}</b><small>${x.dias} ${x.dias===1?'día':'días'}</small></div>`)}</div><div className="rk2f"><b>#</b><b>Nombre</b><b>Días</b></div>
+   ${[...((D&&D.ranking)||[])].sort((a,b)=>b.dias-a.dias).map((x,i)=>h`<div className="rk2f" key=${x.puesto}><span>${i+1}</span><span>${x.nombre}${x.soy_yo?' (vos)':''}<${Vip} d=${x.dias}/></span><span>${x.dias}</span></div>`)}
+   ${D&&D.ranking.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}<${TablaPuntos}/></div>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
   ${ready&&!logueado&&!invitada()?h`<${Bienvenida} onEntrar=${google}/>`:null}
