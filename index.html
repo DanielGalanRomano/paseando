@@ -38,7 +38,7 @@ main>*{flex:none}
 /* ===== Hero verde ===== */
 .hero{position:relative;background:linear-gradient(180deg,#1C85C6,#145F8E);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 66px;border-radius:0 0 42px 42px}
 .hero.mini{padding-bottom:26px}
-.tbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.tbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
 .pts{justify-self:start;display:flex;align-items:center;gap:9px;background:#fff;border:0;border-radius:19.6px;padding:8px 12px;font:600 12.8px var(--f);color:var(--gx);box-shadow:0 4px 12px rgba(0,0,0,.22);cursor:pointer;transition:transform .15s var(--ease)}
 .pts:active{transform:scale(.95)}
 .pts i{font-style:normal;white-space:nowrap}
@@ -48,7 +48,7 @@ main>*{flex:none}
 .tacc{justify-self:end;display:flex;align-items:center;gap:8px}
 .ib.entrar{width:auto;padding:0 14px;font:600 11.9px var(--f);background:var(--y);color:var(--gx);border-color:var(--gx)}
 .logo .lgo{width:180px;max-width:100%;height:48px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(4,40,83,.25))}
-.logo{display:inline-flex}
+.logo{display:inline-flex;justify-self:start;min-width:0}
 .logo .marca{position:relative;z-index:0;display:inline-block;font:400 22.1px/1.2 'Lilita One',sans-serif;letter-spacing:.01em;color:#fff;transform:rotate(-3deg) skewX(-6deg);white-space:nowrap}
 .logo .marca::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;-webkit-text-stroke:6px var(--gx);text-shadow:0 2.5px 0 var(--gx)}
 .hrow{display:flex;justify-content:space-between;align-items:center;margin-top:26px}
@@ -985,6 +985,16 @@ html body .lg .lg-b.on span{background:linear-gradient(160deg,#fff0a8,#f2a900);c
 html body .lg .lg-b b{display:block;font-size:10px;color:#fff}html body .lg .lg-b small{display:none}
 .pn-hola>span>.pn-ins{display:flex;flex-direction:row;gap:4px}.pn-ins i{width:22px;height:24px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff0a8,#f2a900);color:#042853}
 .pn-ins svg{width:13px;height:13px}
+.hola{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);z-index:2100;background:#042853;color:#fff;border-radius:99px;padding:12px 22px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.wz{position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:rgba(4,40,83,.45)}
+.wz-caja{width:100%;max-width:440px;background:#fff;color:#042853;border-radius:24px;padding:24px 22px 18px;text-align:center}
+.wz.foco{background:transparent}.wz-luz{position:fixed;border-radius:22px;box-shadow:0 0 0 9999px rgba(4,40,83,.55);pointer-events:none}
+.wz-luz::after{content:"";position:absolute;inset:0;border-radius:inherit;border:4px solid #FFC21A;box-shadow:0 0 18px 4px #FFC21A;animation:titila .9s ease-in-out infinite}
+@keyframes titila{50%{opacity:.15}}@media (prefers-reduced-motion:reduce){.wz-luz::after{animation:none}}
+.wz-caja{position:relative}body.con-wz main{padding-bottom:70vh!important}
+.wz-ic .ic2{width:44px;height:44px}.wz-caja h2{margin:10px 0 6px;font-size:21px}.wz-caja p{margin:0 0 14px;font-size:15px;line-height:1.4}
+.wz-puntos{display:flex;justify-content:center;gap:6px;margin-bottom:14px}.wz-puntos i{width:8px;height:8px;border-radius:99px;background:#C9D6E2}.wz-puntos i.on{width:22px;background:#042853}
+.wz-caja .btn{width:100%;min-height:48px}.wz-lk{border:0;background:none;color:#1F5FA8;font:700 15px var(--f);padding:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1066,10 +1076,10 @@ function useVips(){const[v,sV]=useState({dias:{},yo:0});
 const Vip=({d})=>{const n=d>=50?'partner':d>20?'black':d>10?'platinum':d>=5?'vip':null;
  return n?h`<i className=${'vip n-'+n}>${n.toUpperCase()}</i>`:null};
 const Logo=()=>{const v=useVips();return h`<div className="logo"><svg className="lgo" viewBox="0 0 180 48" role="img" aria-label="Pateando!">
- <g transform="rotate(-4 90 24) translate(12 0) skewX(-10)" fontFamily="'Lilita One',sans-serif" fontSize="32" strokeLinejoin="round" strokeLinecap="round">
-  <path d="M112 41Q150 44 172 22L166 39Q145 49 112 41Z" fill="#FFC21A" stroke="#042853" strokeWidth="2"/>
+ <g transform="rotate(-4 90 24) translate(12 0) skewX(-10)" fontFamily="'Lilita One',sans-serif" fontSize="28" strokeLinejoin="round" strokeLinecap="round">
+  <path d="M112 41Q150 44 172 22L166 39Q145 49 112 41Z" fill="#FFC21A" transform="translate(-19 0)"/>
   <path d="M5 13l-5-4M7 7L4 1" fill="none" stroke="#FFC21A" strokeWidth="3"/>
-  ${[['#fff',11],['#042853',7],['none',0]].map(([c,w])=>h`<text key=${w} x="10" y="35" textLength="156" lengthAdjust="spacingAndGlyphs" fill=${w?c:'#fff'} stroke=${w?c:'none'} strokeWidth=${w}>PATEANDO!</text>`)}
+  ${[['#fff',9],['#042853',5],['none',0]].map(([c,w])=>h`<text key=${w} x="10" y="35" textLength="137" lengthAdjust="spacingAndGlyphs" fill=${w?c:'#fff'} stroke=${w?c:'none'} strokeWidth=${w}>PATEANDO!</text>`)}
  </g></svg><${Vip} d=${v.yo}/></div>`};
 const Q={tipo:['¿Qué caminata te gusta?',[['pareja','En pareja'],['mixta','Mixta']]],
 tema:['¿De qué te gustaría hablar?',[['vida','La vida'],['trabajo','Trabajo'],['mascotas','Mascotas'],['deporte','Deporte'],['cultura','Cine y libros']]],
@@ -1371,9 +1381,26 @@ function Descubrir({toast}){
   ${ch?h`<${ChatDM} c=${ch} toast=${toast} onCerrar=${()=>sCh(null)}/>`:null}</div>`}
 /* Pegá acá el link de invitación del grupo VIP (https://chat.whatsapp.com/...) */
 const LINK_GRUPO_VIP='https://chat.whatsapp.com/KwnHmDom83B3jNkP06dlm8?s=cl&p=i&iam=2';
-function Bienvenida({onEntrar}){
- const[ver,sV]=useState(true);
- return ver?h`<div className="bienv"><img src="bienvenida.jpg" alt="Pateando! VIP. Conocé personas. Conectá caminando."/><div><button className="btn" onClick=${onEntrar}>Dar el primer paso</button><button className="chusmear" onClick=${()=>sV(false)}>Primero quiero chusmear de qué se trata</button></div></div>`:null}
+const PASOS=[['pin','Acá podés armar caminatas','Elegí el lugar, el día y la hora, y sumá gente.'],['chat','Acá podés chatear con cualquier usuario','Conocé a las personas antes de salir a caminar.']];
+function Bienvenida({onEntrar,guia}){
+ const[fase,sF]=useState('toast'),[n,sN]=useState(0);
+ useEffect(()=>{const t=setTimeout(()=>sF('guia'),1000);return()=>clearTimeout(t)},[]);
+ const[r,sR]=useState(null),activa=fase==='guia'&&guia;
+ useEffect(()=>{if(!activa)return;
+  const el=document.querySelector(n===0?'.pn-cerca':'[data-wz="chat"]');if(!el){sR(null);return}
+  document.body.classList.add('con-wz');el.style.scrollMarginTop='20px';el.scrollIntoView({block:'start'});
+  const medir=()=>{const b=el.getBoundingClientRect();sR({top:b.top-6,left:b.left-6,width:b.width+12,height:b.height+12})};
+  medir();const i=setInterval(medir,100);
+  return()=>{clearInterval(i);document.body.classList.remove('con-wz');el.style.scrollMarginTop='';window.scrollTo(0,0);const m=document.querySelector('main');if(m)m.scrollTop=0}},[activa,n]);
+ useEffect(()=>{const k=e=>{if(e.key==='Escape')sF('fin')};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
+ if(fase==='toast')return h`<div className="hola" role="status">¡Bienvenido a Pateando!</div>`;
+ if(fase!=='guia'||!guia)return null;
+ const[ic,titulo,texto]=PASOS[n];
+ return h`<div className=${'wz'+(r?' foco':'')}>${r?h`<div className="wz-luz" style=${r}></div>`:null}<div className="wz-caja" role="dialog" aria-modal="true" aria-label=${titulo}>
+  <span className="wz-ic">${I(ic)}</span><h2>${titulo}</h2><p>${texto}</p>
+  <div className="wz-puntos" aria-label=${'Paso '+(n+1)+' de 2'}>${PASOS.map((x,i)=>h`<i key=${i} className=${i===n?'on':''}></i>`)}</div>
+  ${n===0?h`<button className="btn" onClick=${()=>sN(1)}>Siguiente</button>`:h`<button className="btn" onClick=${onEntrar}>Entrar con Gmail</button><button className="wz-lk" onClick=${()=>sF('fin')}>Navegar la app</button>`}
+ </div></div>`}
 function ChatCaminata({c,toast,onCerrar}){
  const[ms,sMs]=useState([]),[tx,sTx]=useState(''),[b,sB]=useState(false),fin=useRef();
  const[an,sAn]=useState(null);
@@ -1538,7 +1565,7 @@ function Planes({onCerrar}){
   <article className="plan"><i>${I('users')}</i><div><h3>Gratuito</h3><p>Todas las prestaciones</p></div><div className="precio"><b>$0</b><span>siempre</span></div></article>
   <article className="plan pro"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></i><div><h3>Premium</h3><p>Todo + asistencia médica</p></div><div className="precio"><b>$10.000</b><span>por mes</span></div>
    <button disabled>${I('star')} Próximamente</button></article></div></div>`}
-const Top=({yo,xp,racha,onLogros,onMenu,onAct,onEntrar,mini,children})=>h`<section className=${'hero'+(mini?' mini':'')}><div className="tbar"><span></span><${Logo}/><div className="tacc"><button className="ib" aria-label="Actividad de la comunidad" aria-haspopup="dialog" onClick=${onAct}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg></button>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${onMenu}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${onEntrar}>Entrar</button>`}</div></div>${children}</section>`;
+const Top=({yo,xp,racha,onLogros,onMenu,onAct,onEntrar,mini,children})=>h`<section className=${'hero'+(mini?' mini':'')}><div className="tbar"><${Logo}/><div className="tacc"><button className="ib" aria-label="Actividad de la comunidad" aria-haspopup="dialog" onClick=${onAct}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg></button>${yo?h`<button className="ib" aria-label="Abrir menú" aria-haspopup="menu" onClick=${onMenu}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:h`<button className="ib entrar" onClick=${onEntrar}>Entrar</button>`}</div></div>${children}</section>`;
 /* ---------- Hero de inicio: cuenta regresiva + racha ---------- */
 const partesCuenta=ms=>{const m=Math.max(0,Math.floor(ms/6e4)),d=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return d>0?[[d,d===1?'día':'días'],[hh,'h']]:hh>0?[[hh,'h'],[mm,'min']]:m>0?[[m,'min']]:null};
 function Semana({racha,logueado}){
@@ -1679,8 +1706,8 @@ function App(){
     ${otraMia?h`<button className="hmine" onClick=${()=>sChat(otraMia)}><span>${I('users')} Tu próxima caminata: <b>${otraMia.lugar}</b> · ${cuandoTx(otraMia.cuando)}</span><span>Ver chat ›</span></button>`:null}
     <//>
       
-   <div className="sech c"><h2>${I('users')} Explorar</h2><button className="lk" onClick=${()=>sTab('ranking')}>Ver todos ›</button></div>
-   ${logueado?h`<${PerfilesMini} onVer=${()=>sTab('ranking')}/>`:h`<p className="sm mini-vacio">Entrá con Google para ver perfiles.</p>`}
+   <div data-wz="chat"><div className="sech c"><h2>${I('users')} Explorar</h2><button className="lk" onClick=${()=>sTab('ranking')}>Ver todos ›</button></div>
+   ${logueado?h`<${PerfilesMini} onVer=${()=>sTab('ranking')}/>`:h`<p className="sm mini-vacio">Entrá con Google para ver perfiles.</p>`}</div>
    ${FOTOS_CAMINATAS.length?h`<div className="sech c"><h2>${I('camera')} Últimas caminatas</h2></div><div className="fotos">${FOTOS_CAMINATAS.map(f=>h`<img key=${f} src=${f} alt="Foto de una caminata anterior" loading="lazy"/>`)}</div>`:null}
    <p className="sm" style=${{padding:'4px 18px 0'}}>Al sumarte aceptás recibir avisos por email y los <button className="lkin" onClick=${()=>sPop('terminos')}>términos y condiciones</button>.</p>
    ${LINK_GRUPO_VIP&&logueado&&dias>=5?h`<div id="grupo-vip" className="grupo-vip"><p><b>¡Felicitaciones!</b> Ya sos parte de los usuarios activos y tenemos un grupo VIP de caminatas y encuentros. Te podés sumar tocando la imagen.</p><a href=${LINK_GRUPO_VIP} target="_blank" rel="noopener noreferrer"><img src="wp.png" alt="Sumarme al grupo VIP de WhatsApp"/></a></div>`:null}`
@@ -1696,7 +1723,7 @@ function App(){
    ${rk.length?null:h`<p>Todavía no hay datos para mostrar.</p>`}<${TablaPuntos}/></div>`
   :h`${logueado?h`<${Descubrir} toast=${toast}/>`:h`<div className="desc"><p>Entrá con Google para ver perfiles.</p><button className="btn" onClick=${google}>Ingresar con Google</button></div>`}`;
  return h`<div className="app"><main key=${tab}>${pagina}</main>
-  ${ready&&!logueado&&!invitada()?h`<${Bienvenida} onEntrar=${google}/>`:null}
+  ${ready?h`<${Bienvenida} onEntrar=${google} guia=${!logueado&&!invitada()}/>`:null}
   ${logueado?h`<${PlanInvitado} toast=${toast}/>`:null}
   <${Nav} tab=${tab} onTab=${t=>{sAct(false);sTab(t)}}/>
   ${act?h`<div className="velo-act" onClick=${()=>sAct(false)}><div className="panel-act" role="dialog" aria-label="Actividad de la comunidad" onClick=${e=>e.stopPropagation()}><div className="mh"><h2>Actividad</h2><button className="x" aria-label="Cerrar" onClick=${()=>sAct(false)}>${I('x')}</button></div><div className="cuerpo">
