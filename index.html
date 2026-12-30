@@ -1483,7 +1483,7 @@ function Panel({g,nombre,logueado,xp,racha,ranking,onHuella,onExplorar,onCrear,o
    <button className="pc1 pn-rank" onClick=${onRanking}><b>${GI('copa',22)} Ranking</b>${top.map((x,i)=>h`<span key=${i} className=${x.soy_yo?'yo':''}><i>${i+1}.</i><u>${x.nombre}</u><strong>${x.dias||0} d</strong></span>`)}</button>
    <div className="pc1 pn-cerca"><b>${GI('pin',22)} Caminatas</b><span>Encontrá gente con ganas de salir.</span><button className="btn" onClick=${onExplorar}>Explorar →</button><button className="lk" onClick=${onCrear}>Crear caminata</button></div>
   </div>
-  <button className="pc1 pn-racha" onClick=${onLogros}>${GI('fuego',34)}<span><b>Racha actual: ${racha} ${racha===1?'día':'días'}</b><small>Ver tus logros</small></span><strong>›</strong></button></div>`}
+  </div>`}
 function Semana({racha,logueado}){
  const dias=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return{i,l:d.toLocaleDateString('es-AR',{weekday:'narrow'}).toUpperCase(),on:6-i<racha}});
  const txt=!logueado?'Entrá y empezá tu racha':racha>0?''+racha+(racha===1?' día seguido':' días seguidos'):'Empezá tu racha hoy';
