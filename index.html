@@ -1323,7 +1323,7 @@ function Matches({toast}){
  useEffect(()=>{const t=async()=>{try{sL((await q(sb.rpc('pa_matches')))||[])}catch(e){}};t();const i=setInterval(t,10000);return()=>clearInterval(i)},[]);
  return h`${l.length?h`<div className="matches">${l.map(m=>h`<button key=${m.id} className=${nl(m.id)?'nl':''} data-n=${nl(m.id)} onClick=${()=>sC(m)}><img src=${m.foto} alt=""/>${m.nombre}</button>`)}</div>`:null}${c?h`<${ChatDM} c=${c} toast=${toast} onCerrar=${()=>sC(null)}/>`:null}`}
 function Duplas({toast,logueado,entrar}){
- const[e,sE]=useState(null),[zona,sZ]=useState(''),[hor,sH]=useState(''),[ok,sOk]=useState(false),[b,sB]=useState(false),[chat,sC]=useState(null);
+ const[e,sE]=useState(null),[zona,sZ]=useState(''),[hor,sH]=useState(''),[ok,sOk]=useState(false),[lejos,sLj]=useState(false),[b,sB]=useState(false),[chat,sC]=useState(null);
  const cargar=async()=>{try{sE(await q(sb.rpc('pa_dupla_estado')))}catch(x){sE({error:true})}};
  useEffect(()=>{if(logueado)cargar()},[logueado]);
  const run=async(f,a)=>{sB(true);try{await q(sb.rpc(f,a));await cargar()}catch(x){toast('No se pudo. Probá de nuevo')}sB(false)};
@@ -1335,9 +1335,10 @@ function Duplas({toast,logueado,entrar}){
   ${p?h`<h2>Tu dupla: ${p.nombre}</h2><p>Tienen hasta el domingo para caminar juntos. Encontrate en un lugar público y concurrido, de día, y avisale a alguien.</p><button className="btn" onClick=${()=>sC(p)}>Escribirle</button><button className="lk2" onClick=${()=>confirm('¿Reportar a '+p.nombre+'?')&&run('pa_reaccionar',{p_para:p.id,p_gusta:false,p_reportar:true})}>Reportar</button>`:null}
   ${e.anotado?h`<p><b>Estás anotado para el próximo lunes</b> (${e.zona}, ${e.horario}). Te avisamos por email si encontramos dupla.</p><button className="lk2" disabled=${b} onClick=${()=>run('pa_dupla_bajar')}>Darme de baja</button>`:h`<h2>Anotate para la semana que viene</h2><p>El lunes te asignamos alguien de tu barrio con tu mismo horario.</p>
    <label>Tu barrio<select value=${zona} onChange=${x=>sZ(x.target.value)}><option value="">Elegí</option>${['Agronomía','Almagro','Balvanera','Barracas','Belgrano','Boedo','Caballito','Chacarita','Coghlan','Colegiales','Constitución','Flores','Floresta','La Boca','La Paternal','Liniers','Mataderos','Monserrat','Monte Castro','Nueva Pompeya','Núñez','Palermo','Parque Avellaneda','Parque Chacabuco','Parque Chas','Parque Patricios','Puerto Madero','Recoleta','Retiro','Saavedra','San Cristóbal','San Nicolás','San Telmo','Vélez Sarsfield','Versalles','Villa Crespo','Villa Devoto','Villa del Parque','Villa Lugano','Villa Luro','Villa Ortúzar','Villa Pueyrredón','Villa Real','Villa Riachuelo','Villa Santa Rita','Villa Soldati','Villa Urquiza','GBA Norte','GBA Oeste','GBA Sur'].map(z=>h`<option key=${z}>${z}</option>`)}</select></label>
+   <label><input type="checkbox" checked=${lejos} onChange=${x=>sLj(x.target.checked)}/> Estoy dispuesto a alejarme de mi ubicación 5 km</label>
    <label>Horario<select value=${hor} onChange=${x=>sH(x.target.value)}><option value="">Elegí</option><option>mañana</option><option>tarde</option><option>noche</option></select></label>
    <label><input type="checkbox" checked=${ok} onChange=${x=>sOk(x.target.checked)}/> Soy mayor de 18 y acepto el aviso por email. Mi dupla verá mi nombre y foto.</label>
-   <button className="btn" disabled=${b||!zona||!hor||!ok} onClick=${()=>run('pa_dupla_anotar',{p_zona:zona,p_horario:hor})}>Anotarme</button>`}
+   <button className="btn" disabled=${b||!zona||!hor||!ok} onClick=${()=>run('pa_dupla_anotar',{p_zona:zona,p_horario:hor}).then(()=>q(sb.rpc('pa_dupla_lejos',{p_lejos:lejos}))).catch(()=>{})}>Anotarme</button>`}
   ${chat?h`<${ChatDM} c=${chat} toast=${toast} onCerrar=${()=>sC(null)}/>`:null}</div>`}
 function PerfilesMini({onVer}){
  const nl=useSinLeer();
