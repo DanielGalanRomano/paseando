@@ -1441,7 +1441,7 @@ const Premios=({puntos,onLogros,onCaminatas,onVolver})=>h`<div className="res">
 /* ---------- Estructura ---------- */
 function Carrusel({logueado,dias,onPerfiles,onHuellas,children}){
  const[gente,sG]=useState([]),[i,sI]=useState(0),ref=useRef(null),quieto=useRef(0);
- useEffect(()=>{if(!logueado){sG([]);sH([]);return}
+ useEffect(()=>{if(!logueado){sG([]);return}
   q(sb.rpc('pa_descubrir')).then(r=>sG((r||[]).slice(0,4))).catch(()=>{});},[logueado]);
  const slides=[children,
   LINK_GRUPO_VIP&&logueado&&dias>=5?h`<a className="slide-card slide-vip" href=${LINK_GRUPO_VIP} target="_blank" rel="noopener noreferrer"><span className="vip">VIP</span><b>¡Ya sos VIP!</b><span>Sumate al grupo de WhatsApp de caminatas y encuentros.</span><span className="btn">Sumarme al grupo ›</span></a>`:null].filter(Boolean);
@@ -1554,6 +1554,16 @@ function ListaPremios(){
      <p><strong>${nfmt(Math.min(1000,saldo))} / 1.000</strong><span>${ok?'¡Desbloqueada!':'Faltan '+nfmt(1000-saldo)}</span></p></article></li>
    ${[2000,3000].map((n,k)=>h`<li key=${n}><i>${k+2}</i><article className="cerrado">${candado}<b>${nfmt(n)} pts</b></article></li>`)}
   </ol></div>`}
+/* ---------- Piezas reconstruidas ---------- */
+const partesCuenta=ms=>{if(!(ms>0))return null;const m=Math.ceil(ms/6e4),d=Math.floor(m/1440),hs=Math.floor(m%1440/60);
+ return [[d,d===1?'día':'días'],[hs,'h'],[m%60,'min']].filter(([n])=>n)};
+function Top({mini,yo,xp,onLogros,onMenu,onAct,onEntrar,children}){
+ return h`<header className=${mini?'hero mini':'hero'}><div className="tbar"><${Logo}/><div className="tacc">
+  ${yo?h`<button className="pts" onClick=${onLogros}><i>${I('star')} ${nfmt(xp)}</i></button><button className="ib" aria-label="Actividad" onClick=${onAct}>${I('chat')}</button><button className="ib" aria-label="Menú" onClick=${onMenu}>${I('settings')}</button>`
+  :h`<button className="ib entrar" onClick=${onEntrar}>Entrar</button>`}</div></div>${children}</header>`}
+const Nav=({tab,onTab})=>h`<nav className="nav">${[['inicio','home','Inicio'],['caminatas','walk','Caminatas'],['duplas','heart','Duplas'],['premios','trophy','Ranking'],['ranking','user','Perfil']].map(([k,i,n])=>h`<button key=${k} className=${tab===k?'on':''} aria-current=${tab===k?'page':null} onClick=${()=>onTab(k)}>${I(i)}<span>${n}</span></button>`)}</nav>`;
+const Planes=({onCerrar})=>h`<div className="velo centro" onClick=${onCerrar}><div className="modal" role="dialog" aria-label="Planes" onClick=${e=>e.stopPropagation()}><div className="mh"><h2>Planes</h2><button className="x" aria-label="Cerrar" onClick=${onCerrar}>${I('x')}</button></div><p className="sm" style=${{padding:'16px'}}>Pronto vas a ver los planes acá.</p></div></div>`;
+
 function App(){
  const[D,sD]=useState(null),[pub,sPub]=useState([]),[ready,sR]=useState(false),[tt,sTt]=useState(''),[tab,sTab]=useState('inicio'),[ab,sAbs]=useState([]),[ev,sEv]=useState([]),[pop,sPop]=useState(null),[menu,sMenu]=useState(false),[planes,sPlanes]=useState(false),[logros,sLogros]=useState(false),[chat,sChat]=useState(null),[act,sAct]=useState(false),[loc,sLoc]=useState(null),[lim,sLim]=useState(30),[filtro,sFiltro]=useState('generales'),[nombre,sNombre]=useState(''),[reales,sReales]=useState(null),[sem,sSem]=useState(null);
  
